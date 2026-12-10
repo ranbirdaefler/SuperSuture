@@ -23,6 +23,11 @@ pause & exit /b 1
 echo.
 echo === 1/4  Building datasets from data\labels (watch for "check" lines) ===
 %PY% pipeline\build_datasets.py || goto :fail
+set EXT=
+if exist data\external\bblab_needle (
+  %PY% pipeline\convert_external.py || goto :fail
+  set EXT=datasets\external_needle
+)
 
 echo.
 echo === 2/4  Training ===
@@ -32,9 +37,9 @@ if exist datasets\tools_test\annotations.json set VAL=--val datasets\tools_test
 rem Quick run (about 10-15 min on a 16 GB card). For the final model use:
 rem   train_gpu.bat full    (medium model at 1280 px, batch 4, about 1 hour)
 if /i "%1"=="full" (
-  %PY% pipeline\train_tools.py --data datasets\tools %VAL% --model yolo11m-pose.pt --imgsz 1280 --epochs 150 --batch 4 --device 0 || goto :fail
+  %PY% pipeline\train_tools.py --data datasets\tools %EXT% %VAL% --model yolo11m-pose.pt --imgsz 1280 --epochs 150 --batch 4 --device 0 || goto :fail
 ) else (
-  %PY% pipeline\train_tools.py --data datasets\tools %VAL% --model yolo11s-pose.pt --imgsz 960 --epochs 100 --batch 8 --device 0 || goto :fail
+  %PY% pipeline\train_tools.py --data datasets\tools %EXT% %VAL% --model yolo11s-pose.pt --imgsz 960 --epochs 100 --batch 8 --device 0 || goto :fail
 )
 
 echo.

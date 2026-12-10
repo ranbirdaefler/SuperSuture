@@ -47,7 +47,7 @@ def coco_to_yolo(src: Path, dst: Path, split: str) -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True, help="training set from labels_to_dataset.py")
+    ap.add_argument("--data", nargs="+", required=True, help="training set(s); our clips first, extra sets after")
     ap.add_argument("--val", help="held-out set (other clips). Default: hold out 15%% of training clips")
     ap.add_argument("--model", default="yolo11s-pose.pt", help="n=fast/rough, s=default, m=best if you have a GPU")
     ap.add_argument("--epochs", type=int, default=120)
@@ -63,12 +63,17 @@ def main() -> None:
 
     work = Path(a.work); shutil.rmtree(work / "yolo", ignore_errors=True)
     yolo = work / "yolo"
-    names = coco_to_yolo(Path(a.data), yolo, "train")
+    names = None
+    for d in a.data:
+        n = coco_to_yolo(Path(d), yolo, "train")
+        assert names is None or n == names, f"class mismatch in {d}"
+        names = n
     if a.val:
         coco_to_yolo(Path(a.val), yolo, "val")
     else:
         # hold out whole clips, never single frames, so near-duplicate frames don't leak
-        imgs = sorted((yolo / "images" / "train").glob("*.jpg"))
+        # only our own clips are held out; external images (ext_*) always train
+        imgs = sorted(p for p in (yolo / "images" / "train").glob("*.jpg") if not p.name.startswith("ext_"))
         clips = sorted({p.stem.rsplit("_", 1)[0] for p in imgs})
         random.Random(0).shuffle(clips)
         hold = set(clips[: max(1, round(len(clips) * 0.15))])
