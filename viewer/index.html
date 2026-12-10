@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperSuture</title>
+<meta name="claude:search" content="SuperSuture is a suturing practice viewer: it turns an overhead video of a suture pad into a live, anime-styled 3D replica of the pad, wound, stitches, instruments and hands, with the camera feed inset top-right. You scrub a timeline of stitches, inspect bite, spacing and angle for each stitch, or switch to live camera mode. Warm pearl-white and red, toon-shaded like an animated surgical skills trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly skills coach, precise numbers, a little playful (anime), never loud.
+   IDEA: a lit practice table: the pad sits on a pearl stage, the camera is a picture-in-picture monitor.
+   PICTURE: the toon-shaded 3D replica fills the stage; everything else frames it.
+   COLOUR and TYPE: warm pearl white ground, one red accent, warm ink; M PLUS Rounded 1c throughout.
+   LAYOUT: controls panel left, stage right with camera inset top-right, timeline under the stage; stacks on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf6ef,#1c1315);--bg2:light-dark(#f3e9dd,#251a1c);--card:light-dark(#fffcf8,#2a1d20);
+  --ink:light-dark(#2b1e21,#f7eee6);--muted:light-dark(#83706b,#b7a59f);--line:light-dark(#eadccf,#3e2c30);
+  --red:#d62839;--red-deep:light-dark(#a3172a,#ff6b78);--red-soft:light-dark(#f8d7d9,#4b2027);--track:light-dark(#efe3d6,#3a2a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js",
+"three/addons/":"./vendor/addons/"}}
+</script>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:12px max(2vw,14px);border-bottom:1px solid var(--line);background:var(--bg)}
+.mark{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em;margin:0;line-height:1}
+.mark b{color:var(--red);font-weight:800}
+.mark svg{flex:none}
+.tag{font-size:12px;font-weight:700;color:var(--red-deep);background:var(--red-soft);border-radius:99px;padding:3px 10px}
+.tabs{margin-left:auto;display:flex;gap:4px;background:var(--bg2);padding:4px;border-radius:99px}
+.tabs button{border:0;background:none;border-radius:99px;padding:8px 16px;min-height:40px;font-weight:700;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--red);box-shadow:0 1px 0 var(--line),0 2px 8px rgb(80 30 35/.08)}
+</style>
+<header class="top">
+  <h1 class="mark"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 18c6-6 18-6 24 0" fill="none" stroke="#d62839" stroke-width="3" stroke-linecap="round"/><path d="M8 9v12M15 7v12M22 9v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Super<b>Suture</b></h1>
+  <span class="tag">MVP · replica</span>
+  <nav class="tabs" aria-label="Source">
+    <button data-mode="demo" aria-pressed="true">Demo</button>
+    <button data-mode="replay" aria-pressed="false">Replay</button>
+    <button data-mode="live" aria-pressed="false">Live</button>
+  </nav>
+</header>
+
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"panel stage" "panel time";height:calc(100dvh - 65px);min-height:560px}
+.stage{grid-area:stage;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 55% 35%,var(--card) 0%,var(--bg) 55%,var(--bg2) 100%)}
+#gl{position:absolute;inset:0}#gl canvas{display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.badge{font:800 11px/1 "M PLUS Rounded 1c",system-ui;color:#fff;background:var(--red);border:2px solid #fffaf3;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;box-shadow:0 2px 0 rgb(43 30 33/.35)}
+.badge.on{transform:scale(1.25);background:#2b1e21}
+.chip{font:800 11px/1 "M PLUS Rounded 1c",system-ui;color:var(--red-deep);background:#fffaf3;border:2px solid var(--red);border-radius:99px;padding:4px 8px;white-space:nowrap}
+#inset{position:absolute;top:14px;right:14px;width:clamp(190px,30%,440px);aspect-ratio:16/9;margin:0;border-radius:16px;overflow:hidden;background:#2b1e21;box-shadow:0 0 0 3px #fffaf3,0 0 0 5px var(--red),0 14px 30px rgb(60 20 25/.25)}
+#inset video,#inset canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#overlay{touch-action:none}
+#inset figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;font-size:12px;color:#fffaf3;background:linear-gradient(transparent,rgb(43 30 33/.78))}
+#inset figcaption span{font-weight:800;margin-right:auto}
+#inset figcaption label{display:flex;align-items:center;gap:4px;cursor:pointer}
+#inset figcaption button{border:0;border-radius:99px;background:#fffaf3;color:var(--red-deep);font-weight:800;font-size:12px;padding:5px 10px;cursor:pointer}
+.phasebox{position:absolute;left:14px;bottom:14px;display:grid;gap:6px;max-width:min(70%,460px)}
+#phase{background:var(--card);border:2px solid var(--ink);border-radius:14px 14px 14px 4px;padding:8px 14px;font-weight:800;font-size:15px;box-shadow:3px 3px 0 var(--red)}
+#steps{display:flex;gap:5px;padding-left:4px}#steps[hidden]{display:none}#steps i{width:22px;height:6px;border-radius:9px;background:var(--track)}#steps i.on{background:var(--red)}
+.viewbtns{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}
+.viewbtns button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:36px;font-weight:700;font-size:13px;cursor:pointer}
+#toast{position:absolute;left:50%;top:18px;transform:translate(-50%,-140%);background:#fffaf3;color:#2b1e21;border:3px solid var(--red);border-radius:18px;padding:10px 18px;display:grid;justify-items:center;box-shadow:4px 4px 0 #2b1e21;pointer-events:none;visibility:hidden;transition:transform .35s cubic-bezier(.3,1.6,.5,1),visibility 0s .35s}
+#toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.3,1.6,.5,1),visibility 0s}#toast b{font-size:17px;color:var(--red)}#toast span{font-size:12px;font-weight:700;color:#83706b}
+</style>
+<main class="layout">
+  <section class="stage" id="stage" aria-label="3D replica">
+    <div id="gl"></div>
+    <div id="labels"></div>
+    <figure id="inset">
+      <video id="vid" playsinline muted hidden></video>
+      <canvas id="feed"></canvas>
+      <canvas id="overlay"></canvas>
+      <figcaption><span id="insetLabel">Demo feed · synthetic</span>
+        <label><input type="checkbox" id="overlayToggle" checked> overlay</label>
+        <button id="cornersBtn" type="button">Set pad corners</button></figcaption>
+    </figure>
+    <div class="phasebox"><div id="phase">Loading…</div><div id="steps"></div></div>
+    <div class="viewbtns"><button id="viewReset" type="button">3/4 view</button><button id="viewTop" type="button">Top view</button></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+<style>
+.timeline{grid-area:time;display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:var(--bg)}
+#play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--red);cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 var(--red-deep)}
+#play::before{content:"";width:12px;height:14px;border-left:4px solid #fff;border-right:4px solid #fff}
+#play.paused::before{width:0;height:0;border:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+#time{flex:none;font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);min-width:86px}
+#track{flex:1;height:46px;cursor:pointer;touch-action:none}
+#speed{flex:none;border:2px solid var(--line);border-radius:99px;background:var(--card);padding:6px 8px;min-height:40px;font-weight:700}
+body[data-mode=live] #track,body[data-mode=live] #speed,body[data-mode=live] #play{opacity:.35;pointer-events:none}
+</style>
+  <div class="timeline">
+    <button id="play" type="button" aria-label="Pause"></button>
+    <span id="time">0:00 / 0:00</span>
+    <canvas id="track" aria-label="Timeline: red markers are stitches, pink bands are hands-on-pad time"></canvas>
+    <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  </div>
+
+<style>
+.panel{grid-area:panel;overflow:auto;padding:14px;display:grid;gap:12px;align-content:start;border-right:1px solid var(--line);background:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{font-size:13px;font-weight:800;margin:0 0 10px;color:var(--red-deep)}
+#source{font-weight:800;margin:0;overflow-wrap:anywhere}
+#status{margin:4px 0 10px;font-size:13px;color:var(--muted)}#status.warn{color:var(--red-deep)}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files label,.cam button{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--red);color:var(--red-deep);border-radius:99px;padding:6px 12px;min-height:40px;font-weight:800;font-size:13px;cursor:pointer;background:var(--card)}
+.files input{position:absolute;width:1px;height:1px;opacity:0}
+.cam{display:none;margin-top:10px;gap:8px}body[data-mode=live] .cam{display:flex}
+.cam select{flex:1;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px;min-height:40px}
+#summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--bg);border-radius:12px;padding:8px 10px;display:grid}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.stat i{font-style:normal;font-size:11px;color:var(--muted)}
+.empty{margin:0;color:var(--muted);font-size:13px;grid-column:1/-1}
+#scaleNote{font-size:12px;color:var(--muted);margin:8px 0 0}
+#stitches{display:grid;gap:6px}
+.st{display:flex;gap:10px;text-align:left;border:2px solid transparent;background:var(--bg);border-radius:14px;padding:8px 10px;cursor:pointer;width:100%}
+.st[aria-pressed=true]{border-color:var(--red);background:var(--card)}
+.st .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.st .body{display:grid;gap:2px}.st b{font-size:14px}.st small{color:var(--muted);font-size:12px}
+.flags{display:flex;flex-wrap:wrap;gap:4px;font-size:11px;font-weight:700}
+.flags em{font-style:normal;color:var(--red-deep);background:var(--red-soft);border-radius:99px;padding:1px 8px}
+.flags.ok{color:var(--muted)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.opts input{accent-color:var(--red);width:18px;height:18px}
+</style>
+  <aside class="panel" aria-label="Session and results">
+    <section class="card">
+      <h2>Session</h2>
+      <p id="source">Demo session</p>
+      <p id="status"></p>
+      <div class="files">
+        <label>Video<input type="file" id="fileVideo" accept="video/*,.mp4,.mov,.webm"></label>
+        <label>State file<input type="file" id="fileState" accept=".json,application/json"></label>
+      </div>
+      <div class="cam"><select id="camSel" aria-label="Camera"></select></div>
+    </section>
+    <section class="card">
+      <h2>Closure summary</h2>
+      <div id="summary"></div>
+      <p id="scaleNote">* Assumed scale (pad long side = 150 mm) until calibrated.</p>
+    </section>
+    <section class="card">
+      <h2>Stitches</h2>
+      <div id="stitches"></div>
+    </section>
+    <section class="card">
+      <h2>Show</h2>
+      <div class="opts">
+        <label><input type="checkbox" data-opt="hands" checked> Hands</label>
+        <label><input type="checkbox" data-opt="tools" checked> Instruments</label>
+        <label><input type="checkbox" data-opt="points" checked> Entry / exit</label>
+        <label><input type="checkbox" data-opt="trails" checked> Tip trails</label>
+        <label><input type="checkbox" data-opt="labels" checked> Numbers</label>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<style>
+#dialog{position:fixed;inset:0;background:rgb(43 30 33/.45);display:grid;place-items:center;padding:16px;z-index:10}
+#dialog[hidden]{display:none}
+#dialog .card{max-width:640px;width:100%}
+#dialog p{margin:0 0 10px;font-size:14px}
+#cmd{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+#dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#dialog button{border:2px solid var(--red);background:var(--card);color:var(--red-deep);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:800;cursor:pointer}
+#dialog button#copyCmd{background:var(--red);color:#fff}
+@media (max-width:820px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"stage" "time" "panel";height:auto}
+  .stage{height:62vh;min-height:380px}
+  #inset{width:44%;top:10px;right:10px;border-radius:12px}
+  #inset figcaption{font-size:11px}#inset figcaption label{display:none}
+  .panel{border-right:0}
+  .tag{display:none}.mark{font-size:19px}.tabs button{padding:8px 12px}
+  #phase{font-size:13px}.viewbtns{bottom:auto;top:auto;right:10px;bottom:10px}.phasebox{max-width:58%}
+}
+@media (max-width:520px){
+  .top{flex-wrap:wrap;row-gap:8px;padding:10px 12px}.tabs{margin-left:0;width:100%}.tabs button{flex:1}
+  .mark svg{display:none}
+  #toast{left:10px;transform:translate(0,-160%);max-width:52%;padding:8px 12px}#toast.show{transform:translate(0,0)}#toast b{font-size:15px}
+  #speed{display:none}#time{min-width:0;font-size:13px}.timeline{gap:8px}
+}
+@media (max-width:420px){.viewbtns{display:none}.phasebox{max-width:92%}}
+</style>
+<div id="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="card">
+    <h2 id="dlgTitle">Re-run with these pad corners</h2>
+    <p>Run this from the SuperSuture folder to rebuild the state with your corners:</p>
+    <input id="cmd" readonly>
+    <div class="row"><button id="closeDialog" type="button">Close</button><button id="copyCmd" type="button">Copy</button></div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

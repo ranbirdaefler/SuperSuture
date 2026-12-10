@@ -1,0 +1,17 @@
+# local videos and results (AIxSuture and your own recordings stay out of git)
+data/*
+!data/.keep
+outputs/*
+!outputs/.keep
+# downloaded models
+pipeline/models/
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# scratch
+*.avi
+*.tmp.*
+.DS_Store
+Thumbs.db
