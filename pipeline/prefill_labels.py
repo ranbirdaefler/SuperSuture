@@ -1,0 +1,61 @@
+"""Pre-fill label.html points with the current model so labelling is only correcting.
+
+    python pipeline/prefill_labels.py --video data/train/aix_A36O.mp4 --out data/labels/aix_A36O.prefill.json
+
+Open the clip in label.html, click Import and pick the .prefill.json. Frames are
+spaced --every seconds (match the page's Jump box). Points the model is unsure
+of are left blank for you to click.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KP_MIN = 0.4
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--video", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--model", default=os.path.join(HERE, "models", "tools.pt"))
+    ap.add_argument("--every", type=float, default=10.0)
+    ap.add_argument("--conf", type=float, default=0.3)
+    a = ap.parse_args()
+    from ultralytics import YOLO
+    model = YOLO(a.model)
+    tools = ["driver", "forceps", "needle"]
+    cap = cv2.VideoCapture(a.video)
+    fps = cap.get(cv2.CAP_PROP_FPS) or 29.97
+    dur = cap.get(cv2.CAP_PROP_FRAME_COUNT) / fps
+    frames = []
+    for t in np.arange(0, max(dur - 0.1, 0), a.every):
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        ok, img = cap.read()
+        if not ok:
+            continue
+        h, w = img.shape[:2]
+        r = model.predict(img, conf=a.conf, verbose=False)[0]
+        rec = {t_: [None, None, None] for t_ in tools}
+        best = {}
+        if r.boxes is not None:
+            for i, c in enumerate(r.boxes.cls.cpu().numpy().astype(int)):
+                n = model.names[int(c)]; cf = float(r.boxes.conf[i])
+                if n in rec and cf > best.get(n, (0,))[0]:
+                    best[n] = (cf, r.keypoints.xy[i].cpu().numpy(), r.keypoints.conf[i].cpu().numpy())
+        for n, (_, xy, kc) in best.items():
+            rec[n] = [[round(float(x), 1), round(float(y), 1), 1] if c >= KP_MIN else None for (x, y), c in zip(xy, kc)]
+        frames.append({"frame": int(round(t * 29.97)), "t": float(t), "w": w, "h": h, "tools": rec})
+    out = {"format": "supersuture-labels/1", "video": os.path.basename(a.video), "fps": 29.97,
+           "tools": tools, "keypoints": ["tip", "joint", "back"], "prefill": True, "frames": frames}
+    json.dump(out, open(a.out, "w"), indent=1)
+    print(f"{len(frames)} frames pre-filled -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

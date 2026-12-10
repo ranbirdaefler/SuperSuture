@@ -23,7 +23,7 @@ from supersuture.metrics import stitch_metrics  # noqa: E402
 from supersuture.phases import PhaseMachine, smooth_phases  # noqa: E402
 from supersuture.pad import detect_pad, parse_corners  # noqa: E402
 from supersuture.stitches import StitchTracker, detect_candidates, new_thread_mask, register_to_bg  # noqa: E402
-from supersuture.tools import ToolTracker  # noqa: E402
+from supersuture.tools import make_tool_tracker  # noqa: E402
 from supersuture.wounds import detect_wounds, wound_band_mask  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,6 +70,8 @@ def main():
     ap.add_argument("--pad-corners", type=str, default=None,
                     help="manual pad corners in video pixels 'x,y;x,y;x,y;x,y' (the viewer can give you this)")
     ap.add_argument("--no-hands", action="store_true", help="skip MediaPipe hand tracking")
+    ap.add_argument("--tools-model", type=str, default=os.path.join(HERE, "models", "tools.pt"),
+                    help="instrument keypoint weights (train_tools.py); colour rule if missing")
     ap.add_argument("--debug-dir", type=str, default=None, help="write debug images here")
     args = ap.parse_args()
 
@@ -151,7 +153,7 @@ def main():
                 hands = HandTracker(mp_path)
         except Exception as e:  # noqa: BLE001
             print(f"[hands] disabled: {e}")
-    tools = ToolTracker(bg, pad)
+    tools = make_tool_tracker(bg, pad, args.tools_model)
     tracker = StitchTracker()
     phases = PhaseMachine(wounds)
 
@@ -197,6 +199,8 @@ def main():
                 rec["hands"].append({"side": h["side"], "score": round(h["score"], 2),
                                      "pts": np.round(np.concatenate([mm, z_mm[:, None]], 1), 1).tolist()})
         rec["tools"] = tools.detect(frame, hand_px or None)
+        if getattr(tools, "needle", None):
+            rec["needle"] = tools.needle
 
         rect = pad.warp(frame)
         diff = lab_dist(rect, lab_bg)

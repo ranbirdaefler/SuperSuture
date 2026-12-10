@@ -56,7 +56,7 @@ input[type=number] { width:60px; }
       <p><kbd>X</kbd> this point is hidden &nbsp; <kbd>T</kbd> this tool is not in view &nbsp; <kbd>Z</kbd> undo</p>
       <p><kbd>N</kbd>/<kbd>→</kbd> save &amp; next frame &nbsp; <kbd>←</kbd> previous labelled &nbsp; <kbd>,</kbd> <kbd>.</kbd> ±1 frame</p>
       <p>Tip = the very end that touches the needle or tissue. Driver joint = the hinge (box lock); driver back = between the finger rings. Forceps grip = middle of the finger grip; forceps back = the closed rear end. If a back end is out of frame, mark the furthest visible point. Needle: point = sharp end, tail = where the thread attaches, middle = halfway along the curve; press <kbd>T</kbd> if no needle is visible.</p>
-      <p>Labels are kept in this browser automatically. Export downloads a JSON; put it in <code>data\labels\</code> for <code>pipeline/labels_to_dataset.py</code>.</p>
+      <p>Labels are kept in this browser automatically. Import a <code>.prefill.json</code> to start from the model's guesses: they count only after you press N on each frame. Export downloads a JSON; put it in <code>data\labels\</code> for <code>pipeline/labels_to_dataset.py</code>.</p>
     </div>
   </aside>
 </main>
@@ -92,7 +92,7 @@ function seek(t) {
 }
 function firstOpen() { const i = SLOTS.findIndex(s => cur.tools[s.tool][KP.indexOf(s.kp)] === null); return i < 0 ? SLOTS.length : i; }
 function setSlot(v) { const s = SLOTS[slot]; if (!s) return; cur.tools[s.tool][KP.indexOf(s.kp)] = v; slot = firstOpen(); draw(); }
-function commit() { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); if (any) { labels[frameIdx()] = cur; persist(); } }
+function commit() { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); if (any) { delete cur.unchecked; labels[frameIdx()] = cur; persist(); } }
 
 function draw() {
   if (!cur) return;
@@ -112,9 +112,9 @@ function draw() {
     li.innerHTML = `<span style="color:${s.color}">●</span> <span style="flex:1;margin-left:6px">${s.label}</span><span class="v">${v === null ? "" : v[2] ? "✓" : "hidden"}</span>`;
     li.onclick = () => { slot = i; draw(); }; ul.appendChild(li);
   });
-  const n = Object.keys(labels).length;
+  const n = Object.values(labels).filter(v => !v.unchecked).length, todo = Object.keys(labels).length - n;
   document.getElementById("time").textContent = `t = ${video.currentTime.toFixed(2)} s · frame ${frameIdx()}`;
-  document.getElementById("count").textContent = `${n} frame${n === 1 ? "" : "s"} labelled in this video`;
+  document.getElementById("count").textContent = `${n} frame${n === 1 ? "" : "s"} labelled in this video${todo ? ` · ${todo} pre-filled still to check` : ""}${cur.unchecked ? " · this frame is a guess: fix the points, then N" : ""}`;
   drawLoupe();
 }
 function drawLoupe() {
@@ -147,16 +147,16 @@ addEventListener("keydown", e => {
 
 document.getElementById("file").onchange = e => { const f = e.target.files[0]; if (f) load(URL.createObjectURL(f), f.name); };
 document.getElementById("export").onclick = () => {
-  commit();
+  if (cur && !cur.unchecked) commit();
   const out = {format: "supersuture-labels/1", video: vname, fps: FPS, tools: TOOLS.map(t => t[0]), keypoints: KP,
-    frames: Object.entries(labels).map(([f, v]) => ({frame: +f, ...v})).sort((a, b) => a.frame - b.frame)};
+    frames: Object.entries(labels).filter(([, v]) => !v.unchecked).map(([f, v]) => ({frame: +f, ...v})).sort((a, b) => a.frame - b.frame)};
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: "application/json"}));
   a.download = vname.replace(/\.[^.]+$/, "") + ".labels.json"; a.click();
 };
 document.getElementById("import").onchange = async e => {
   const f = e.target.files[0]; if (!f) return; const d = JSON.parse(await f.text());
   if (vname && d.video !== vname && !confirm(`These labels are for ${d.video}, not ${vname}. Load anyway?`)) return;
-  for (const fr of d.frames) { const {frame, ...rest} = fr; labels[frame] = rest; }
+  for (const fr of d.frames) { const {frame, ...rest} = fr; if (d.prefill) { if (labels[frame] && !labels[frame].unchecked) continue; rest.unchecked = true; } labels[frame] = rest; }
   persist(); if (cur) seek(video.currentTime);
 };
 const q = new URLSearchParams(location.search).get("video");

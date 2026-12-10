@@ -70,6 +70,30 @@ Same as AIxSuture. Phone straight above the pad, about 30 cm up, fixed mount,
 bright even light, and a few seconds of the empty pad at the start (the
 background is taken from the first part of the clip).
 
+## 4. Training the instrument model
+
+The colour rule in `tools.py` is a placeholder. The learned tracker marks
+tip/joint/back on the needle driver and forceps and point/middle/tail on the
+needle (see `docs/img/tool-keypoints.png`).
+
+1. Label: `http://localhost:8000/viewer/label.html`, open a clip from
+   `data\train\`, click the points, N for the next frame (10 s jump), Export
+   into `data\labels\`.
+2. Build the sets (train clips and test clips go to different folders):
+   ```powershell
+   python pipeline\labels_to_dataset.py --labels data\labels\aix_A36O.labels.json --video data\train\aix_A36O.mp4 --out datasets\tools
+   python pipeline\labels_to_dataset.py --labels data\labels\aix_A31H.labels.json --video data\aix_A31H.mp4 --out datasets\tools_test
+   ```
+3. Train (needs `pip install ultralytics`; CPU works, slowly):
+   `python pipeline\train_tools.py --data datasets\tools --val datasets\tools_test`
+   The best weights go to `pipeline\models\tools.pt`, which `extract_state.py`
+   then uses automatically (`--tools-model` to point elsewhere).
+4. Speed up labelling with the model's guesses:
+   `python pipeline\prefill_labels.py --video data\train\aix_A59Z.mp4 --out data\labels\aix_A59Z.prefill.json`,
+   then Import it in the label page and correct each frame.
+
+Split by clip, never by frame: neighbouring frames are near-duplicates.
+
 ## Headless checks
 
 Both viewers expose a hook for scripted screenshots: the tutor has

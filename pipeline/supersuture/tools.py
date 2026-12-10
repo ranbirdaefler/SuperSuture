@@ -96,3 +96,78 @@ class ToolTracker:
             if k not in ids:
                 del self.prev[k]
         return out
+
+
+class ModelToolTracker:
+    """Learned instrument tracker (YOLO-pose weights from train_tools.py).
+
+    Classes: driver -> id "R", forceps -> id "L", needle (kept separately in
+    self.needle). Keypoints are tip/joint/back (needle: point/middle/tail).
+    Per tool it keeps the most confident detection, rejects one-frame jumps
+    of more than `jump_mm`, and smooths the tip lightly.
+    """
+
+    IDS = {"driver": "R", "forceps": "L"}
+
+    def __init__(self, weights: str, pad, conf: float = 0.35, imgsz: int = 960, jump_mm: float = 35.0):
+        from ultralytics import YOLO  # optional dependency
+        self.model = YOLO(weights)
+        self.names = self.model.names
+        self.pad, self.conf, self.imgsz, self.jump = pad, conf, imgsz, jump_mm
+        self.prev: dict[str, np.ndarray] = {}
+        self.pending: dict[str, np.ndarray] = {}
+        self.needle: dict | None = None
+
+    def _mm(self, xy):
+        return apply_h(self.pad.H, np.asarray(xy, float))[0]
+
+    def detect(self, frame_bgr: np.ndarray, hand_px=None) -> list[dict]:
+        r = self.model.predict(frame_bgr, imgsz=self.imgsz, conf=self.conf, verbose=False)[0]
+        best: dict[str, tuple] = {}
+        if r.boxes is not None and len(r.boxes):
+            cls = r.boxes.cls.cpu().numpy().astype(int)
+            cf = r.boxes.conf.cpu().numpy()
+            kxy = r.keypoints.xy.cpu().numpy()
+            kc = r.keypoints.conf.cpu().numpy() if r.keypoints.conf is not None else np.ones(kxy.shape[:2])
+            for i, c in enumerate(cls):
+                n = self.names[int(c)]
+                if n not in best or cf[i] > best[n][0]:
+                    best[n] = (float(cf[i]), kxy[i], kc[i])
+        out = []
+        for name, k in self.IDS.items():
+            if name not in best or best[name][2][0] < 0.3:
+                self.prev.pop(k, None); continue
+            conf, xy, kc = best[name]
+            tip = self._mm(xy[0])
+            back_i = 2 if kc[2] >= 0.3 else 1
+            base = self._mm(xy[back_i])
+            if k in self.prev and np.linalg.norm(tip - self.prev[k]) > self.jump:
+                # big jump: accept only if the next frame agrees
+                if k in self.pending and np.linalg.norm(tip - self.pending[k]) < self.jump / 2:
+                    self.pending.pop(k)
+                else:
+                    self.pending[k] = tip
+                    tip = self.prev[k]
+            elif k in self.prev:
+                tip = 0.6 * tip + 0.4 * self.prev[k]
+            self.prev[k] = tip
+            out.append(dict(id=k, tip=tip.round(2).tolist(), base=base.round(2).tolist(), conf=round(conf, 2)))
+        self.needle = None
+        if "needle" in best:
+            conf, xy, kc = best["needle"]
+            self.needle = dict(conf=round(conf, 2), pts=[self._mm(p).round(2).tolist() if c >= 0.3 else None
+                                                          for p, c in zip(xy, kc)])
+        return out
+
+
+def make_tool_tracker(bg_bgr, pad, weights: str | None):
+    """Use the learned model when weights exist and ultralytics is installed, else the colour rule."""
+    import os
+    if weights and os.path.exists(weights):
+        try:
+            t = ModelToolTracker(weights, pad)
+            print(f"[tools] learned model {weights}")
+            return t
+        except Exception as e:  # noqa: BLE001
+            print(f"[tools] model unavailable ({e}); using colour rule")
+    return ToolTracker(bg_bgr, pad)
