@@ -150,6 +150,12 @@ class ModelToolTracker:
         self.needle: dict | None = None
         import os
         tw = os.path.join(os.path.dirname(weights), "tips.pt")
+        self.nseg, self.last_needle_px = None, None
+        sw = os.path.join(os.path.dirname(weights), "needle_seg.pt")
+        if os.path.exists(sw):
+            from .needle_seg import NeedleSeg
+            self.nseg = NeedleSeg(sw)
+            print(f"[tools] needle segmenter {sw}")
         self.refiner = None
         if os.path.exists(tw):
             from .tip_refiner import TipRefiner
@@ -268,6 +274,17 @@ class ModelToolTracker:
             if coast:
                 rec["coast"] = True
             out.append(rec)
+        # stage 3: needle segmentation + arc fit around the tool tips (and where the needle was)
+        if "needle" not in best and self.nseg is not None:
+            centres = [tuple(self.kf[n].x[:2]) for n in self.IDS if self.kf[n].x is not None]
+            if self.last_needle_px is not None:
+                centres.append(tuple(np.nanmean(self.last_needle_px, 0)))
+            if centres:
+                res = self.nseg.find(frame_bgr, centres, prev=self.last_needle_px)
+                if res is not None and res[0] >= 0.3:
+                    best["needle"] = (res[0], np.array(res[1], float), np.ones(3))
+        if "needle" in best:
+            self.last_needle_px = np.array(best["needle"][1], float)
         self.needle = self._needle_update(best)
         return out
 

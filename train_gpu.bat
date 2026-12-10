@@ -61,9 +61,16 @@ if exist pipeline\models\tips.pt copy /y pipeline\models\tips.pt pipeline\models
 %PY% pipeline\train_tools.py --data datasets\tip_crops --model yolo11s-pose.pt --imgsz 640 --epochs 100 --batch 16 --device 0 --work outputs\train_tips --out pipeline\models\tips.pt || goto :fail
 
 echo.
+echo === 2c  Needle model: segment the needle in close-up crops, then fit an arc ===
+if exist pipeline\models\needle_seg.pt copy /y pipeline\models\needle_seg.pt pipeline\models\needle_seg_prev.pt >nul
+%PY% pipeline\needle_seg.py --data datasets\tools --train --device 0 || goto :fail
+
+echo.
 echo === 3/4  Scores (new model first, then the previous one) ===
 if exist datasets\tools_test\annotations.json (
   %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt pipeline\models\tools_prev.pt
+  echo --- new model without the needle segmenter, to see what it adds:
+  %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt --no-needle-seg
 ) else (
   echo No test-clip labels yet, so no score. Label some frames of data\aix_A31H.mp4 etc. to get one.
 )
