@@ -53,9 +53,10 @@ input[type=number] { width:60px; }
     </div>
     <div class="muted">
       <p><b>Click</b> to place the highlighted point. Click a row to redo it.</p>
-      <p><kbd>X</kbd> this point is hidden &nbsp; <kbd>T</kbd> this tool is not in view &nbsp; <kbd>Z</kbd> undo</p>
+      <p><kbd>Shift</kbd>+click: covered, but you're sure where it is (shows as a dashed ring)</p>
+      <p><kbd>X</kbd> this point is hidden and you can't tell where &nbsp; <kbd>T</kbd> this tool is not in view &nbsp; <kbd>Z</kbd> undo</p>
       <p><kbd>N</kbd>/<kbd>→</kbd> save &amp; next frame &nbsp; <kbd>←</kbd> previous labelled &nbsp; <kbd>,</kbd> <kbd>.</kbd> ±1 frame</p>
-      <p>Tip = the very end that touches the needle or tissue. Driver joint = the hinge (box lock); driver back = between the finger rings. Forceps grip = middle of the finger grip; forceps back = the closed rear end. If a back end is out of frame, mark the furthest visible point. Needle: point = sharp end, tail = where the thread attaches, middle = halfway along the curve; press <kbd>T</kbd> if no needle is visible.</p>
+      <p>Tip = the very end that touches the needle or tissue. Driver joint = the hinge (box lock); driver back = between the finger rings. Forceps grip = middle of the finger grip; forceps back = the closed rear end. If a point is under a hand but you're confident where it is, Shift+click it there; if it's out of frame or you'd be guessing, press X. Needle: point = sharp end, tail = where the thread attaches, middle = halfway along the curve; press <kbd>T</kbd> if no needle is visible.</p>
       <p>Labels are kept in this browser automatically. Import a <code>.prefill.json</code> to start from the model's guesses: they count only after you press N on each frame. Export downloads a JSON; put it in <code>data\labels\</code> for <code>pipeline/labels_to_dataset.py</code>.</p>
     </div>
   </aside>
@@ -103,13 +104,13 @@ function draw() {
     ctx.strokeStyle = c; ctx.lineWidth = r * 0.6; ctx.beginPath(); let started = false;
     for (const q of p) if (q && q[2]) { started ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); started = true; }
     ctx.stroke();
-    p.forEach((q, i) => { if (!q || !q[2]) return; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(q[0], q[1], i ? r*0.8 : r*1.4, 0, 7); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); });
+    p.forEach((q, i) => { if (!q || !q[2]) return; ctx.beginPath(); ctx.arc(q[0], q[1], i ? r*0.8 : r*1.4, 0, 7); if (q[2] === 2) { ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); } else { ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); } });
   }
   const ul = document.getElementById("pts"); ul.innerHTML = "";
   SLOTS.forEach((s, i) => {
     const v = cur.tools[s.tool][KP.indexOf(s.kp)];
     const li = document.createElement("li"); li.className = i === slot ? "now" : v !== null ? "done" : "";
-    li.innerHTML = `<span style="color:${s.color}">●</span> <span style="flex:1;margin-left:6px">${s.label}</span><span class="v">${v === null ? "" : v[2] ? "✓" : "hidden"}</span>`;
+    li.innerHTML = `<span style="color:${s.color}">●</span> <span style="flex:1;margin-left:6px">${s.label}</span><span class="v">${v === null ? "" : v[2] === 2 ? "behind hand" : v[2] ? "✓" : "hidden"}</span>`;
     li.onclick = () => { slot = i; draw(); }; ul.appendChild(li);
   });
   const n = Object.values(labels).filter(v => !v.unchecked).length, todo = Object.keys(labels).length - n;
@@ -129,7 +130,8 @@ function drawLoupe() {
 function toPx(e) { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; }
 cv.addEventListener("mousemove", e => { mouse = toPx(e); drawLoupe(); });
 cv.addEventListener("mouseleave", () => { mouse = null; drawLoupe(); });
-cv.addEventListener("click", e => { if (!cur) return; const [x, y] = toPx(e); setSlot([Math.round(x*10)/10, Math.round(y*10)/10, 1]); });
+// plain click = seen (1); Shift+click = hidden behind a hand but position is clear (2)
+cv.addEventListener("click", e => { if (!cur) return; const [x, y] = toPx(e); setSlot([Math.round(x*10)/10, Math.round(y*10)/10, e.shiftKey ? 2 : 1]); });
 
 addEventListener("keydown", e => {
   if (!cur || e.target.tagName === "INPUT") return;

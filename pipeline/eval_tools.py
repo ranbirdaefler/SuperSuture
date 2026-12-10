@@ -1,0 +1,68 @@
+"""Score the instrument model on held-out labelled clips.
+
+    python pipeline/eval_tools.py --data datasets/tools_test [--model pipeline/models/tools.pt]
+
+For each tool: how often it is found when labelled (recall), how often it is
+reported when not labelled (false alarms), and the pixel error of each
+keypoint (median and 90th percentile, in source-video pixels; 1080p).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--model", default=os.path.join(HERE, "models", "tools.pt"))
+    ap.add_argument("--imgsz", type=int, default=960)
+    ap.add_argument("--conf", type=float, default=0.35)
+    ap.add_argument("--kp-conf", type=float, default=0.3)
+    a = ap.parse_args()
+    from ultralytics import YOLO
+    model = YOLO(a.model)
+    coco = json.load(open(Path(a.data) / "annotations.json"))
+    cats = {c["id"]: c for c in coco["categories"]}
+    gt: dict[int, dict] = {}
+    for an in coco["annotations"]:
+        gt.setdefault(an["image_id"], {})[cats[an["category_id"]]["name"]] = np.array(an["keypoints"], float).reshape(-1, 3)
+    stats = {c["name"]: {"n": 0, "found": 0, "fa": 0, "neg": 0, "err": [[], [], []]} for c in cats.values()}
+    for im in coco["images"]:
+        img = cv2.imread(str(Path(a.data) / "images" / im["file_name"]))
+        r = model.predict(img, imgsz=a.imgsz, conf=a.conf, verbose=False)[0]
+        pred = {}
+        for i, c in enumerate(r.boxes.cls.cpu().numpy().astype(int)):
+            n = model.names[int(c)]; cf = float(r.boxes.conf[i])
+            if n not in pred or cf > pred[n][0]:
+                pred[n] = (cf, r.keypoints.xy[i].cpu().numpy(), r.keypoints.conf[i].cpu().numpy())
+        for name, s in stats.items():
+            g = gt.get(im["id"], {}).get(name)
+            if g is None:
+                s["neg"] += 1; s["fa"] += name in pred; continue
+            s["n"] += 1
+            if name not in pred:
+                continue
+            s["found"] += 1
+            _, xy, kc = pred[name]
+            for k in range(3):
+                if g[k, 2] > 0 and kc[k] >= a.kp_conf:
+                    s["err"][k].append(float(np.linalg.norm(xy[k] - g[k, :2])))
+    kp_names = coco["categories"][0]["keypoints"]
+    print(f"{len(coco['images'])} test frames, model {a.model}")
+    for name, s in stats.items():
+        rec = s["found"] / max(s["n"], 1); fa = s["fa"] / max(s["neg"], 1)
+        errs = "  ".join(f"{kp_names[k]} {np.median(e):.0f}/{np.percentile(e, 90):.0f}px" if e else f"{kp_names[k]} -"
+                         for k, e in enumerate(s["err"]))
+        print(f"  {name:8s} found {s['found']}/{s['n']} ({rec:.0%})  false alarms {s['fa']}/{s['neg']} ({fa:.0%})  error median/90%: {errs}")
+
+
+if __name__ == "__main__":
+    main()

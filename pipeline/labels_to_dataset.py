@@ -4,7 +4,7 @@
 
 Writes datasets/tools/images/<clip>_<frame>.jpg and appends to
 datasets/tools/annotations.json (COCO keypoints: one category per tool, three
-keypoints tip/joint/back, visibility 2 = seen, 0 = hidden). Re-running with the
+keypoints tip/joint/back, visibility 2 = seen, 1 = occluded but placed, 0 = unknown). Re-running with the
 same clip replaces that clip's entries, so you can label more and re-export.
 
 Only put footage you are allowed to train on here (your own recordings). Do not
@@ -61,8 +61,10 @@ def main() -> None:
             flat, seen = [], []
             for p in pts:
                 if p and p[2]:
+                    # label page: 1 = seen, 2 = behind a hand but placed with confidence
+                    # COCO: 2 = visible, 1 = labelled but occluded
                     x, y = p[0] * sx, p[1] * sy
-                    flat += [round(x, 1), round(y, 1), 2]; seen.append((x, y))
+                    flat += [round(x, 1), round(y, 1), 2 if p[2] == 1 else 1]; seen.append((x, y))
                 else:
                     flat += [0, 0, 0]
             if not seen:

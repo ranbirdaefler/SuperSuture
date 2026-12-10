@@ -49,10 +49,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, help="training set from labels_to_dataset.py")
     ap.add_argument("--val", help="held-out set (other clips). Default: hold out 15%% of training clips")
-    ap.add_argument("--model", default="yolo11n-pose.pt")
-    ap.add_argument("--epochs", type=int, default=80)
+    ap.add_argument("--model", default="yolo11s-pose.pt", help="n=fast/rough, s=default, m=best if you have a GPU")
+    ap.add_argument("--epochs", type=int, default=120)
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--work", default="outputs/train_tools")
+    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--device", default=None, help="e.g. 0 for the first GPU; CPU if omitted")
     a = ap.parse_args()
 
     from ultralytics import YOLO
@@ -79,8 +81,13 @@ def main() -> None:
                    f"names:\n" + "".join(f"  {i}: {n}\n" for i, n in enumerate(names)))
 
     model = YOLO(a.model)
-    model.train(data=str(cfg), epochs=a.epochs, imgsz=a.imgsz, batch=8, project=str(work), name="run", exist_ok=True,
-                fliplr=0.5, degrees=10, scale=0.3, hsv_v=0.4, mosaic=0.5, patience=25, plots=False)
+    # Overhead camera: any in-plane rotation and either flip is a valid view, so
+    # augment hard. Keypoints have no left/right pairs, so flip_idx is identity.
+    model.train(data=str(cfg), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device=a.device,
+                project=str(work), name="run", exist_ok=True,
+                degrees=180, fliplr=0.5, flipud=0.5, scale=0.4, translate=0.15,
+                hsv_h=0.02, hsv_s=0.5, hsv_v=0.45, mosaic=1.0, close_mosaic=15, mixup=0.05,
+                pose=16.0, kobj=2.0, patience=40, cos_lr=True, plots=False)
     best = work / "run" / "weights" / "best.pt"
     out = Path(__file__).parent / "models" / "tools.pt"; out.parent.mkdir(exist_ok=True)
     shutil.copy(best, out)

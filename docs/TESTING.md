@@ -94,6 +94,15 @@ needle (see `docs/img/tool-keypoints.png`).
 
 Split by clip, never by frame: neighbouring frames are near-duplicates.
 
+**On a PC with an NVIDIA GPU**, `train_gpu.bat` does everything: sets up
+`.venv` with CUDA PyTorch, runs `build_datasets.py` (clips in `data\train\` ->
+training set, clips directly in `data\` -> test set), trains the medium pose
+model at 1280 px, and prints `eval_tools.py` scores for the test clips.
+
+Current split (OSATS.xlsx maps each video to PRE/POST course): train =
+A36O, A59Z, C33I (before) + A83X, B36R, C48S, A99X, A41X (after); test = A31H,
+A40E, B12G (before) + C56Y (after).
+
 ## Headless checks
 
 Both viewers expose a hook for scripted screenshots: the tutor has
