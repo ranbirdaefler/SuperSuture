@@ -109,10 +109,12 @@ class ModelToolTracker:
 
     IDS = {"driver": "R", "forceps": "L"}
 
-    def __init__(self, weights: str, pad, conf: float = 0.35, imgsz: int = 960, jump_mm: float = 35.0):
+    def __init__(self, weights: str, pad, conf: float = 0.35, imgsz: int | None = None, jump_mm: float = 35.0):
         from ultralytics import YOLO  # optional dependency
         self.model = YOLO(weights)
         self.names = self.model.names
+        # predict at the resolution the model was trained at (thin tips vanish if smaller)
+        imgsz = imgsz or int(self.model.overrides.get("imgsz") or 960)
         self.pad, self.conf, self.imgsz, self.jump = pad, conf, imgsz, jump_mm
         self.prev: dict[str, np.ndarray] = {}
         self.pending: dict[str, np.ndarray] = {}

@@ -22,13 +22,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
-    ap.add_argument("--model", default=os.path.join(HERE, "models", "tools.pt"))
-    ap.add_argument("--imgsz", type=int, default=960)
+    ap.add_argument("--model", nargs="+", default=[os.path.join(HERE, "models", "tools.pt")], help="one or more weights to compare")
+    ap.add_argument("--imgsz", type=int, default=None, help="default: the resolution each model was trained at")
     ap.add_argument("--conf", type=float, default=0.35)
     ap.add_argument("--kp-conf", type=float, default=0.3)
     a = ap.parse_args()
+    for w in a.model:
+        if os.path.exists(w):
+            evaluate(w, a)
+        else:
+            print(f"(no {w})")
+
+
+def evaluate(weights, a) -> None:
     from ultralytics import YOLO
-    model = YOLO(a.model)
+    model = YOLO(weights)
+    imgsz = a.imgsz or int(model.overrides.get("imgsz") or 960)
     coco = json.load(open(Path(a.data) / "annotations.json"))
     cats = {c["id"]: c for c in coco["categories"]}
     gt: dict[int, dict] = {}
@@ -37,7 +46,7 @@ def main() -> None:
     stats = {c["name"]: {"n": 0, "found": 0, "fa": 0, "neg": 0, "err": [[], [], []]} for c in cats.values()}
     for im in coco["images"]:
         img = cv2.imread(str(Path(a.data) / "images" / im["file_name"]))
-        r = model.predict(img, imgsz=a.imgsz, conf=a.conf, verbose=False)[0]
+        r = model.predict(img, imgsz=imgsz, conf=a.conf, verbose=False)[0]
         pred = {}
         for i, c in enumerate(r.boxes.cls.cpu().numpy().astype(int)):
             n = model.names[int(c)]; cf = float(r.boxes.conf[i])
@@ -56,7 +65,7 @@ def main() -> None:
                 if g[k, 2] > 0 and kc[k] >= a.kp_conf:
                     s["err"][k].append(float(np.linalg.norm(xy[k] - g[k, :2])))
     kp_names = coco["categories"][0]["keypoints"]
-    print(f"{len(coco['images'])} test frames, model {a.model}")
+    print(f"{len(coco['images'])} frames, model {weights} @ {imgsz}px")
     for name, s in stats.items():
         rec = s["found"] / max(s["n"], 1); fa = s["fa"] / max(s["neg"], 1)
         errs = "  ".join(f"{kp_names[k]} {np.median(e):.0f}/{np.percentile(e, 90):.0f}px" if e else f"{kp_names[k]} -"

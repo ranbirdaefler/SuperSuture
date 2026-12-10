@@ -1,6 +1,7 @@
 @echo off
-rem Train the instrument model on this PC's NVIDIA GPU.
-rem First run sets up .venv with CUDA PyTorch (a few GB download); later runs reuse it.
+rem Train the instrument model on this PC's NVIDIA GPU, then pre-fill every
+rem training clip you haven't labelled yet. First run sets up .venv with CUDA
+rem PyTorch (a few GB download); later runs reuse it.
 cd /d %~dp0
 if not exist .venv\Scripts\python.exe (
   python -m venv .venv || goto :nopython
@@ -18,17 +19,37 @@ pause & exit /b 1
 :have_torch
 %PY% -m pip install -q ultralytics albumentations opencv-python numpy
 %PY% -c "import torch; print('GPU:', torch.cuda.get_device_name(0))"
+
+echo.
+echo === 1/4  Building datasets from data\labels (watch for "check" lines) ===
 %PY% pipeline\build_datasets.py || goto :fail
+
+echo.
+echo === 2/4  Training ===
+if exist pipeline\models\tools.pt copy /y pipeline\models\tools.pt pipeline\models\tools_prev.pt >nul
 set VAL=
 if exist datasets\tools_test\annotations.json set VAL=--val datasets\tools_test
 %PY% pipeline\train_tools.py --data datasets\tools %VAL% --model yolo11m-pose.pt --imgsz 1280 --epochs 200 --batch 8 --device 0 || goto :fail
-if exist datasets\tools_test\annotations.json %PY% pipeline\eval_tools.py --data datasets\tools_test --imgsz 1280
+
 echo.
-echo Done. New weights: pipeline\models\tools.pt  (training log: outputs\train_tools\run)
+echo === 3/4  Scores (new model first, then the previous one) ===
+if exist datasets\tools_test\annotations.json (
+  %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt pipeline\models\tools_prev.pt
+) else (
+  echo No test-clip labels yet, so no score. Label some frames of data\aix_A31H.mp4 etc. to get one.
+)
+
+echo.
+echo === 4/4  Pre-filling training clips that have no labels yet ===
+for %%V in (data\train\*.mp4) do (
+  if not exist data\labels\%%~nV.labels.json %PY% pipeline\prefill_labels.py --video %%V --out data\labels\%%~nV.prefill.json
+)
+echo.
+echo Done. New weights: pipeline\models\tools.pt   previous: pipeline\models\tools_prev.pt
 pause & exit /b 0
 :nopython
 echo Python was not found. Install Python 3.11+ from python.org (tick "Add to PATH") and run this again.
 pause & exit /b 1
 :fail
-echo Training failed - copy the messages above to Claude.
+echo Something failed - copy the messages above to Claude.
 pause & exit /b 1

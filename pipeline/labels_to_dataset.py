@@ -20,6 +20,24 @@ from pathlib import Path
 import cv2
 
 
+def check(clip: str, fr: dict, tool: str, pts: list, w: int, h: int) -> list[str]:
+    """Catch clicks that are probably mistakes before they reach training."""
+    msgs = []
+    placed = [(i, p) for i, p in enumerate(pts) if p and p[2]]
+    for i, p in placed:
+        if not (0 <= p[0] <= w and 0 <= p[1] <= h):
+            msgs.append(f"point {i} outside the image")
+    for (i, p), (j, q) in [(a, b) for k, a in enumerate(placed) for b in placed[k + 1:]]:
+        if abs(p[0] - q[0]) + abs(p[1] - q[1]) < 4:
+            msgs.append(f"points {i} and {j} on top of each other")
+    if len(placed) == 3:
+        (_, a), (_, b), (_, c) = placed
+        d = lambda u, v: ((u[0] - v[0]) ** 2 + (u[1] - v[1]) ** 2) ** 0.5
+        if tool != "needle" and d(a, c) < d(a, b):
+            msgs.append("tip is closer to the back than to the joint (order swapped?)")
+    return [f"  check {clip} t={fr['t']:.1f}s {tool}: {m}" for m in msgs]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--labels", required=True)
@@ -58,6 +76,8 @@ def main() -> None:
         coco["images"].append({"id": next_img, "file_name": name, "width": w, "height": h, "t": fr["t"]})
         for ci, t in enumerate(tools):
             pts = fr["tools"].get(t) or []
+            for m in check(clip, fr, t, pts, fr.get("w", w), fr.get("h", h)):
+                print(m)
             flat, seen = [], []
             for p in pts:
                 if p and p[2]:
