@@ -21,9 +21,22 @@ import shutil
 from pathlib import Path
 
 
-def coco_to_yolo(src: Path, dst: Path, split: str) -> list[str]:
+def motion_blur(img, rng):
+    """Directional blur like a fast-moving instrument (kernel 9-31 px at a random angle)."""
+    import cv2
+    import numpy as np
+    k = int(rng.integers(4, 16)) * 2 + 1
+    ker = np.zeros((k, k), np.float32); ker[k // 2, :] = 1.0
+    rot = cv2.getRotationMatrix2D((k / 2 - 0.5, k / 2 - 0.5), float(rng.uniform(0, 180)), 1.0)
+    ker = cv2.warpAffine(ker, rot, (k, k)); ker /= max(ker.sum(), 1e-6)
+    return cv2.filter2D(img, -1, ker)
+
+
+def coco_to_yolo(src: Path, dst: Path, split: str, blur_frac: float = 0.0) -> list[str]:
     coco = json.load(open(src / "annotations.json"))
     names = [c["name"] for c in sorted(coco["categories"], key=lambda c: c["id"])]
+    import numpy as np
+    rng = np.random.default_rng(0)
     by_img: dict[int, list] = {}
     for an in coco["annotations"]:
         by_img.setdefault(an["image_id"], []).append(an)
@@ -42,6 +55,13 @@ def coco_to_yolo(src: Path, dst: Path, split: str) -> list[str]:
                 vals += [kp[i] / w if v else 0, kp[i + 1] / h if v else 0, 2 if v else 0]
             lines.append(" ".join(f"{v:.6f}" if isinstance(v, float) else str(v) for v in vals))
         (dst / "labels" / split / (Path(im["file_name"]).stem + ".txt")).write_text("\n".join(lines))
+        if blur_frac > 0 and rng.random() < blur_frac and lines:
+            # extra motion-blurred copy (same labels): fast moves are where the detector drops tools
+            import cv2
+            stem = Path(im["file_name"]).stem + "_mb"
+            cv2.imwrite(str(dst / "images" / split / (stem + ".jpg")),
+                        motion_blur(cv2.imread(str(src / "images" / im["file_name"])), rng), [cv2.IMWRITE_JPEG_QUALITY, 90])
+            (dst / "labels" / split / (stem + ".txt")).write_text("\n".join(lines))
     return names
 
 
@@ -67,6 +87,7 @@ def main() -> None:
     ap.add_argument("--aug", choices=["strong", "moderate"], default="strong")
     ap.add_argument("--out", default=None, help="where to copy the best weights (default pipeline/models/tools.pt)")
     ap.add_argument("--cache", default="ram", help="ram (fast), disk, or none")
+    ap.add_argument("--blur-copies", type=float, default=0.25, help="share of training images that also get a motion-blurred copy")
     a = ap.parse_args()
 
     from ultralytics import YOLO
@@ -75,7 +96,7 @@ def main() -> None:
     yolo = work / "yolo"
     names = None
     for d in a.data:
-        n = coco_to_yolo(Path(d), yolo, "train")
+        n = coco_to_yolo(Path(d), yolo, "train", a.blur_copies)
         assert names is None or n == names, f"class mismatch in {d}"
         names = n
     if a.val:

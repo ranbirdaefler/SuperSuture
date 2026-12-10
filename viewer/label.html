@@ -93,7 +93,7 @@ function seek(t) {
 }
 function firstOpen() { const i = SLOTS.findIndex(s => cur.tools[s.tool][KP.indexOf(s.kp)] === null); return i < 0 ? SLOTS.length : i; }
 function setSlot(v) { const s = SLOTS[slot]; if (!s) return; cur.tools[s.tool][KP.indexOf(s.kp)] = v; slot = firstOpen(); draw(); }
-function commit() { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); if (any) { delete cur.unchecked; labels[frameIdx()] = cur; persist(); } }
+function commit() { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); if (any) { delete cur.unchecked; labels[frameIdx()] = cur; persist(); } else if (cur.unchecked) { delete labels[frameIdx()]; persist(); } }
 
 function draw() {
   if (!cur) return;
@@ -139,7 +139,7 @@ addEventListener("keydown", e => {
   if (e.key === "x" || e.key === "X") setSlot([0, 0, 0]);
   else if (e.key === "t" || e.key === "T") { const s = SLOTS[slot]; if (s) { cur.tools[s.tool] = KP.map(() => [0, 0, 0]); slot = firstOpen(); draw(); } }
   else if (e.key === "z" || e.key === "Z") { const i = Math.max(0, (slot >= SLOTS.length ? SLOTS.length : slot) - 1); const s = SLOTS[i]; cur.tools[s.tool][KP.indexOf(s.kp)] = null; slot = i; draw(); }
-  else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") { commit(); seek(video.currentTime + step); }
+  else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") { commit(); const nu = nextUnchecked(); seek(nu !== null ? nu / FPS : video.currentTime + step); }
   else if (e.key === "ArrowLeft") { commit(); const done = Object.keys(labels).map(Number).filter(f => f < frameIdx()).sort((a,b) => b-a); seek(done.length ? done[0] / FPS : video.currentTime - step); }
   else if (e.key === ".") { commit(); seek(video.currentTime + 1/FPS); }
   else if (e.key === ",") { commit(); seek(video.currentTime - 1/FPS); }
@@ -159,8 +159,17 @@ document.getElementById("import").onchange = async e => {
   const f = e.target.files[0]; if (!f) return; const d = JSON.parse(await f.text());
   if (vname && d.video !== vname && !confirm(`These labels are for ${d.video}, not ${vname}. Load anyway?`)) return;
   for (const fr of d.frames) { const {frame, ...rest} = fr; if (d.prefill) { if (labels[frame] && !labels[frame].unchecked) continue; rest.unchecked = true; } labels[frame] = rest; }
-  persist(); if (cur) seek(video.currentTime);
+  persist();
+  // review-queue files hold a few scattered frames: go straight to the first one; N then visits the rest
+  const nu = nextUnchecked(-1); if (nu !== null) seek(nu / FPS); else if (cur) seek(video.currentTime);
 };
+// next pre-filled frame still to check after `after` (default: the current frame), wrapping around
+function nextUnchecked(after) {
+  const here = after ?? frameIdx();
+  const todo = Object.entries(labels).filter(([, v]) => v.unchecked).map(([f]) => +f).sort((a, b) => a - b);
+  if (!todo.length) return null;
+  return todo.find(f => f > here) ?? todo[0];
+}
 const q = new URLSearchParams(location.search).get("video");
 if (q) load(q, q.split("/").pop());
 </script>

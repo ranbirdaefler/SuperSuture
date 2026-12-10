@@ -225,6 +225,18 @@ class ModelToolTracker:
                 if n == "needle":
                     best[n] = (best.get(n, (1.0,))[0], np.array([p[:2] if p else [0, 0] for p in pts], float),
                                np.array([1.0 if p else 0.0 for p in pts]))
+        # re-detection: the detector missed a tool the tracker is still following (fast move,
+        # blur, partly covered) -> look again with the close-up model where the tip should be
+        if self.refiner is not None:
+            for name in self.IDS:
+                kf = self.kf[name]
+                if cands[name] or kf.x is None:
+                    continue
+                pred = (kf.F @ kf.x)[:2]
+                same = [d for d in self.refiner._run(frame_bgr, pred) if d[0] == name and d[3][0] >= 0.3]
+                if same:
+                    dn = max(same, key=lambda d: d[1])
+                    cands[name].append([0.8 * dn[1], dn[2], dn[3]])
         out = []
         for name, k in self.IDS.items():
             # shape check on each candidate, then the Kalman filter picks the one that fits its track
