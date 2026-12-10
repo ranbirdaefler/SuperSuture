@@ -132,6 +132,12 @@ class ModelToolTracker:
         self.lengths: dict[str, list] = {}     # id -> recent tip-back lengths (mm)
         self.radii: list[float] = []           # recent visible needle spans (mm)
         self.max_needle_mm = 45.0
+        # needle-in-the-driver prior: the needle's points in the driver's own frame
+        # (origin at the driver tip, x axis from the back towards the tip) while it is held
+        self.grip: np.ndarray | None = None      # (3, 2) local coords, NaN for unknown points
+        self.grip_conf = 0.0
+        self.free_needle: tuple | None = None    # (pts, frames since seen) for a needle lying still
+        self.grasp_mm, self.free_hold = 8.0, 30   # needle counts as held within 8 mm of the tip; a loose one is kept 3 s
         self.needle: dict | None = None
         import os
         tw = os.path.join(os.path.dirname(weights), "tips.pt")
@@ -244,13 +250,60 @@ class ModelToolTracker:
                                 conf=round(st["conf"], 2), coast=True))
             else:
                 self.state.pop(k, None)
-        self.needle = None
+        self.needle = self._needle_update(best)
+        return out
+
+    # ---- needle: detection, or inferred from the driver's grip -----------------
+    def _driver_frame(self):
+        st = self.state.get(self.IDS["driver"])
+        if st is None:
+            return None
+        ax = st["tip"] - st["base"]
+        L = float(np.linalg.norm(ax))
+        if L < 1e-3:
+            return None
+        ux = ax / L
+        return st["tip"], np.array([ux, [-ux[1], ux[0]]])   # origin, rows = local x / y axes
+
+    def _needle_update(self, best) -> dict | None:
+        fr = self._driver_frame()
         if "needle" in best:
             conf, xy, kc = best["needle"]
             pts = [self._mm(p) if c >= 0.3 else None for p, c in zip(xy, kc)]
             if self._needle_ok(pts):
-                self.needle = dict(conf=round(conf, 2), pts=[p.round(2).tolist() if p is not None else None for p in pts])
-        return out
+                seen = [p for p in pts if p is not None]
+                held = fr is not None and min(float(np.linalg.norm(p - fr[0])) for p in seen) < self.grasp_mm
+                if held:
+                    o, R = fr
+                    loc = np.array([R @ (p - o) if p is not None else [np.nan, np.nan] for p in pts])
+                    if self.grip is not None:
+                        # keep points the new detection doesn't see; light smoothing of the grip
+                        same = ~np.isnan(loc[:, 0]) & ~np.isnan(self.grip[:, 0])
+                        loc[same] = 0.6 * loc[same] + 0.4 * self.grip[same]
+                        miss = np.isnan(loc[:, 0]) & ~np.isnan(self.grip[:, 0])
+                        loc[miss] = self.grip[miss]
+                    self.grip, self.grip_conf, self.free_needle = loc, conf, None
+                else:
+                    self.grip, self.free_needle = None, (pts, 0)
+                return dict(conf=round(conf, 2), held=bool(held),
+                            pts=[p.round(2).tolist() if p is not None else None for p in pts])
+        # not detected this frame
+        if self.grip is not None and fr is not None:
+            o, R = fr
+            pts = [None if np.isnan(q[0]) else (o + R.T @ q) for q in self.grip]
+            self.grip_conf *= 0.98
+            return dict(conf=round(self.grip_conf, 2), held=True, inferred=True,
+                        pts=[p.round(2).tolist() if p is not None else None for p in pts])
+        if self.grip is not None and fr is None:
+            self.grip = None   # driver lost too: nothing to hang the needle on
+        if self.free_needle is not None:
+            pts, age = self.free_needle
+            if age < self.free_hold:
+                self.free_needle = (pts, age + 1)
+                return dict(conf=0.0, held=False, inferred=True,
+                            pts=[p.round(2).tolist() if p is not None else None for p in pts])
+            self.free_needle = None
+        return None
 
 
 def make_tool_tracker(bg_bgr, pad, weights: str | None):

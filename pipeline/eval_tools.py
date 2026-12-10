@@ -50,7 +50,8 @@ def evaluate(weights, a) -> None:
     gt: dict[int, dict] = {}
     for an in coco["annotations"]:
         gt.setdefault(an["image_id"], {})[cats[an["category_id"]]["name"]] = np.array(an["keypoints"], float).reshape(-1, 3)
-    stats = {c["name"]: {"n": 0, "found": 0, "fa": 0, "neg": 0, "err": [[], [], []]} for c in cats.values()}
+    stats = {c["name"]: {"n": 0, "found": 0, "fa": 0, "neg": 0, "err": [[], [], []],
+                         "n_seen": 0, "f_seen": 0} for c in cats.values()}
     for im in coco["images"]:
         img = cv2.imread(str(Path(a.data) / "images" / im["file_name"]))
         r = model.predict(img, imgsz=imgsz, conf=a.conf, verbose=False)[0]
@@ -69,9 +70,12 @@ def evaluate(weights, a) -> None:
             if g is None:
                 s["neg"] += 1; s["fa"] += name in pred; continue
             s["n"] += 1
+            seen = bool((g[:, 2] == 2).any())   # at least one point marked as seen (not only placed behind something)
+            s["n_seen"] += seen
             if name not in pred:
                 continue
             s["found"] += 1
+            s["f_seen"] += seen
             _, xy, kc = pred[name]
             for k in range(3):
                 if g[k, 2] > 0 and kc[k] >= a.kp_conf:
@@ -83,6 +87,8 @@ def evaluate(weights, a) -> None:
         errs = "  ".join(f"{kp_names[k]} {np.median(e):.0f}/{np.percentile(e, 90):.0f}px" if e else f"{kp_names[k]} -"
                          for k, e in enumerate(s["err"]))
         print(f"  {name:8s} found {s['found']}/{s['n']} ({rec:.0%})  false alarms {s['fa']}/{s['neg']} ({fa:.0%})  error median/90%: {errs}")
+        nc, fc = s["n"] - s["n_seen"], s["found"] - s["f_seen"]
+        print(f"  {'':8s}   when seen: {s['f_seen']}/{s['n_seen']}   when only placed behind something: {fc}/{nc}")
 
 
 if __name__ == "__main__":

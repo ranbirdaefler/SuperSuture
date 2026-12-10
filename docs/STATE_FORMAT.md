@@ -40,6 +40,10 @@ unless the name ends in `_px`.
     "t": 4.6,
     "tools": [ { "id": "R", "tip": [x,y], "base": [x,y] },   // R = needle driver, L = forceps
                { "id": "L", "tip": [x,y], "base": [x,y] } ],
+    // optional, learned tracker only: point / middle / tail in pad mm (null = unknown).
+    // held = in the driver's jaws; inferred = not seen this frame, carried along with the
+    // driver's grip (held) or kept where it was last seen lying (not held, up to 3 s)
+    "needle": { "conf": 0.6, "held": true, "inferred": false, "pts": [[x,y], [x,y], null] },
     "hands": [ { "side": "Right", "score": 0.93, "pts": [[x,y,z] x21] } ],  // z = mm towards camera
     "occ": 0.031,                      // share of the wound band covered
     "motion": 0.03,                    // share of the wound band that changed since the last frame

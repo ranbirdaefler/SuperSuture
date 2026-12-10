@@ -63,6 +63,7 @@ export class ReplicaScene {
     this.stitchViews = new Map();
     this.hands = [new HandView(this.root), new HandView(this.root)];
     this.tools = { R: new ToolView(this.root, 'driver'), L: new ToolView(this.root, 'forceps') };
+    this.needleView = new NeedleView(this.root);
     this.sparkles = new Sparkles(this.root);
     this.selected = null;
     this.opts = { hands: true, tools: true, points: true, trails: true, labels: true };
@@ -208,6 +209,10 @@ export class ReplicaScene {
     const tools = frame?.tools || [];
     for (const id of ['R', 'L']) this.tools[id].update(this.opts.tools ? tools.find(x => x.id === id) : null, this, t, dt);
     for (const id of ['R', 'L']) this.tools[id].trail.visible = this.opts.trails && this.opts.tools;
+    // a tracked needle (seen, or carried along in the driver's grip) replaces the driver's decorative one
+    const nd = this.opts.tools ? frame?.needle : null;
+    this.needleView.update(nd, this);
+    if (this.tools.R.needleMesh) this.tools.R.needleMesh.visible = !(nd && nd.pts.filter(Boolean).length >= 2);
     this.sparkles.update(dt);
     return events;
   }
@@ -418,6 +423,7 @@ class ToolView {
       add(new THREE.TorusGeometry(8.5, 2, 10, 28), red, 108, 0, -11.5, Math.PI / 2);
       const needle = add(new THREE.TorusGeometry(6, 0.45, 8, 28, Math.PI * 0.75), toon(PAL.needle), 1.2, -1.5, 0, 0, Math.PI / 2, -Math.PI * 0.62);
       needle.userData.outlineParameters = { thickness: 0.0016, color: [0.17, 0.12, 0.13] };
+      this.needleMesh = needle;
     } else {
       const blade = new THREE.BoxGeometry(92, 1.5, 3); blade.translate(46, 0, 0);
       add(blade, steel, 0, 0, 0.5, 0, 0.045);
@@ -466,6 +472,45 @@ class ToolView {
       col.setXYZ(i, 0.84, 0.16, 0.22); col.setW(i, i < this.N - hs.length ? 0 : a);
     }
     pos.needsUpdate = col.needsUpdate = true;
+  }
+}
+
+// The tracked needle: an arc through point / middle / tail (pad mm), drawn as a thin steel tube.
+// Points the tracker inferred from the driver's grip are drawn the same way, slightly see-through.
+class NeedleView {
+  constructor(root) {
+    this.mat = thinOutline(toon(PAL.needle), 0.0016);
+    this.mat.transparent = true;
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat);
+    this.mesh.visible = false;
+    root.add(this.mesh);
+  }
+  static arc(a, b, c, n = 24) {
+    // circle through three 2D points; straight line if they are (nearly) collinear
+    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+    if (Math.abs(d) < 1e-6) return [a, b, c];
+    const sq = p => p[0] * p[0] + p[1] * p[1];
+    const ux = (sq(a) * (b[1] - c[1]) + sq(b) * (c[1] - a[1]) + sq(c) * (a[1] - b[1])) / d;
+    const uy = (sq(a) * (c[0] - b[0]) + sq(b) * (a[0] - c[0]) + sq(c) * (b[0] - a[0])) / d;
+    const r = Math.hypot(a[0] - ux, a[1] - uy);
+    if (r > 60) return [a, b, c];
+    const ang = p => Math.atan2(p[1] - uy, p[0] - ux);
+    let t0 = ang(a), t1 = ang(b), t2 = ang(c);
+    // go from a to c the way that passes b
+    const norm = x => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    let span = norm(t2 - t0);
+    if (norm(t1 - t0) > span) span -= 2 * Math.PI;
+    return Array.from({ length: n + 1 }, (_, i) => { const t = t0 + span * i / n; return [ux + r * Math.cos(t), uy + r * Math.sin(t)]; });
+  }
+  update(nd, s) {
+    const pts = nd ? nd.pts.filter(Boolean) : [];
+    if (pts.length < 2) { this.mesh.visible = false; return; }
+    const line = pts.length === 3 ? NeedleView.arc(nd.pts[0], nd.pts[1], nd.pts[2]) : pts;
+    const curve = new THREE.CatmullRomCurve3(line.map(p => s.w(p[0], p[1], PAD_TOP + 3)));
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = new THREE.TubeGeometry(curve, 32, 0.45, 6, false);
+    this.mat.opacity = nd.inferred ? 0.65 : 1;
+    this.mesh.visible = true;
   }
 }
 
