@@ -46,6 +46,8 @@ def _centerline(pts_px: np.ndarray, px_per_mm: float, step_mm: float = 2.0) -> n
 def detect_wounds(rect_bg: np.ndarray, px_per_mm: float, min_len_mm: float = 12.0,
                   margin_mm: float = 4.0) -> tuple[list[dict], np.ndarray]:
     bh = blackhat(rect_bg, px_per_mm)
+    lab = cv2.cvtColor(rect_bg, cv2.COLOR_BGR2LAB).astype(np.float32)
+    pad_a = float(np.median(lab[..., 1]))
     thr = max(18.0, float(np.percentile(bh, 97)))
     m = (bh > thr).astype(np.uint8)
     mg = int(margin_mm * px_per_mm)
@@ -68,7 +70,13 @@ def detect_wounds(rect_bg: np.ndarray, px_per_mm: float, min_len_mm: float = 12.
         poly = _centerline(pts, px_per_mm) / px_per_mm
         if len(poly) < 2:
             continue
-        wounds.append(dict(polyline=poly, width_mm=float(wd / px_per_mm)))
+        a_star = float(np.median(lab[ys, xs, 1]))
+        wounds.append(dict(polyline=poly, width_mm=float(wd / px_per_mm), redness=a_star - pad_a))
+    # Pads often carry other thin dark lines (a handwritten label, its underline,
+    # pen marks, loose thread). Incisions are reddish: if any candidate is, keep
+    # only those.
+    if any(w["redness"] > 4 for w in wounds):
+        wounds = [w for w in wounds if w["redness"] > 4]
     wounds = _merge_collinear(wounds)
     wounds.sort(key=lambda w: -polyline_length(w["polyline"]))
     for i, w in enumerate(wounds):
@@ -95,7 +103,8 @@ def _merge_collinear(wounds: list[dict], gap_mm: float = 5.0, max_angle_deg: flo
                 dmin, order = min(ends)
                 if dmin <= gap_mm:
                     merged = np.vstack([a, b]) if order == "ab" else np.vstack([b, a])
-                    wounds[i] = dict(polyline=merged, width_mm=max(wounds[i]["width_mm"], wounds[j]["width_mm"]))
+                    wounds[i] = dict(polyline=merged, width_mm=max(wounds[i]["width_mm"], wounds[j]["width_mm"]),
+                                     redness=max(wounds[i]["redness"], wounds[j]["redness"]))
                     wounds.pop(j)
                     changed = True
                     break

@@ -96,3 +96,34 @@ class PhaseMachine:
             if dist > 30 and gap > 40:
                 self._go(t, "idle")
         return self.phase
+
+
+def smooth_phases(frames: list[dict], events: list[dict], min_s: float = 0.4) -> list[dict]:
+    """Real video makes the step machine flicker (a tool tip drops out for a
+    frame, the driver hovers at the approach radius). Absorb any step shorter
+    than ``min_s`` into the step before it, then rebuild the phase events.
+    'done' is always kept: it is tied to a confirmed stitch."""
+    if not frames:
+        return events
+    runs = []  # [phase, first_idx, last_idx]
+    for i, f in enumerate(frames):
+        if runs and runs[-1][0] == f["phase"]:
+            runs[-1][2] = i
+        else:
+            runs.append([f["phase"], i, i])
+    out = []
+    for r in runs:
+        dur = frames[r[2]]["t"] - frames[r[1]]["t"]
+        if out and r[0] != "done" and dur < min_s:
+            out[-1][2] = r[2]
+        elif out and out[-1][0] == r[0]:
+            out[-1][2] = r[2]
+        else:
+            out.append(r)
+    for p, a, b in out:
+        for i in range(a, b + 1):
+            frames[i]["phase"] = p
+    kept = [e for e in events if e["type"] != "phase"]
+    kept += [dict(t=frames[a]["t"], type="phase", phase=p) for p, a, b in out
+             if not (a == 0 and p == "idle")]
+    return sorted(kept, key=lambda e: e["t"])

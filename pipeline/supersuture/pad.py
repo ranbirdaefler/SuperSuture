@@ -28,6 +28,61 @@ def _quad_from_mask(mask: np.ndarray) -> np.ndarray | None:
     return box.astype(np.float64)
 
 
+def _score_component(comp, ci, sh, sw, cy0, cy1, cx0, cx1, scale):
+    # fill interior holes (wounds, thread) so they don't hurt the score
+    cnts, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    filled = np.zeros_like(comp)
+    cv2.drawContours(filled, cnts, -1, 1, -1)
+    area = comp.sum() / comp.size
+    if area < 0.04:
+        return None
+    hull = cv2.convexHull(max(cnts, key=cv2.contourArea))
+    hull_area = max(cv2.contourArea(hull), 1.0)
+    fill = comp.sum() / hull_area                    # background with a pad-shaped hole scores low
+    rect = cv2.minAreaRect(hull)
+    rectangularity = hull_area / max(rect[1][0] * rect[1][1], 1.0)
+    center_cov = comp[cy0:cy1, cx0:cx1].mean()
+    border = np.concatenate([comp[0], comp[-1], comp[:, 0], comp[:, -1]]).mean()
+    quad = _quad_from_mask(filled)
+    if quad is None:
+        return None
+    quad_area = cv2.contourArea(quad.astype(np.float32)) / (sh * sw)
+    # solid, rectangular, central, not touching the frame edge (drapes and tables do)
+    score = center_cov * fill ** 2 * rectangularity * (1.0 - border) ** 2 * min(area / 0.06, 1.0)
+    return dict(cluster=ci, score=float(score), quad=quad / scale, area=float(quad_area),
+                fill=float(fill), center=float(center_cov), border=float(border))
+
+
+def _grow(small: np.ndarray, cluster_mask: np.ndarray, cand: dict, scale: float):
+    """k-means can split one pad into two shades (light falloff). Re-grow the
+    pad from its own colour so a darker corner isn't cut off."""
+    lab = cv2.cvtColor(small, cv2.COLOR_BGR2LAB).astype(np.float32)
+    q = (cand["quad"] * scale).astype(np.int32)
+    inside = np.zeros(small.shape[:2], np.uint8)
+    cv2.fillConvexPoly(inside, q, 1)
+    ref = lab[(inside > 0) & cluster_mask]
+    if len(ref) < 50:
+        return None
+    mu = np.median(ref, 0)
+    spread = np.percentile(np.linalg.norm(ref - mu, axis=1), 90)
+    m = (np.linalg.norm(lab - mu, axis=2) < max(14.0, 1.8 * spread)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, ellipse(9))
+    n, cc, stats, cent = cv2.connectedComponentsWithStats(m)
+    cy, cx = q[:, 1].mean(), q[:, 0].mean()
+    j = cc[int(np.clip(cy, 0, m.shape[0] - 1)), int(np.clip(cx, 0, m.shape[1] - 1))]
+    if j == 0:
+        return None
+    comp = (cc == j).astype(np.uint8)
+    old_area = cv2.contourArea(q.astype(np.float32))
+    if comp.sum() > 2.5 * old_area:  # leaked into the surroundings
+        return None
+    cnts, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    filled = np.zeros_like(comp)
+    cv2.drawContours(filled, cnts, -1, 1, -1)
+    quad = _quad_from_mask(filled)
+    return None if quad is None else quad / scale
+
+
 def detect_pad(bg_bgr: np.ndarray, k: int = 4) -> dict:
     """Find the pad in a clean background frame.
 
@@ -55,38 +110,29 @@ def detect_pad(bg_bgr: np.ndarray, k: int = 4) -> dict:
         n, cc, stats, _ = cv2.connectedComponentsWithStats(m)
         if n <= 1:
             continue
-        idx = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-        comp = (cc == idx).astype(np.uint8)
-        # fill interior holes (wounds, thread) so they don't hurt the score
-        cnts, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        filled = np.zeros_like(comp)
-        cv2.drawContours(filled, cnts, -1, 1, -1)
-        area = comp.sum() / comp.size
-        if area < 0.04:
-            continue
-        hull = cv2.convexHull(max(cnts, key=cv2.contourArea))
-        hull_area = max(cv2.contourArea(hull), 1.0)
-        fill = comp.sum() / hull_area                    # background with a pad-shaped hole scores low
-        rect = cv2.minAreaRect(hull)
-        rectangularity = hull_area / max(rect[1][0] * rect[1][1], 1.0)
-        center_cov = comp[cy0:cy1, cx0:cx1].mean()
-        border = np.concatenate([comp[0], comp[-1], comp[:, 0], comp[:, -1]]).mean()
-        quad = _quad_from_mask(filled)
-        if quad is None:
-            continue
-        quad_area = cv2.contourArea(quad.astype(np.float32)) / (sh * sw)
-        score = center_cov * fill * rectangularity * (1.0 - 0.6 * border) * min(area / 0.12, 1.0)
-        cands.append(dict(cluster=ci, score=float(score), quad=quad / scale, area=float(quad_area),
-                          fill=float(fill), center=float(center_cov), border=float(border)))
+        # a few biggest blobs per colour: a white pad and a white wall share a
+        # colour cluster but are separate blobs
+        for idx in 1 + np.argsort(-stats[1:, cv2.CC_STAT_AREA])[:3]:
+            comp = (cc == idx).astype(np.uint8)
+            c = _score_component(comp, ci, sh, sw, cy0, cy1, cx0, cx1, scale)
+            if c is not None:
+                cands.append(c)
 
     full = np.array([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], dtype=np.float64)
     if not cands:
         return dict(corners=full, fills_frame=True, score=0.0, candidates=[])
     cands.sort(key=lambda c: -c["score"])
     best = cands[0]
+    grown = _grow(small, labels == best["cluster"], best, scale)
+    if grown is not None:
+        best = {**best, "quad": grown}
     if best["area"] > 0.9:
         return dict(corners=full, fills_frame=True, score=best["score"], candidates=cands)
-    return dict(corners=refine_quad(bg_bgr, order_corners(best["quad"])), fills_frame=False,
+    q = order_corners(best["quad"])
+    side = min(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[3] - q[0]))
+    for search in (max(14, int(0.12 * side)), 10):  # coarse snap, then fine
+        q = refine_quad(bg_bgr, q, search_px=search)
+    return dict(corners=q, fills_frame=False,
                 score=best["score"], candidates=cands)
 
 

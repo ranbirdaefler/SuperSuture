@@ -87,7 +87,7 @@ def detect_candidates(mask: np.ndarray, wounds: list[dict], px_per_mm: float,
     return out
 
 
-def _measure_crossing(Q, s, d, sc, poly, win_mm=6.0, corridor_mm=0.9, max_bite_mm=15.0):
+def _measure_crossing(Q, s, d, sc, poly, win_mm=6.0, corridor_mm=0.9, max_bite_mm=12.0):
     """Find the stitch bar through the wound at arc length sc.
 
     The bar direction is chosen by voting (which line through the crossing
@@ -131,7 +131,9 @@ def _measure_crossing(Q, s, d, sc, poly, win_mm=6.0, corridor_mm=0.9, max_bite_m
                 gap += 1
                 if gap > max_gap:
                     break
-        return None if last is None else sign * (last + 1) * step
+        if last is None or last >= len(h) - 3:
+            return None  # no thread, or it runs on past any sensible bite: a loose tail, not a stitch
+        return sign * (last + 1) * step
 
     ta = run_end(along[inl & (dw < 0)], -1 if (u @ normal) > 0 else 1)
     tb = run_end(along[inl & (dw > 0)], 1 if (u @ normal) > 0 else -1)

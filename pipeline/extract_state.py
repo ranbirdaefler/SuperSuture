@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from supersuture.geometry import apply_h, ellipse, make_pad_frame  # noqa: E402
 from supersuture.metrics import stitch_metrics  # noqa: E402
-from supersuture.phases import PhaseMachine  # noqa: E402
+from supersuture.phases import PhaseMachine, smooth_phases  # noqa: E402
 from supersuture.pad import detect_pad, parse_corners  # noqa: E402
 from supersuture.stitches import StitchTracker, detect_candidates, new_thread_mask, register_to_bg  # noqa: E402
 from supersuture.tools import ToolTracker  # noqa: E402
@@ -90,11 +90,18 @@ def main():
     if dbg:
         os.makedirs(dbg, exist_ok=True)
 
-    # 1) clean background = per-pixel median over the early part of the clip
-    span = max(2.0, 0.15 * (min(t1, t0 + 600) - t0))
-    times = np.linspace(t0, min(t1, t0 + span), 25)
-    bg_frames = read_frames_at(cap, times, fps)
-    bg = np.median(np.stack(bg_frames), axis=0).astype(np.uint8)
+    # 1) clean background: sample the early part of the clip, keep the frames
+    #    that differ least from the overall median (fewest hands in view), and
+    #    take their per-pixel median
+    end_bg = min(t1, t0 + max(10.0, 0.3 * (min(t1, t0 + 600) - t0)))
+    bg_frames = read_frames_at(cap, np.linspace(t0, end_bg, 60), fps)
+    if not bg_frames:
+        sys.exit("Could not read frames from the video")
+    small = np.stack([cv2.resize(f, (320, 180), interpolation=cv2.INTER_AREA) for f in bg_frames]).astype(np.int16)
+    dev = np.abs(small - np.median(small, 0)).mean(axis=(1, 2, 3))
+    keep = np.argsort(dev)[:max(5, len(bg_frames) // 4)]
+    bg = np.median(np.stack([bg_frames[i] for i in keep]), axis=0).astype(np.uint8)
+    del small
 
     # 2) pad frame
     if args.pad_corners:
@@ -212,6 +219,7 @@ def main():
 
     if not np.isfinite(duration):
         duration = t1 = frames_out[-1]["t"] if frames_out else 0.0
+    events = smooth_phases(frames_out, phases.events)
     stitches = tracker.finalize()
     wounds_json = [{"id": w["id"], "polyline": r2(w["polyline"]), "length_mm": round(w["length_mm"], 1),
                     "width_mm": round(w["width_mm"], 2)} for w in wounds]
@@ -224,7 +232,7 @@ def main():
         "wounds": wounds_json,
         "stitches": stitches,
         "metrics": metrics,
-        "events": phases.events,
+        "events": events,
         "frames": frames_out,
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
