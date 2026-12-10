@@ -2,7 +2,7 @@
 
     python pipeline/build_datasets.py
 
-A clip whose video is in data/train/ goes to the training set; a clip whose
+A clip whose video is in data/train/ (or in the pseudo_label.py pool folder) goes to the training set; a clip whose
 video is directly in data/ goes to the test set. Pre-fill files are ignored
 (only frames you confirmed are in *.labels.json).
 
@@ -19,14 +19,18 @@ from pathlib import Path
 
 PROP = os.environ.get("SUPERSUTURE_PROPAGATE", "0.2,0.4,0.6,1.0")
 ROOT = Path(__file__).resolve().parent.parent
+POOL = Path(os.environ.get("SUPERSUTURE_POOL", Path.home() / "SuperSutureData" / "pool"))
 labels = sorted((ROOT / "data" / "labels").glob("*.labels.json"))
 for d in ("tools", "tools_test"):
     shutil.rmtree(ROOT / "datasets" / d, ignore_errors=True)
 for lab in labels:
     clip = lab.name[: -len(".labels.json")]
     train, test = ROOT / "data" / "train" / f"{clip}.mp4", ROOT / "data" / f"{clip}.mp4"
+    pooled = POOL / f"{clip}.mp4"
     if train.exists():
         video, out = train, "tools"
+    elif pooled.exists():  # a review-queue clip you labelled (pseudo_label.py put it there)
+        video, out = pooled, "tools"
     elif test.exists():
         video, out = test, "tools_test"
     else:

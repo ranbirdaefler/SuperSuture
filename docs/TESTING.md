@@ -99,6 +99,18 @@ Split by clip, never by frame: neighbouring frames are near-duplicates.
 tool keeps at least 2 points that track forwards and backwards within 2.5 px
 (about 2.3x the frames on C48S). Test clips are never propagated.
 
+**Pseudo-labels and the review queue** (`pseudo_label.py`, step 0 of
+`train_gpu.bat`): the current model runs on every unused AIxSuture clip
+(extracted to `%USERPROFILE%\SuperSutureData\pool`, outside OneDrive) every
+2 s. A frame becomes a training label only if driver and forceps are both found
+(box >= 0.25, all points >= 0.5), the tools are straight, the same tips are
+found 0.2 s before and after, and nothing half-confident is in the frame; up to
+25 per clip go to `datasets\pseudo` (stage 1 only; the close-up stage still
+trains on human labels). The 8 frames per clip the model is least sure of go to
+`data\labels\<clip>.prefill.json`: open the clip from the pool folder in the
+label page, Import, correct, export as usual. Box scores run low with this
+model: detections at 0.2 were correct on checks, hence the 0.25 cut.
+
 The learned tracker (`ModelToolTracker`) filters detections by **shape and
 time**: tip, joint and back must lie roughly on a line (angle at the joint
 >= 135 deg; labels sit at 170+), the tip-to-back length must stay within 40 %

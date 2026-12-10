@@ -44,6 +44,7 @@ class TipRefiner:
                 d = max(nd, key=lambda d: d[1])
                 if needle is None or d[1] > needle[0]:
                     needle = (d[1], [[round(float(x), 1), round(float(y), 1), 1] if c >= self.kp_conf else None for (x, y), c in zip(d[2], d[3])])
+        self.needle_conf = needle[0] if needle else 0.0
         if needle and any(needle[1]):
             out["needle"] = needle[1]
         return out

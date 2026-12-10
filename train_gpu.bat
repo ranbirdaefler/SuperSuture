@@ -21,6 +21,16 @@ pause & exit /b 1
 %PY% -c "import torch; print('GPU:', torch.cuda.get_device_name(0))"
 
 echo.
+echo === 0/4  Pseudo-labels: the current model labels the unused AIxSuture clips (confident frames only) ===
+echo     and writes the frames it is least sure about as data\labels\*.prefill.json for you to check.
+echo     Clips are extracted to %%USERPROFILE%%\SuperSutureData\pool (outside OneDrive, about 5 GB).
+set PSEUDO=
+if exist pipeline\models\tools.pt if exist "AlxSuture\Package 01.zip" (
+  %PY% pipeline\pseudo_label.py --zip "AlxSuture\Package 01.zip" || goto :fail
+  set PSEUDO=datasets\pseudo
+)
+
+echo.
 echo === 1/4  Building datasets from data\labels (watch for "check" lines) ===
 %PY% pipeline\build_datasets.py || goto :fail
 set EXT=
@@ -37,9 +47,9 @@ if exist datasets\tools_test\annotations.json set VAL=--val datasets\tools_test
 rem Quick run (about 10-15 min on a 16 GB card). For the final model use:
 rem   train_gpu.bat full    (medium model at 1280 px, batch 4, about 1 hour)
 if /i "%1"=="full" (
-  %PY% pipeline\train_tools.py --data datasets\tools %EXT% %VAL% --model yolo11m-pose.pt --imgsz 1280 --epochs 150 --batch 4 --device 0 || goto :fail
+  %PY% pipeline\train_tools.py --data datasets\tools %PSEUDO% %EXT% %VAL% --model yolo11m-pose.pt --imgsz 1280 --epochs 150 --batch 4 --device 0 || goto :fail
 ) else (
-  %PY% pipeline\train_tools.py --data datasets\tools %EXT% %VAL% --model yolo11s-pose.pt --imgsz 960 --epochs 100 --batch 8 --device 0 || goto :fail
+  %PY% pipeline\train_tools.py --data datasets\tools %PSEUDO% %EXT% %VAL% --model yolo11s-pose.pt --imgsz 960 --epochs 100 --batch 8 --device 0 || goto :fail
 )
 
 echo.
@@ -60,6 +70,8 @@ if exist datasets\tools_test\annotations.json (
 
 echo.
 echo === 4/4  Pre-filling training clips that have no labels yet ===
+echo     (Review-queue clips from step 0 already have their .prefill.json; open the video from
+echo      %%USERPROFILE%%\SuperSutureData\pool in the label page.)
 for %%V in (data\train\*.mp4) do (
   if not exist data\labels\%%~nV.labels.json %PY% pipeline\prefill_labels.py --video %%V --out data\labels\%%~nV.prefill.json
 )
