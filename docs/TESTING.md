@@ -94,6 +94,18 @@ needle (see `docs/img/tool-keypoints.png`).
 
 Split by clip, never by frame: neighbouring frames are near-duplicates.
 
+`build_datasets.py` also **propagates** each training label 0.2, 0.4, 0.6 and
+1.0 s before and after with optical flow, keeping a neighbour only if every
+tool keeps at least 2 points that track forwards and backwards within 2.5 px
+(about 2.3x the frames on C48S). Test clips are never propagated.
+
+The learned tracker (`ModelToolTracker`) filters detections by **shape and
+time**: tip, joint and back must lie roughly on a line (angle at the joint
+>= 135 deg; labels sit at 170+), the tip-to-back length must stay within 40 %
+of the tool's running median, a needle can't be longer than its full size,
+big jumps need a second frame to agree, and a tool that vanishes coasts for
+up to 4 analysis frames (`"coast": true`) instead of disappearing.
+
 **On a PC with an NVIDIA GPU**, `train_gpu.bat` does everything: sets up
 `.venv` with CUDA PyTorch, runs `build_datasets.py` (clips in `data\train\` ->
 training set, clips directly in `data\` -> test set), trains the medium pose

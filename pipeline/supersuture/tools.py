@@ -103,21 +103,35 @@ class ModelToolTracker:
 
     Classes: driver -> id "R", forceps -> id "L", needle (kept separately in
     self.needle). Keypoints are tip/joint/back (needle: point/middle/tail).
-    Per tool it keeps the most confident detection, rejects one-frame jumps
-    of more than `jump_mm`, and smooths the tip lightly.
+
+    On top of the raw detections it applies a shape-and-time filter:
+      * shape: tip, joint and back of a rigid tool lie roughly on one line, and
+        the tip-to-back length stays close to the tool's running median (in pad
+        mm), so a tip that jumps onto the wrong steel is rejected;
+      * needle: its visible span may shrink (in the pad, edge-on) but never
+        exceed the needle's full size (running 90th percentile, max 45 mm);
+      * time: a one-frame jump of more than `jump_mm` is held until the next
+        frame agrees, tips are smoothed with a constant-velocity filter, and a
+        tool that vanishes keeps coasting for up to `coast` frames (flagged
+        "coast": true) before it is dropped.
     """
 
     IDS = {"driver": "R", "forceps": "L"}
 
-    def __init__(self, weights: str, pad, conf: float = 0.35, imgsz: int | None = None, jump_mm: float = 35.0):
+    def __init__(self, weights: str, pad, conf: float = 0.35, imgsz: int | None = None, jump_mm: float = 35.0,
+                 coast: int = 4, len_tol: float = 0.4, min_angle: float = 135.0):
         from ultralytics import YOLO  # optional dependency
         self.model = YOLO(weights)
         self.names = self.model.names
         # predict at the resolution the model was trained at (thin tips vanish if smaller)
         imgsz = imgsz or int(self.model.overrides.get("imgsz") or 960)
         self.pad, self.conf, self.imgsz, self.jump = pad, conf, imgsz, jump_mm
-        self.prev: dict[str, np.ndarray] = {}
+        self.coast, self.len_tol, self.min_angle = coast, len_tol, min_angle
+        self.state: dict[str, dict] = {}       # id -> tip, base, vel, conf, missed
         self.pending: dict[str, np.ndarray] = {}
+        self.lengths: dict[str, list] = {}     # id -> recent tip-back lengths (mm)
+        self.radii: list[float] = []           # recent visible needle spans (mm)
+        self.max_needle_mm = 45.0
         self.needle: dict | None = None
         import os
         tw = os.path.join(os.path.dirname(weights), "tips.pt")
@@ -130,6 +144,46 @@ class ModelToolTracker:
     def _mm(self, xy):
         return apply_h(self.pad.H, np.asarray(xy, float))[0]
 
+    # ---- shape checks -------------------------------------------------
+    def _tool_shape_ok(self, k: str, pts_mm: list) -> bool:
+        tip, joint, back = pts_mm
+        if tip is None:
+            return False
+        if joint is not None and back is not None:
+            a, b = tip - joint, back - joint
+            na, nb = np.linalg.norm(a), np.linalg.norm(b)
+            if na > 1e-6 and nb > 1e-6:
+                ang = np.degrees(np.arccos(np.clip(a @ b / (na * nb), -1, 1)))
+                if ang < self.min_angle:
+                    return False
+        if back is not None:
+            L = float(np.linalg.norm(tip - back))
+            hist = self.lengths.setdefault(k, [])
+            if len(hist) >= 8:
+                med = float(np.median(hist))
+                if abs(L - med) > self.len_tol * med:
+                    return False
+            hist.append(L)
+            del hist[:-60]
+        return True
+
+    def _needle_ok(self, pts_mm: list) -> bool:
+        """The needle is one rigid arc: its visible extent can shrink (part of it
+        is in the pad, or it is seen edge-on and looks straight) but never grow
+        past its full size. Reject detections longer than that."""
+        seen = [p for p in pts_mm if p is not None]
+        if len(seen) < 2:
+            return False
+        span = max(float(np.linalg.norm(p - q)) for i, p in enumerate(seen) for q in seen[i + 1:])
+        if span > self.max_needle_mm:
+            return False
+        if len(self.radii) >= 8 and span > 1.6 * float(np.percentile(self.radii, 90)):
+            return False
+        self.radii.append(span)
+        del self.radii[:-60]
+        return True
+
+    # ---- main -----------------------------------------------------------
     def detect(self, frame_bgr: np.ndarray, hand_px=None) -> list[dict]:
         r = self.model.predict(frame_bgr, imgsz=self.imgsz, conf=self.conf, verbose=False)[0]
         best: dict[str, tuple] = {}
@@ -150,28 +204,52 @@ class ModelToolTracker:
                 best[n] = (best.get(n, (1.0,))[0], xy, kc)
         out = []
         for name, k in self.IDS.items():
-            if name not in best or best[name][2][0] < 0.3:
-                self.prev.pop(k, None); continue
-            conf, xy, kc = best[name]
-            tip = self._mm(xy[0])
-            back_i = 2 if kc[2] >= 0.3 else 1
-            base = self._mm(xy[back_i])
-            if k in self.prev and np.linalg.norm(tip - self.prev[k]) > self.jump:
-                # big jump: accept only if the next frame agrees
-                if k in self.pending and np.linalg.norm(tip - self.pending[k]) < self.jump / 2:
-                    self.pending.pop(k)
+            st = self.state.get(k)
+            meas = None
+            if name in best and best[name][2][0] >= 0.3:
+                conf, xy, kc = best[name]
+                pts = [self._mm(p) if c >= 0.3 else None for p, c in zip(xy, kc)]
+                if self._tool_shape_ok(k, pts):
+                    meas = (conf, pts)
+            if meas is not None:
+                conf, pts = meas
+                tip = pts[0]
+                base = pts[2] if pts[2] is not None else (pts[1] if pts[1] is not None else tip)
+                if st is not None and np.linalg.norm(tip - (st["tip"] + st["vel"])) > self.jump:
+                    # big jump: accept only if the next frame agrees
+                    if k in self.pending and np.linalg.norm(tip - self.pending[k]) < self.jump / 2:
+                        self.pending.pop(k)
+                        st = None  # restart the filter at the new place
+                    else:
+                        self.pending[k] = tip
+                        meas = None
+            if meas is not None:
+                if st is None:
+                    st = dict(tip=tip, base=base, vel=np.zeros(2), conf=conf, missed=0)
                 else:
-                    self.pending[k] = tip
-                    tip = self.prev[k]
-            elif k in self.prev:
-                tip = 0.6 * tip + 0.4 * self.prev[k]
-            self.prev[k] = tip
-            out.append(dict(id=k, tip=tip.round(2).tolist(), base=base.round(2).tolist(), conf=round(conf, 2)))
+                    pred = st["tip"] + st["vel"]
+                    new = 0.6 * tip + 0.4 * pred
+                    st = dict(tip=new, base=0.6 * base + 0.4 * st["base"], vel=0.5 * (new - st["tip"]) + 0.5 * st["vel"],
+                              conf=conf, missed=0)
+                self.state[k] = st
+                out.append(dict(id=k, tip=st["tip"].round(2).tolist(), base=st["base"].round(2).tolist(),
+                                conf=round(conf, 2)))
+            elif st is not None and st["missed"] < self.coast:
+                # coast: keep moving with damped velocity for a few frames
+                st["missed"] += 1
+                st["vel"] = 0.5 * st["vel"]
+                st["tip"] = st["tip"] + st["vel"]; st["base"] = st["base"] + st["vel"]
+                st["conf"] = st["conf"] * 0.7
+                out.append(dict(id=k, tip=st["tip"].round(2).tolist(), base=st["base"].round(2).tolist(),
+                                conf=round(st["conf"], 2), coast=True))
+            else:
+                self.state.pop(k, None)
         self.needle = None
         if "needle" in best:
             conf, xy, kc = best["needle"]
-            self.needle = dict(conf=round(conf, 2), pts=[self._mm(p).round(2).tolist() if c >= 0.3 else None
-                                                          for p, c in zip(xy, kc)])
+            pts = [self._mm(p) if c >= 0.3 else None for p, c in zip(xy, kc)]
+            if self._needle_ok(pts):
+                self.needle = dict(conf=round(conf, 2), pts=[p.round(2).tolist() if p is not None else None for p in pts])
         return out
 
 

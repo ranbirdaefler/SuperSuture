@@ -5,12 +5,19 @@
 A clip whose video is in data/train/ goes to the training set; a clip whose
 video is directly in data/ goes to the test set. Pre-fill files are ignored
 (only frames you confirmed are in *.labels.json).
+
+Training clips also get propagated frames: each labelled frame's points are
+carried 0.2, 0.4, 0.6 and 1.0 s before and after by optical flow (with a
+forward-backward check), which multiplies the training frames for the same
+clicks. Test clips are never propagated.  Set SUPERSUTURE_PROPAGATE= (empty) to turn it off.
 """
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+PROP = os.environ.get("SUPERSUTURE_PROPAGATE", "0.2,0.4,0.6,1.0")
 ROOT = Path(__file__).resolve().parent.parent
 labels = sorted((ROOT / "data" / "labels").glob("*.labels.json"))
 for d in ("tools", "tools_test"):
@@ -24,5 +31,6 @@ for lab in labels:
         video, out = test, "tools_test"
     else:
         print(f"skip {lab.name}: no video {clip}.mp4 in data/train or data/"); continue
+    extra = ["--propagate", PROP] if out == "tools" and PROP else []
     subprocess.run([sys.executable, str(ROOT / "pipeline" / "labels_to_dataset.py"), "--labels", str(lab),
-                    "--video", str(video), "--out", str(ROOT / "datasets" / out)], check=True)
+                    "--video", str(video), "--out", str(ROOT / "datasets" / out)] + extra, check=True)
