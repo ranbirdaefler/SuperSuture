@@ -227,7 +227,7 @@ class ModelToolTracker:
                                np.array([1.0 if p else 0.0 for p in pts]))
         # re-detection: the detector missed a tool the tracker is still following (fast move,
         # blur, partly covered) -> look again with the close-up model where the tip should be
-        if self.refiner is not None:
+        if self.refiner is not None and getattr(self, "redetect", True):
             for name in self.IDS:
                 kf = self.kf[name]
                 if cands[name] or kf.x is None:
