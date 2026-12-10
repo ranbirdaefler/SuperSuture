@@ -43,6 +43,14 @@ if /i "%1"=="full" (
 )
 
 echo.
+echo === 2b  Second stage: full-resolution crops around each tool tip (sharper tips, finds the needle) ===
+set EXTC=
+if exist datasets\external_needle\annotations.json set EXTC=--external datasets\external_needle
+%PY% pipeline\make_tip_crops.py --data datasets\tools --out datasets\tip_crops %EXTC% || goto :fail
+if exist pipeline\models\tips.pt copy /y pipeline\models\tips.pt pipeline\models\tips_prev.pt >nul
+%PY% pipeline\train_tools.py --data datasets\tip_crops --model yolo11s-pose.pt --imgsz 640 --epochs 100 --batch 16 --device 0 --work outputs\train_tips --out pipeline\models\tips.pt || goto :fail
+
+echo.
 echo === 3/4  Scores (new model first, then the previous one) ===
 if exist datasets\tools_test\annotations.json (
   %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt pipeline\models\tools_prev.pt

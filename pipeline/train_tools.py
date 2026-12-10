@@ -45,6 +45,14 @@ def coco_to_yolo(src: Path, dst: Path, split: str) -> list[str]:
     return names
 
 
+AUG = {
+    "strong": dict(degrees=180, fliplr=0.5, flipud=0.5, scale=0.4, translate=0.15,
+                   hsv_h=0.1, hsv_s=0.7, hsv_v=0.45, mosaic=1.0, close_mosaic=15, mixup=0.05),
+    "moderate": dict(degrees=30, fliplr=0.5, flipud=0.5, scale=0.3, translate=0.1,
+                     hsv_h=0.05, hsv_s=0.6, hsv_v=0.4, mosaic=0.5, close_mosaic=10, mixup=0.0),
+}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", nargs="+", required=True, help="training set(s); our clips first, extra sets after")
@@ -56,6 +64,8 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--device", default=None, help="e.g. 0 for the first GPU; CPU if omitted")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--aug", choices=["strong", "moderate"], default="strong")
+    ap.add_argument("--out", default=None, help="where to copy the best weights (default pipeline/models/tools.pt)")
     ap.add_argument("--cache", default="ram", help="ram (fast), disk, or none")
     a = ap.parse_args()
 
@@ -74,12 +84,12 @@ def main() -> None:
         # hold out whole clips, never single frames, so near-duplicate frames don't leak
         # only our own clips are held out; external images (ext_*) always train
         imgs = sorted(p for p in (yolo / "images" / "train").glob("*.jpg") if not p.name.startswith("ext_"))
-        clips = sorted({p.stem.rsplit("_", 1)[0] for p in imgs})
+        clips = sorted({"_".join(p.stem.split("_")[:2]) for p in imgs})
         random.Random(0).shuffle(clips)
         hold = set(clips[: max(1, round(len(clips) * 0.15))])
         (yolo / "images" / "val").mkdir(parents=True, exist_ok=True); (yolo / "labels" / "val").mkdir(parents=True, exist_ok=True)
         for p in imgs:
-            if p.stem.rsplit("_", 1)[0] in hold:
+            if "_".join(p.stem.split("_")[:2]) in hold:
                 shutil.move(p, yolo / "images" / "val" / p.name)
                 shutil.move(yolo / "labels" / "train" / (p.stem + ".txt"), yolo / "labels" / "val" / (p.stem + ".txt"))
         print("validation clips:", sorted(hold))
@@ -95,11 +105,10 @@ def main() -> None:
     model.train(data=str(cfg), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device=a.device,
                 project=str(work.resolve()), name="run", exist_ok=True,
                 workers=a.workers, cache=(a.cache if a.cache != "none" else False),
-                degrees=180, fliplr=0.5, flipud=0.5, scale=0.4, translate=0.15,
-                hsv_h=0.1, hsv_s=0.7, hsv_v=0.45, mosaic=1.0, close_mosaic=15, mixup=0.05,
+                **AUG[a.aug],
                 pose=16.0, kobj=2.0, patience=40, cos_lr=True, plots=False)
     best = Path(model.trainer.best)
-    out = Path(__file__).parent / "models" / "tools.pt"; out.parent.mkdir(exist_ok=True)
+    out = Path(a.out) if a.out else Path(__file__).parent / "models" / "tools.pt"; out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(best, out)
     print("saved", out)
 

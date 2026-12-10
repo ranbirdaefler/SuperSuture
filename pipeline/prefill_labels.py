@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REFINER = None
 KP_MIN = 0.4
 
 
@@ -29,6 +30,13 @@ def main() -> None:
     a = ap.parse_args()
     from ultralytics import YOLO
     model = YOLO(a.model)
+    global REFINER
+    tw = os.path.join(os.path.dirname(a.model), "tips.pt")
+    if os.path.exists(tw):
+        import sys; sys.path.insert(0, HERE)
+        from supersuture.tip_refiner import TipRefiner
+        REFINER = TipRefiner(tw)
+        print("using tip refiner", tw)
     for v in a.video:
         out = a.out if len(a.video) == 1 and a.out.endswith(".json") else os.path.join(a.out, os.path.splitext(os.path.basename(v))[0] + ".prefill.json")
         prefill(model, v, out, a.every, a.conf)
@@ -56,6 +64,9 @@ def prefill(model, video, out_path, every, conf) -> None:
                     best[n] = (cf, r.keypoints.xy[i].cpu().numpy(), r.keypoints.conf[i].cpu().numpy())
         for n, (_, xy, kc) in best.items():
             rec[n] = [[round(float(x), 1), round(float(y), 1), 1] if c >= KP_MIN else None for (x, y), c in zip(xy, kc)]
+        if REFINER is not None:
+            coarse = {n: rec[n][0][:2] for n in ("driver", "forceps") if rec[n][0]}
+            rec.update(REFINER.refine(img, coarse))
         frames.append({"frame": int(round(t * 29.97)), "t": float(t), "w": w, "h": h, "tools": rec})
     out = {"format": "supersuture-labels/1", "video": os.path.basename(video), "fps": 29.97,
            "tools": tools, "keypoints": ["tip", "joint", "back"], "prefill": True, "frames": frames}

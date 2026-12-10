@@ -119,6 +119,13 @@ class ModelToolTracker:
         self.prev: dict[str, np.ndarray] = {}
         self.pending: dict[str, np.ndarray] = {}
         self.needle: dict | None = None
+        import os
+        tw = os.path.join(os.path.dirname(weights), "tips.pt")
+        self.refiner = None
+        if os.path.exists(tw):
+            from .tip_refiner import TipRefiner
+            self.refiner = TipRefiner(tw)
+            print(f"[tools] tip refiner {tw}")
 
     def _mm(self, xy):
         return apply_h(self.pad.H, np.asarray(xy, float))[0]
@@ -135,6 +142,12 @@ class ModelToolTracker:
                 n = self.names[int(c)]
                 if n not in best or cf[i] > best[n][0]:
                     best[n] = (float(cf[i]), kxy[i], kc[i])
+        if self.refiner is not None:
+            coarse = {n: best[n][1][0] for n in self.IDS if n in best and best[n][2][0] >= 0.3}
+            for n, pts in self.refiner.refine(frame_bgr, coarse).items():
+                xy = np.array([p[:2] if p else [0, 0] for p in pts], float)
+                kc = np.array([1.0 if p else 0.0 for p in pts])
+                best[n] = (best.get(n, (1.0,))[0], xy, kc)
         out = []
         for name, k in self.IDS.items():
             if name not in best or best[name][2][0] < 0.3:
