@@ -47,6 +47,10 @@ input[type=number] { width:60px; }
       <div class="muted small" id="count"></div>
       <div style="margin-top:6px">Jump <input id="step" type="number" value="10" min="0.1" step="0.5"> s</div>
     </div>
+    <div id="qbox" hidden>
+      <h3>Frames in this video</h3>
+      <ul class="pts" id="queue"></ul>
+    </div>
     <div>
       <h3>Click these points</h3>
       <ul class="pts" id="pts"></ul>
@@ -55,7 +59,7 @@ input[type=number] { width:60px; }
       <p><b>Click</b> to place the highlighted point. Click a row to redo it.</p>
       <p><kbd>Shift</kbd>+click: covered, but you're sure where it is (shows as a dashed ring)</p>
       <p><kbd>X</kbd> this point is hidden and you can't tell where &nbsp; <kbd>T</kbd> this tool is not in view &nbsp; <kbd>Z</kbd> undo</p>
-      <p><kbd>N</kbd>/<kbd>→</kbd> save &amp; next frame &nbsp; <kbd>←</kbd> previous labelled &nbsp; <kbd>,</kbd> <kbd>.</kbd> ±1 frame</p>
+      <p><kbd>N</kbd>/<kbd>→</kbd> save &amp; next frame &nbsp; <kbd>←</kbd> previous frame in the list &nbsp; <kbd>,</kbd> <kbd>.</kbd> ±1 frame</p>
       <p>Tip = the very end that touches the needle or tissue. Driver joint = the hinge (box lock); driver back = between the finger rings. Forceps grip = middle of the finger grip; forceps back = the closed rear end. If a point is under a hand but you're confident where it is, Shift+click it there; if it's out of frame or you'd be guessing, press X. Needle: point = sharp end, tail = where the thread attaches, middle = halfway along the curve; press <kbd>T</kbd> if no needle is visible.</p>
       <p>Labels are kept in this browser automatically. Import a <code>.prefill.json</code> to start from the model's guesses: they count only after you press N on each frame. Export downloads a JSON; put it in <code>data\labels\</code> for <code>pipeline/labels_to_dataset.py</code>.</p>
     </div>
@@ -69,7 +73,7 @@ const FPS = 29.97;
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const loupe = document.getElementById("loupe"), lctx = loupe.getContext("2d");
 const video = document.createElement("video"); video.muted = true; video.preload = "auto";
-let vname = "", labels = {}, cur = null, slot = 0, mouse = null;
+let vname = "", labels = {}, cur = null, slot = 0, mouse = null, curF = null;
 
 function key() { return "ss-labels:" + vname; }
 function persist() { localStorage.setItem(key(), JSON.stringify(labels)); }
@@ -78,22 +82,26 @@ function fill(tools) { for (const [t] of TOOLS) if (!tools[t]) tools[t] = KP.map
 function frameIdx() { return Math.round(video.currentTime * FPS); }
 
 function load(src, name) {
-  vname = name; document.getElementById("name").textContent = name;
+  vname = name; document.getElementById("name").textContent = name; curF = null;
   labels = JSON.parse(localStorage.getItem(key()) || "{}");
   video.src = src;
   video.addEventListener("loadeddata", () => { cv.width = video.videoWidth; cv.height = video.videoHeight; seek(0); }, {once:true});
 }
-function seek(t) {
+function seekFrame(f) { seek(labels[f]?.t ?? f / FPS, f); }
+function seek(t, f0) {
   t = Math.max(0, Math.min(video.duration - 0.05, t));
   video.currentTime = t;
   video.addEventListener("seeked", () => {
-    const f = frameIdx(); cur = labels[f] ? (c => (fill(c.tools), c))(structuredClone(labels[f])) : {t: video.currentTime, w: cv.width, h: cv.height, tools: blank()};
+    let f = f0 ?? frameIdx();
+    if (f0 === undefined && !labels[f]) for (const d of [1, -1, 2, -2]) if (labels[f + d]) { f = f + d; break; }
+    curF = f; cur = labels[f] ? (c => (fill(c.tools), c))(structuredClone(labels[f])) : {t: video.currentTime, w: cv.width, h: cv.height, tools: blank()};
     slot = firstOpen(); draw();
   }, {once:true});
 }
 function firstOpen() { const i = SLOTS.findIndex(s => cur.tools[s.tool][KP.indexOf(s.kp)] === null); return i < 0 ? SLOTS.length : i; }
 function setSlot(v) { const s = SLOTS[slot]; if (!s) return; cur.tools[s.tool][KP.indexOf(s.kp)] = v; slot = firstOpen(); draw(); }
-function commit() { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); if (any) { delete cur.unchecked; labels[frameIdx()] = cur; persist(); } else if (cur.unchecked) { delete labels[frameIdx()]; persist(); } }
+// confirm=false (moving away with ←, the list, or , .) keeps edits but leaves a pre-filled frame "to check"
+function commit(confirm = true) { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); const f = curF ?? frameIdx(); if (!confirm && cur.unchecked) { if (any) { labels[f] = cur; persist(); } return; } if (any) { delete cur.unchecked; labels[f] = cur; persist(); } else if (cur.unchecked) { delete labels[f]; persist(); } }
 
 function draw() {
   if (!cur) return;
@@ -114,9 +122,23 @@ function draw() {
     li.onclick = () => { slot = i; draw(); }; ul.appendChild(li);
   });
   const n = Object.values(labels).filter(v => !v.unchecked).length, todo = Object.keys(labels).length - n;
-  document.getElementById("time").textContent = `t = ${video.currentTime.toFixed(2)} s · frame ${frameIdx()}`;
+  document.getElementById("time").textContent = `t = ${video.currentTime.toFixed(2)} s · frame ${curF ?? frameIdx()}`;
+  drawQueue();
   document.getElementById("count").textContent = `${n} frame${n === 1 ? "" : "s"} labelled in this video${todo ? ` · ${todo} pre-filled still to check` : ""}${cur.unchecked ? " · this frame is a guess: fix the points, then N" : ""}`;
   drawLoupe();
+}
+// every pre-filled or labelled frame, clickable, so review frames can't get lost
+function frameList() { return Object.keys(labels).map(Number).sort((a, b) => a - b); }
+function drawQueue() {
+  const fl = frameList(), ul = document.getElementById("queue");
+  document.getElementById("qbox").hidden = !fl.length; ul.innerHTML = "";
+  fl.forEach((f, i) => {
+    const v = labels[f], li = document.createElement("li");
+    li.className = f === curF ? "now" : v.unchecked ? "" : "done";
+    const t = v.t ?? f / FPS, m = Math.floor(t / 60), s = (t - 60 * m).toFixed(1).padStart(4, "0");
+    li.innerHTML = `<span>${i + 1}. ${m}:${s}</span><span class="v">${v.unchecked ? "to check" : "✓ done"}</span>`;
+    li.onclick = () => { commit(false); seekFrame(f); }; ul.appendChild(li);
+  });
 }
 function drawLoupe() {
   lctx.fillStyle = "#000"; lctx.fillRect(0, 0, 180, 180);
@@ -139,10 +161,10 @@ addEventListener("keydown", e => {
   if (e.key === "x" || e.key === "X") setSlot([0, 0, 0]);
   else if (e.key === "t" || e.key === "T") { const s = SLOTS[slot]; if (s) { cur.tools[s.tool] = KP.map(() => [0, 0, 0]); slot = firstOpen(); draw(); } }
   else if (e.key === "z" || e.key === "Z") { const i = Math.max(0, (slot >= SLOTS.length ? SLOTS.length : slot) - 1); const s = SLOTS[i]; cur.tools[s.tool][KP.indexOf(s.kp)] = null; slot = i; draw(); }
-  else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") { commit(); const nu = nextUnchecked(); seek(nu !== null ? nu / FPS : video.currentTime + step); }
-  else if (e.key === "ArrowLeft") { commit(); const done = Object.keys(labels).map(Number).filter(f => f < frameIdx()).sort((a,b) => b-a); seek(done.length ? done[0] / FPS : video.currentTime - step); }
-  else if (e.key === ".") { commit(); seek(video.currentTime + 1/FPS); }
-  else if (e.key === ",") { commit(); seek(video.currentTime - 1/FPS); }
+  else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") { commit(); const nu = nextUnchecked(); nu !== null ? seekFrame(nu) : seek(video.currentTime + step); }
+  else if (e.key === "ArrowLeft") { commit(false); const fl = frameList(), here = curF ?? frameIdx(); if (fl.length) { const prev = fl.filter(f => f < here); seekFrame(prev.length ? prev[prev.length - 1] : fl[fl.length - 1]); } else seek(video.currentTime - step); }
+  else if (e.key === ".") { commit(false); const f = (curF ?? frameIdx()) + 1; seek(f / FPS, f); }
+  else if (e.key === ",") { commit(false); const f = Math.max(0, (curF ?? frameIdx()) - 1); seek(f / FPS, f); }
   else return;
   e.preventDefault();
 });
@@ -161,11 +183,11 @@ document.getElementById("import").onchange = async e => {
   for (const fr of d.frames) { const {frame, ...rest} = fr; if (d.prefill) { if (labels[frame] && !labels[frame].unchecked) continue; rest.unchecked = true; } labels[frame] = rest; }
   persist();
   // review-queue files hold a few scattered frames: go straight to the first one; N then visits the rest
-  const nu = nextUnchecked(-1); if (nu !== null) seek(nu / FPS); else if (cur) seek(video.currentTime);
+  const nu = nextUnchecked(-1); if (nu !== null) seekFrame(nu); else if (cur) seek(video.currentTime);
 };
 // next pre-filled frame still to check after `after` (default: the current frame), wrapping around
 function nextUnchecked(after) {
-  const here = after ?? frameIdx();
+  const here = after ?? curF ?? frameIdx();
   const todo = Object.entries(labels).filter(([, v]) => v.unchecked).map(([f]) => +f).sort((a, b) => a - b);
   if (!todo.length) return null;
   return todo.find(f => f > here) ?? todo[0];
