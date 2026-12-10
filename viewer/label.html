@@ -55,15 +55,15 @@ input[type=number] { width:60px; }
       <p><b>Click</b> to place the highlighted point. Click a row to redo it.</p>
       <p><kbd>X</kbd> this point is hidden &nbsp; <kbd>T</kbd> this tool is not in view &nbsp; <kbd>Z</kbd> undo</p>
       <p><kbd>N</kbd>/<kbd>→</kbd> save &amp; next frame &nbsp; <kbd>←</kbd> previous labelled &nbsp; <kbd>,</kbd> <kbd>.</kbd> ±1 frame</p>
-      <p>Tip = the very end that touches the needle or tissue. Joint = the hinge of the driver, or where the forceps arms meet the grip. Back = the far end you can still see.</p>
+      <p>Tip = the very end that touches the needle or tissue. Driver joint = the hinge (box lock); driver back = between the finger rings. Forceps grip = middle of the finger grip; forceps back = the closed rear end. If a back end is out of frame, mark the furthest visible point. Needle: point = sharp end, tail = where the thread attaches, middle = halfway along the curve; press <kbd>T</kbd> if no needle is visible.</p>
       <p>Labels are kept in this browser automatically. Export downloads a JSON; put it in <code>data\labels\</code> for <code>pipeline/labels_to_dataset.py</code>.</p>
     </div>
   </aside>
 </main>
 <script>
-const TOOLS = [["driver","Needle driver","#c8102e"],["forceps","Forceps","#2563c9"]];
-const KP = ["tip","joint","back"];
-const SLOTS = TOOLS.flatMap(([t,l,c]) => KP.map(k => ({tool:t, kp:k, label:`${l} · ${k}`, color:c})));
+const TOOLS = [["driver","Needle driver","#c8102e",["tip","joint","back"]],["forceps","Forceps","#2563c9",["tip","grip","back"]],["needle","Needle","#d99a1e",["point","middle","tail"]]];
+const KP = ["tip","joint","back"];  // stored slot names; each tool shows its own names
+const SLOTS = TOOLS.flatMap(([t,l,c,names]) => KP.map((k,i) => ({tool:t, kp:k, label:`${l} · ${names[i]}`, color:c})));
 const FPS = 29.97;
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const loupe = document.getElementById("loupe"), lctx = loupe.getContext("2d");
@@ -73,6 +73,7 @@ let vname = "", labels = {}, cur = null, slot = 0, mouse = null;
 function key() { return "ss-labels:" + vname; }
 function persist() { localStorage.setItem(key(), JSON.stringify(labels)); }
 function blank() { const o = {}; for (const [t] of TOOLS) o[t] = KP.map(() => null); return o; }
+function fill(tools) { for (const [t] of TOOLS) if (!tools[t]) tools[t] = KP.map(() => null); return tools; }
 function frameIdx() { return Math.round(video.currentTime * FPS); }
 
 function load(src, name) {
@@ -85,7 +86,7 @@ function seek(t) {
   t = Math.max(0, Math.min(video.duration - 0.05, t));
   video.currentTime = t;
   video.addEventListener("seeked", () => {
-    const f = frameIdx(); cur = labels[f] ? structuredClone(labels[f]) : {t: video.currentTime, w: cv.width, h: cv.height, tools: blank()};
+    const f = frameIdx(); cur = labels[f] ? (c => (fill(c.tools), c))(structuredClone(labels[f])) : {t: video.currentTime, w: cv.width, h: cv.height, tools: blank()};
     slot = firstOpen(); draw();
   }, {once:true});
 }
