@@ -23,6 +23,8 @@
    The easiest product to ship to kit makers.
 
 ## Known limits
+- Real video: resting hands hide the wound most of the time. Stitch
+  detection on AIxSuture finds about half the stitches (see TESTING.md).
 - Instruments are found by colour and shape only; cluttered scenes or
   non-steel tools confuse them.
 - Needle and thread are not tracked between quiet frames; stitches appear when

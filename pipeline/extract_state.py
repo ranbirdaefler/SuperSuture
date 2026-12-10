@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from supersuture.geometry import apply_h, ellipse, make_pad_frame  # noqa: E402
+from supersuture.geometry import apply_h, ellipse, make_pad_frame, project_to_polyline  # noqa: E402
 from supersuture.metrics import stitch_metrics  # noqa: E402
 from supersuture.phases import PhaseMachine, smooth_phases  # noqa: E402
 from supersuture.pad import detect_pad, parse_corners  # noqa: E402
@@ -90,18 +90,16 @@ def main():
     if dbg:
         os.makedirs(dbg, exist_ok=True)
 
-    # 1) clean background: sample the early part of the clip, keep the frames
-    #    that differ least from the overall median (fewest hands in view), and
-    #    take their per-pixel median
-    end_bg = min(t1, t0 + max(10.0, 0.3 * (min(t1, t0 + 600) - t0)))
-    bg_frames = read_frames_at(cap, np.linspace(t0, end_bg, 60), fps)
+    # 1) clean background. For each pixel take a high percentile over frames
+    #    spread across the whole clip: the pad is the brightest thing in its
+    #    spot, while hands, instruments and thread are darker and come and go,
+    #    so they drop out even if someone rests a hand on the pad most of the time.
+    #    (Assumes a light pad, which practice pads almost always are.)
+    bg_frames = read_frames_at(cap, np.linspace(t0, max(t0, min(t1, t0 + 3600) - 1.0), 40), fps)
     if not bg_frames:
         sys.exit("Could not read frames from the video")
-    small = np.stack([cv2.resize(f, (320, 180), interpolation=cv2.INTER_AREA) for f in bg_frames]).astype(np.int16)
-    dev = np.abs(small - np.median(small, 0)).mean(axis=(1, 2, 3))
-    keep = np.argsort(dev)[:max(5, len(bg_frames) // 4)]
-    bg = np.median(np.stack([bg_frames[i] for i in keep]), axis=0).astype(np.uint8)
-    del small
+    bg = np.percentile(np.stack(bg_frames), 85, axis=0).astype(np.uint8)
+    del bg_frames
 
     # 2) pad frame
     if args.pad_corners:
@@ -121,6 +119,26 @@ def main():
     band = wound_band_mask(wounds, rect_bg.shape[:2], ppm) if wounds else np.ones(rect_bg.shape[:2], np.uint8)
     band_area = max(int(band.sum()), 1)
     band_small = cv2.resize(band, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_NEAREST)
+    # wound-local bins (2 mm along each wound) so a hand resting on one end of
+    # the wound doesn't stop us measuring stitches at the other end
+    bin_mm = 2.0
+    bin_map = np.full(band_small.shape, -1, np.int32)
+    bins = []  # (wound_id, s_centre)
+    if wounds:
+        ys, xs = np.nonzero(band_small)
+        P = np.stack([xs, ys], 1).astype(np.float64) * 4 / ppm  # small raster -> mm
+        best_d = np.full(len(P), np.inf)
+        best_b = np.full(len(P), -1)
+        for w in wounds:
+            sw, dw, _ = project_to_polyline(P, np.asarray(w["polyline"]))
+            nb = int(np.ceil(w["length_mm"] / bin_mm)) + 1
+            b = len(bins) + np.clip((sw / bin_mm).astype(int), 0, nb - 1)
+            closer = np.abs(dw) < best_d
+            best_d[closer], best_b[closer] = np.abs(dw[closer]), b[closer]
+            bins += [(w["id"], (k + 0.5) * bin_mm) for k in range(nb)]
+        bin_map[ys, xs] = best_b
+    nbins = max(len(bins), 1)
+    prev_clear = np.zeros(nbins, bool)
     lab_bg = cv2.cvtColor(rect_bg, cv2.COLOR_BGR2LAB)
 
     # 4) per-frame pass
@@ -138,13 +156,14 @@ def main():
     phases = PhaseMachine(wounds)
 
     step = max(1, int(round(fps / args.fps)))
+    cap.release()
+    cap = cv2.VideoCapture(args.video)  # re-open: seeking back after reading near the end is unreliable
     cap.set(cv2.CAP_PROP_POS_FRAMES, int(round(t0 * fps)))
     fidx = int(round(t0 * fps))
     frames_out = []
     prev_small = None
     last_check = -1e9
     last_quiet_rect = None
-    quiet_run = 0
     tic = time.time()
     while True:
         ok = cap.grab()
@@ -181,7 +200,9 @@ def main():
 
         rect = pad.warp(frame)
         diff = lab_dist(rect, lab_bg)
-        thr = max(16.0, float(np.median(diff)) + 12)
+        # fixed threshold with a capped allowance for exposure drift: a hand that
+        # covers most of the pad must not raise the bar until it's invisible
+        thr = 22.0 + min(float(np.median(diff)), 12.0)
         # thin things (thread) are removed by the opening; hands/instruments survive
         blobs = cv2.morphologyEx((diff > thr).astype(np.uint8), cv2.MORPH_OPEN, ellipse(int(1.5 * ppm)))
         blobs = drop_small(blobs, int(25 * ppm * ppm))  # knots/stitch blobs are small; hands/tools are not
@@ -193,22 +214,39 @@ def main():
         else:
             motion = 0.0
         prev_small = small
-        tips = (4, 8, 12)  # thumb, index, middle fingertips
-        hands_on_pad = any((-5 <= h["pts"][i][0] <= pad.width_mm + 5 and -5 <= h["pts"][i][1] <= pad.height_mm + 5)
-                           for h in rec.get("hands", []) for i in tips)
-        still = occ < 0.004 and motion < 0.004 and not hands_on_pad
-        quiet_run = quiet_run + 1 if still else 0
-        quiet = quiet_run >= 2  # must hold for 2 analysis frames
+        # which 2 mm stretches of wound are free of hands/tools/motion, two frames running
+        busy = cv2.resize(blobs, (band_small.shape[1], band_small.shape[0]), interpolation=cv2.INTER_NEAREST)
+        if prev_small is not None and motion > 0:
+            busy = busy | mv
+        hit = bin_map[(busy > 0) & (bin_map >= 0)]
+        clear_now = np.ones(nbins, bool)
+        if len(hit):
+            clear_now[np.unique(hit)] = False
+        # a busy bin also blocks its neighbours within 4 mm (hands cast blur/shadow)
+        blocked = ~clear_now
+        for k in (1, 2):
+            blocked[k:] |= ~clear_now[:-k]
+            blocked[:-k] |= ~clear_now[k:]
+        clear = ~blocked & prev_clear
+        prev_clear = ~blocked
+        clear_frac = float(clear.mean()) if bins else 0.0
+        quiet = clear_frac >= 0.999
         rec["occ"] = round(occ, 4)
         rec["motion"] = round(motion, 2)
+        rec["clear"] = round(clear_frac, 2)
         rec["quiet"] = bool(quiet)
 
         n_before = tracker.n_confirmed()
-        if quiet and wounds and t - last_check >= 0.5:
+        if wounds and clear_frac >= 0.2 and t - last_check >= 0.5:
             last_check = t
             reg = register_to_bg(rect, rect_bg)
             mask = new_thread_mask(reg, rect_bg, bh_bg, ppm)
-            tracker.update(t, detect_candidates(mask, wounds, ppm))
+            ok_bins = {(bins[i][0], int(bins[i][1] // bin_mm)) for i in np.nonzero(clear)[0]}
+
+            def visible(c):  # the whole +-6 mm around the crossing must be clear
+                k = int(c["s"] // bin_mm)
+                return all((c["wound_id"], j) in ok_bins for j in range(k - 3, k + 4))
+            tracker.update(t, [c for c in detect_candidates(mask, wounds, ppm) if visible(c)])
             last_quiet_rect = (reg, mask)
         rec["phase"] = phases.update(t, rec["tools"], n_before, tracker.n_confirmed())
         frames_out.append(rec)

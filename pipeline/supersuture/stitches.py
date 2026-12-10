@@ -164,7 +164,7 @@ def _densest(Q: np.ndarray, res: float = 0.5, sigma_mm: float = 1.2) -> np.ndarr
 class StitchTracker:
     """Associates per-frame stitch candidates into persistent stitches."""
 
-    def __init__(self, match_mm: float = 3.0, confirm_hits: int = 2):
+    def __init__(self, match_mm: float = 3.0, confirm_hits: int = 3):
         self.match_mm = match_mm
         self.confirm_hits = confirm_hits
         self.tracks: list[dict] = []

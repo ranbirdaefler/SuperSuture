@@ -46,6 +46,24 @@ What to look for: are all finished stitches found, are punctures on the thread
 ends, does the step badge follow what the hands are doing, and where do the
 instrument tips jump around.
 
+### First results (3 clips, 10 Dec 2026)
+
+Clips A31H, A40E and B12G from Package 01, whole 5-minute runs, no hand
+tracking, scale assumed (pad came out about 150 x 113 mm on all three).
+
+| clip | pad | wound | frames with wound fully visible | stitches found |
+|---|---|---|---|---|
+| A31H | correct | 1, correct | 614 / 2859 | 2 |
+| A40E | correct | 1, correct | 268 / 2880 | 1 |
+| B12G | correct | 1, correct | 50 / 2873 | 3 |
+
+- Pad and wound are now reliable on these clips.
+- Stitches are partial. Students keep a hand on the pad almost all the time,
+  so the wound is rarely fully visible. Stitches are measured on whatever
+  2 mm stretch of the wound is clear, and a track needs 3 sightings to count.
+  Some real stitches are still missed, and B12G has at least one false hit.
+- Instrument tips and the step badge are rough on real video.
+
 ## 3. Your own recordings
 
 Same as AIxSuture. Phone straight above the pad, about 30 cm up, fixed mount,
