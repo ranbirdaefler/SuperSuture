@@ -110,10 +110,12 @@ class ModelToolTracker:
         mm), so a tip that jumps onto the wrong steel is rejected;
       * needle: its visible span may shrink (in the pad, edge-on) but never
         exceed the needle's full size (running 90th percentile, max 45 mm);
-      * time: a one-frame jump of more than `jump_mm` is held until the next
-        frame agrees, tips are smoothed with a constant-velocity filter, and a
-        tool that vanishes keeps coasting for up to `coast` frames (flagged
-        "coast": true) before it is dropped.
+      * time: each tip runs through a Kalman filter (supersuture/kalman.py,
+        parameters fitted by fit_tracker.py, tracker.json next to the weights
+        overrides them). It picks, among the top candidates, the one that fits
+        its prediction; with none in the gate it coasts (flagged "coast": true)
+        for a few frames, and a confident detection that keeps appearing
+        elsewhere restarts it there.
     """
 
     IDS = {"driver": "R", "forceps": "L"}
@@ -127,7 +129,14 @@ class ModelToolTracker:
         imgsz = imgsz or int(self.model.overrides.get("imgsz") or 960)
         self.pad, self.conf, self.imgsz, self.jump = pad, conf, imgsz, jump_mm
         self.coast, self.len_tol, self.min_angle = coast, len_tol, min_angle
-        self.state: dict[str, dict] = {}       # id -> tip, base, vel, conf, missed
+        self.state: dict[str, dict] = {}       # id -> tip, base (pad mm), conf
+        import json, os as _os
+        from .kalman import DEFAULT_PARAMS, KalmanTip
+        params = DEFAULT_PARAMS
+        pj = _os.path.join(_os.path.dirname(weights), "tracker.json")
+        if _os.path.exists(pj):
+            params = {**params, **json.load(open(pj)).get("params", {})}
+        self.kf = {n: KalmanTip(**params[n]) for n in self.IDS}
         self.pending: dict[str, np.ndarray] = {}
         self.lengths: dict[str, list] = {}     # id -> recent tip-back lengths (mm)
         self.radii: list[float] = []           # recent visible needle spans (mm)
@@ -151,7 +160,7 @@ class ModelToolTracker:
         return apply_h(self.pad.H, np.asarray(xy, float))[0]
 
     # ---- shape checks -------------------------------------------------
-    def _tool_shape_ok(self, k: str, pts_mm: list) -> bool:
+    def _tool_shape_ok(self, k: str, pts_mm: list, record: bool = True) -> bool:
         tip, joint, back = pts_mm
         if tip is None:
             return False
@@ -169,8 +178,9 @@ class ModelToolTracker:
                 med = float(np.median(hist))
                 if abs(L - med) > self.len_tol * med:
                     return False
-            hist.append(L)
-            del hist[:-60]
+            if record:
+                hist.append(L)
+                del hist[:-60]
         return True
 
     def _needle_ok(self, pts_mm: list) -> bool:
@@ -191,65 +201,61 @@ class ModelToolTracker:
 
     # ---- main -----------------------------------------------------------
     def detect(self, frame_bgr: np.ndarray, hand_px=None) -> list[dict]:
-        r = self.model.predict(frame_bgr, imgsz=self.imgsz, conf=self.conf, verbose=False)[0]
+        r = self.model.predict(frame_bgr, imgsz=self.imgsz, conf=min(self.conf, 0.25), verbose=False)[0]
         best: dict[str, tuple] = {}
+        cands: dict[str, list] = {n: [] for n in self.IDS}
         if r.boxes is not None and len(r.boxes):
             cls = r.boxes.cls.cpu().numpy().astype(int)
             cf = r.boxes.conf.cpu().numpy()
             kxy = r.keypoints.xy.cpu().numpy()
             kc = r.keypoints.conf.cpu().numpy() if r.keypoints.conf is not None else np.ones(kxy.shape[:2])
-            for i, c in enumerate(cls):
-                n = self.names[int(c)]
-                if n not in best or cf[i] > best[n][0]:
+            for i in np.argsort(-cf):
+                n = self.names[int(cls[i])]
+                if n not in best:
                     best[n] = (float(cf[i]), kxy[i], kc[i])
+                if n in cands and kc[i][0] >= 0.3 and len(cands[n]) < 5:
+                    cands[n].append([float(cf[i]), kxy[i].copy(), kc[i].copy()])
         if self.refiner is not None:
-            coarse = {n: best[n][1][0] for n in self.IDS if n in best and best[n][2][0] >= 0.3}
+            coarse = {n: cands[n][0][1][0] for n in self.IDS if cands[n]}
             for n, pts in self.refiner.refine(frame_bgr, coarse).items():
-                xy = np.array([p[:2] if p else [0, 0] for p in pts], float)
-                kc = np.array([1.0 if p else 0.0 for p in pts])
-                best[n] = (best.get(n, (1.0,))[0], xy, kc)
+                if n in cands and cands[n]:
+                    for j, p in enumerate(pts):
+                        if p:
+                            cands[n][0][1][j] = p[:2]
+                if n == "needle":
+                    best[n] = (best.get(n, (1.0,))[0], np.array([p[:2] if p else [0, 0] for p in pts], float),
+                               np.array([1.0 if p else 0.0 for p in pts]))
         out = []
         for name, k in self.IDS.items():
+            # shape check on each candidate, then the Kalman filter picks the one that fits its track
+            ok = []
+            for c in cands[name]:
+                pts = [self._mm(p) if q >= 0.3 else None for p, q in zip(c[1], c[2])]
+                if self._tool_shape_ok(k, pts, record=False):
+                    ok.append((c[0], float(c[1][0][0]), float(c[1][0][1]), pts))
+            kf = self.kf[name]
+            tip_px, coast = kf.step(ok)
+            if tip_px is None:
+                self.state.pop(k, None); continue
+            tip = self._mm(tip_px)
             st = self.state.get(k)
-            meas = None
-            if name in best and best[name][2][0] >= 0.3:
-                conf, xy, kc = best[name]
-                pts = [self._mm(p) if c >= 0.3 else None for p, c in zip(xy, kc)]
-                if self._tool_shape_ok(k, pts):
-                    meas = (conf, pts)
-            if meas is not None:
-                conf, pts = meas
-                tip = pts[0]
-                base = pts[2] if pts[2] is not None else (pts[1] if pts[1] is not None else tip)
-                if st is not None and np.linalg.norm(tip - (st["tip"] + st["vel"])) > self.jump:
-                    # big jump: accept only if the next frame agrees
-                    if k in self.pending and np.linalg.norm(tip - self.pending[k]) < self.jump / 2:
-                        self.pending.pop(k)
-                        st = None  # restart the filter at the new place
-                    else:
-                        self.pending[k] = tip
-                        meas = None
-            if meas is not None:
-                if st is None:
-                    st = dict(tip=tip, base=base, vel=np.zeros(2), conf=conf, missed=0)
-                else:
-                    pred = st["tip"] + st["vel"]
-                    new = 0.6 * tip + 0.4 * pred
-                    st = dict(tip=new, base=0.6 * base + 0.4 * st["base"], vel=0.5 * (new - st["tip"]) + 0.5 * st["vel"],
-                              conf=conf, missed=0)
-                self.state[k] = st
-                out.append(dict(id=k, tip=st["tip"].round(2).tolist(), base=st["base"].round(2).tolist(),
-                                conf=round(conf, 2)))
-            elif st is not None and st["missed"] < self.coast:
-                # coast: keep moving with damped velocity for a few frames
-                st["missed"] += 1
-                st["vel"] = 0.5 * st["vel"]
-                st["tip"] = st["tip"] + st["vel"]; st["base"] = st["base"] + st["vel"]
-                st["conf"] = st["conf"] * 0.7
-                out.append(dict(id=k, tip=st["tip"].round(2).tolist(), base=st["base"].round(2).tolist(),
-                                conf=round(st["conf"], 2), coast=True))
+            if kf.last is not None:
+                conf, pts = kf.last[0], kf.last[3]
+                self._tool_shape_ok(k, pts, record=True)
+                base = pts[2] if pts[2] is not None else (pts[1] if pts[1] is not None else None)
+                if base is None:
+                    base = st["base"] if st else tip
+                elif st is not None and np.linalg.norm(tip - st["tip"]) < 20:
+                    base = 0.6 * base + 0.4 * st["base"]   # no smoothing across a restart
             else:
-                self.state.pop(k, None)
+                conf = (st["conf"] if st else 0.3) * 0.7
+                base = st["base"] + (tip - st["tip"]) if st else tip
+            st = dict(tip=tip, base=base, conf=conf)
+            self.state[k] = st
+            rec = dict(id=k, tip=tip.round(2).tolist(), base=np.asarray(base).round(2).tolist(), conf=round(conf, 2))
+            if coast:
+                rec["coast"] = True
+            out.append(rec)
         self.needle = self._needle_update(best)
         return out
 

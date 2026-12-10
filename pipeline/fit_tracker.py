@@ -23,7 +23,12 @@ import itertools
 import json
 from pathlib import Path
 
+import sys
+
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from supersuture.kalman import KalmanTip  # noqa: E402
 
 TOOLS = ["driver", "forceps"]
 
@@ -116,62 +121,6 @@ def reference(cands: list, anchors: dict, sigma: float = 40.0, miss_cost: float 
 
 
 # ---------------------------------------------------------------- live trackers
-class KalmanTip:
-    """Past-only tip tracker. Params: q (accel noise px/step^2), r (meas noise px),
-    gate (chi2 on 2 dof), c_init (conf to start), patience (frames to jump), coast (frames)."""
-
-    def __init__(self, q=8.0, r=12.0, gate=9.2, c_init=0.3, patience=2, coast=4, jump_px=40.0):
-        self.q, self.r, self.gate, self.c_init = q, r, gate, c_init
-        self.patience, self.coast, self.jump_px = patience, coast, jump_px
-        self.x = None; self.P = None; self.missed = 0; self.out_hist = []
-        F = np.eye(4); F[0, 2] = F[1, 3] = 1.0; self.F = F
-        G = np.array([[0.5, 0], [0, 0.5], [1, 0], [0, 1]]); self.Q = G @ G.T * q ** 2
-        self.Hm = np.eye(2, 4)
-
-    def _init(self, c):
-        self.x = np.array([c[1], c[2], 0.0, 0.0])
-        self.P = np.diag([self.r ** 2, self.r ** 2, 30.0 ** 2, 30.0 ** 2]); self.missed = 0; self.out_hist = []
-
-    def step(self, cands):
-        if self.x is None:
-            good = [c for c in cands if c[0] >= self.c_init]
-            if good:
-                self._init(good[0]); return self.x[:2].copy(), False
-            return None, False
-        x = self.F @ self.x; P = self.F @ self.P @ self.F.T + self.Q
-        best, bestc = None, None
-        for c in cands:
-            R = np.eye(2) * (self.r / max(c[0], 0.05) ** 0.5) ** 2
-            S = self.Hm @ P @ self.Hm.T + R
-            v = np.array([c[1], c[2]]) - x[:2]
-            d2 = float(v @ np.linalg.solve(S, v))
-            score = d2 - 2 * np.log(max(c[0], 1e-3))
-            if d2 < self.gate and (best is None or score < best[0]):
-                best, bestc = (score, v, S, R), c
-        if best is not None:
-            _, v, S, R = best
-            K = P @ self.Hm.T @ np.linalg.inv(S)
-            self.x = x + K @ v; self.P = (np.eye(4) - K @ self.Hm) @ P
-            self.missed = 0; self.out_hist = []
-            return self.x[:2].copy(), False
-        # nothing fits the prediction: coast, and watch for a consistent new place
-        self.x, self.P = x, P; self.x[2:] *= 0.7
-        self.missed += 1
-        top = next((c for c in cands if c[0] >= self.c_init), None)
-        if top is not None:
-            if self.out_hist and np.hypot(top[1] - self.out_hist[-1][1], top[2] - self.out_hist[-1][2]) < self.jump_px:
-                self.out_hist.append(top)
-            else:
-                self.out_hist = [top]
-            if len(self.out_hist) >= self.patience:
-                self._init(top); return self.x[:2].copy(), False
-        else:
-            self.out_hist = []
-        if self.missed > self.coast:
-            self.x = None; return None, False
-        return self.x[:2].copy(), True
-
-
 class SimpleTip:
     """Today's ModelToolTracker filter (best detection, EMA 0.6/0.4, 1-frame jump hold, coast) in pixels."""
 
@@ -223,8 +172,11 @@ def score(track, ref):
                 jitter=float(jit), n=int(both.sum()))
 
 
+JIT_W = 1.0
+
+
 def loss(s):
-    return s["med"] + 0.5 * s["p90"] + 150 * (1 - s["cover"]) + 100 * s["false"] + 1.0 * s["jitter"]
+    return s["med"] + 0.5 * s["p90"] + 150 * (1 - s["cover"]) + 100 * s["false"] + JIT_W * s["jitter"]
 
 
 def at_labels(track, anchors):
@@ -249,8 +201,11 @@ def main():
     ap.add_argument("--train", nargs="+", required=True)
     ap.add_argument("--test", nargs="+", required=True)
     ap.add_argument("--out", default="pipeline/models/tracker.json")
-    ap.add_argument("--trials", type=int, default=200, help="random parameter sets tried (of 972)")
+    ap.add_argument("--trials", type=int, default=200, help="random parameter sets tried (of 1620)")
+    ap.add_argument("--jitter-weight", type=float, default=1.0, help="how much a shaky track costs vs accuracy")
     a = ap.parse_args()
+    global JIT_W
+    JIT_W = a.jitter_weight
     D, L = Path(a.dets), Path(a.labels)
     data = {}
     for c in a.train + a.test:
@@ -260,7 +215,7 @@ def main():
         print(f"{c}: {len(meas['driver'])} frames, labels at {len(labels.get('driver', {}))} frames, reference "
               + ", ".join(f"{n} {np.mean(~np.isnan(refs[n][:, 0])):.0%}" for n in TOOLS))
 
-    grid = dict(q=[3, 6, 12, 24], r=[6, 12, 24], gate=[6.0, 9.2, 16.0], c_init=[0.2, 0.3, 0.45],
+    grid = dict(q=[3, 6, 12, 24, 48], r=[3, 6, 12, 24], gate=[6.0, 9.2, 16.0], c_init=[0.2, 0.3, 0.45],
                 patience=[1, 2, 3], coast=[2, 4, 8])
     keys = list(grid)
     combos = list(itertools.product(*grid.values()))
@@ -275,7 +230,8 @@ def main():
             results.append((float(np.mean(L_)), p))
         results.sort(key=lambda r: r[0])
         best[n] = results[0][1]
-        print(f"\n{n}: best params {best[n]}  (train loss {results[0][0]:.1f}; next {results[1][0]:.1f}, {results[2][0]:.1f})")
+        nxt = ", ".join(f"{r[0]:.1f}" for r in results[1:3])
+        print(f"\n{n}: best params {best[n]}  (train loss {results[0][0]:.1f}; next {nxt})")
 
     print("\n=== Test clips (never used for tuning) ===")
     for c in a.test:
