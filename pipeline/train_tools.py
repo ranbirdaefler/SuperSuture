@@ -83,10 +83,12 @@ def main() -> None:
     model = YOLO(a.model)
     # Overhead camera: any in-plane rotation and either flip is a valid view, so
     # augment hard. Keypoints have no left/right pairs, so flip_idx is identity.
+    # Strong hue jitter recolours the drape/pad (steel has little hue) so the
+    # model cannot lean on AIxSuture's green-and-white background.
     model.train(data=str(cfg), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device=a.device,
                 project=str(work), name="run", exist_ok=True,
                 degrees=180, fliplr=0.5, flipud=0.5, scale=0.4, translate=0.15,
-                hsv_h=0.02, hsv_s=0.5, hsv_v=0.45, mosaic=1.0, close_mosaic=15, mixup=0.05,
+                hsv_h=0.1, hsv_s=0.7, hsv_v=0.45, mosaic=1.0, close_mosaic=15, mixup=0.05,
                 pose=16.0, kobj=2.0, patience=40, cos_lr=True, plots=False)
     best = work / "run" / "weights" / "best.pt"
     out = Path(__file__).parent / "models" / "tools.pt"; out.parent.mkdir(exist_ok=True)
