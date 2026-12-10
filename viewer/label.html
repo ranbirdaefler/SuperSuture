@@ -90,13 +90,16 @@ function load(src, name) {
 function seekFrame(f) { seek(labels[f]?.t ?? f / FPS, f); }
 function seek(t, f0) {
   t = Math.max(0, Math.min(video.duration - 0.05, t));
-  video.currentTime = t;
-  video.addEventListener("seeked", () => {
+  const done = () => {
     let f = f0 ?? frameIdx();
     if (f0 === undefined && !labels[f]) for (const d of [1, -1, 2, -2]) if (labels[f + d]) { f = f + d; break; }
     curF = f; cur = labels[f] ? (c => (fill(c.tools), c))(structuredClone(labels[f])) : {t: video.currentTime, w: cv.width, h: cv.height, tools: blank()};
     slot = firstOpen(); draw();
-  }, {once:true});
+  };
+  // setting the same time fires no "seeked": without this the old frame's points stayed on screen and got saved under a new frame
+  if (Math.abs(video.currentTime - t) < 1e-4) { done(); return; }
+  video.addEventListener("seeked", done, {once:true});
+  video.currentTime = t;
 }
 function firstOpen() { const i = SLOTS.findIndex(s => cur.tools[s.tool][KP.indexOf(s.kp)] === null); return i < 0 ? SLOTS.length : i; }
 function setSlot(v) { const s = SLOTS[slot]; if (!s) return; cur.tools[s.tool][KP.indexOf(s.kp)] = v; slot = firstOpen(); draw(); }
@@ -172,6 +175,8 @@ addEventListener("keydown", e => {
 document.getElementById("file").onchange = e => { const f = e.target.files[0]; if (f) load(URL.createObjectURL(f), f.name); };
 document.getElementById("export").onclick = () => {
   if (cur && !cur.unchecked) commit();
+  const todo = Object.values(labels).filter(v => v.unchecked).length;
+  if (todo && confirm(`${todo} pre-filled frame${todo > 1 ? "s are" : " is"} still marked "to check" (you never pressed N there). Count ${todo > 1 ? "them" : "it"} as checked and include ${todo > 1 ? "them" : "it"}?`)) { for (const v of Object.values(labels)) delete v.unchecked; persist(); }
   const out = {format: "supersuture-labels/1", video: vname, fps: FPS, tools: TOOLS.map(t => t[0]), keypoints: KP,
     frames: Object.entries(labels).filter(([, v]) => !v.unchecked).map(([f, v]) => ({frame: +f, ...v})).sort((a, b) => a.frame - b.frame)};
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: "application/json"}));
