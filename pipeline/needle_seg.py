@@ -8,10 +8,9 @@ Crops (448 px at full resolution, the same size the tracker uses) come from:
     as a thin arc through point / middle / tail;
   * negatives: crops around driver / forceps tips in frames with no needle
     labelled, so the model learns that steel jaws are not a needle;
-  * BBlab (CC BY 4.0): its needle polygons, scaled so the needle is about the
-    size it is in our footage;
-  * copy-paste: BBlab needle cut-outs pasted into our crops near a tool tip,
-    at our size, with a little blur, so the needle appears against our pads.
+  * copy-paste: BBlab (CC BY 4.0) needle cut-outs, scaled to the needle size in
+    our footage, pasted into our tool-tip crops with a little blur, so more
+    needles appear against our pads. (Plain BBlab crops: --bblab-direct.)
 Labels are YOLO-seg polygons, one class "needle". The trained weights go to
 pipeline/models/needle_seg.pt; tools.py, eval_tools.py and prefill use them
 automatically when present.
@@ -155,8 +154,11 @@ def build(a):
             m = np.zeros((S, S), np.uint8); cv2.fillPoly(m, [np.round(p2).astype(np.int32)], 1)
             polys = mask_to_polys(m)
             if polys:
-                write(out, "train", f"ext_bblab_{n['bblab']:04d}", cr, polys); n["bblab"] += 1
-                # cut-out for copy-paste
+                if a.bblab_direct:
+                    # off by default: BBlab frames often show more needle than the polygon covers,
+                    # and the enlarged background repeats the scene, so they'd teach needles as background
+                    write(out, "train", f"ext_bblab_{n['bblab']:04d}", cr, polys); n["bblab"] += 1
+                # cut-out for copy-paste: only the masked pixels travel, so nothing unlabelled comes along
                 x, y, w, h = cv2.boundingRect(np.round(p2).astype(np.int32))
                 if w > 4 and h > 4 and x >= 0 and y >= 0 and x + w <= S and y + h <= S:
                     cut.append((cr[y:y + h, x:x + w].copy(), m[y:y + h, x:x + w].copy()))
@@ -205,7 +207,8 @@ def main():
     ap.add_argument("--data", nargs="+", default=[str(ROOT / "datasets" / "tools")])
     ap.add_argument("--bblab", default=str(ROOT / "data" / "external" / "bblab_needle"))
     ap.add_argument("--bblab-max", type=int, default=400)
-    ap.add_argument("--paste", type=int, default=400)
+    ap.add_argument("--paste", type=int, default=600)
+    ap.add_argument("--bblab-direct", action="store_true", help="also train on BBlab crops directly (not recommended)")
     ap.add_argument("--per-needle", type=int, default=2)
     ap.add_argument("--neg-rate", type=float, default=0.3)
     ap.add_argument("--thickness", type=int, default=7, help="needle mask width in full-res pixels")
