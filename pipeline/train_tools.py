@@ -55,6 +55,8 @@ def main() -> None:
     ap.add_argument("--work", default="outputs/train_tools")
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--device", default=None, help="e.g. 0 for the first GPU; CPU if omitted")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--cache", default="ram", help="ram (fast), disk, or none")
     a = ap.parse_args()
 
     from ultralytics import YOLO
@@ -86,11 +88,12 @@ def main() -> None:
     # Strong hue jitter recolours the drape/pad (steel has little hue) so the
     # model cannot lean on AIxSuture's green-and-white background.
     model.train(data=str(cfg), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device=a.device,
-                project=str(work), name="run", exist_ok=True,
+                project=str(work.resolve()), name="run", exist_ok=True,
+                workers=a.workers, cache=(a.cache if a.cache != "none" else False),
                 degrees=180, fliplr=0.5, flipud=0.5, scale=0.4, translate=0.15,
                 hsv_h=0.1, hsv_s=0.7, hsv_v=0.45, mosaic=1.0, close_mosaic=15, mixup=0.05,
                 pose=16.0, kobj=2.0, patience=40, cos_lr=True, plots=False)
-    best = work / "run" / "weights" / "best.pt"
+    best = Path(model.trainer.best)
     out = Path(__file__).parent / "models" / "tools.pt"; out.parent.mkdir(exist_ok=True)
     shutil.copy(best, out)
     print("saved", out)
