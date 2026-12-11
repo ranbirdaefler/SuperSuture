@@ -102,7 +102,7 @@ def hota(gt, pr, sigma=10.0):
 
 
 # ------------------------------------------------------------------ predictions
-def replay(dets, tracked=True, needle_conf=0.25, use_nh=True):
+def replay(dets, tracked=True, needle_conf=0.25, use_nh=True, nh_thresh=0.5):
     """per dets frame: {tool: (id, kps (3,2))}"""
     out = []
     kf = {n: KalmanTip(**DEFAULT_PARAMS[n]) for n in ("driver", "forceps")}
@@ -149,7 +149,7 @@ def replay(dets, tracked=True, needle_conf=0.25, use_nh=True):
             rec["needle"] = (1, np.array(r[:6], float).reshape(3, 2))
         elif nc and nc[0][0] >= needle_conf:
             c = nc[0]; rec["needle"] = (1, np.array([[c[1], c[2]], [c[4], c[5]], [c[7], c[8]]], float))
-        elif use_nh and fr.get("nh") and fr["nh"][0] >= 0.5:      # close-up heatmap model (stage 3)
+        elif use_nh and fr.get("nh") and fr["nh"][0] >= nh_thresh:      # close-up heatmap model (stage 3)
             c = fr["nh"]; rec["needle"] = (1, np.array([[c[1], c[2]], [c[4], c[5]], [c[7], c[8]]], float))
         out.append(rec)
     return out
@@ -188,6 +188,7 @@ def main() -> None:
     ap.add_argument("--sigma", type=float, default=10.0, help="OSS uses 10 px")
     ap.add_argument("--sigmas", default="10,15,20", help="also print the mean HOTA at these sigmas (px)")
     ap.add_argument("--no-needle-hm", action="store_true", help="ignore the close-up needle model's output in the dumps")
+    ap.add_argument("--nh-thresh", type=float, default=0.5, help="presence threshold for the close-up needle model")
     ap.add_argument("--split-ids", action="store_true", help="a Kalman restart starts a new track id")
     ap.add_argument("--kps", default="0,1,2", help="keypoints in the distance: 0 tip, 1 joint, 2 back (OSS: all)")
     a = ap.parse_args()
@@ -206,7 +207,7 @@ def main() -> None:
             if H is not None:
                 mm_clips.append(clip)
             fidx = np.array([f["f"] for f in dets["frames"]])
-            preds = replay(dets, tracked=mode == "tracked", use_nh=not a.no_needle_hm)
+            preds = replay(dets, tracked=mode == "tracked", use_nh=not a.no_needle_hm, nh_thresh=a.nh_thresh)
             for i, objs in load_gt(lab, fidx, dets["step"], dets["w"] / lab["frames"][0].get("w", dets["w"])):
                 for n in TOOLS:
                     gt_all[n].append([(1000 * k, *objs[n])] if n in objs else [])
