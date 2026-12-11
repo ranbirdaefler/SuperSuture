@@ -35,6 +35,7 @@ input[type=number] { width:60px; }
   <label class="btn ghost">Open video<input id="file" type="file" accept="video/*" hidden></label>
   <span id="name" class="muted"></span>
   <span style="flex:1"></span>
+  <label class="muted" title="Step through every labelled frame and redo only the driver and forceps back points"><input id="backs" type="checkbox"> Backs only</label>
   <button id="export" class="btn">Export labels</button>
   <label class="btn ghost">Import<input id="import" type="file" accept=".json" hidden></label>
 </header>
@@ -60,7 +61,7 @@ input[type=number] { width:60px; }
       <p><kbd>Shift</kbd>+click: covered, but you're sure where it is (shows as a dashed ring)</p>
       <p><kbd>X</kbd> this point is hidden and you can't tell where &nbsp; <kbd>T</kbd> this tool is not in view &nbsp; <kbd>Z</kbd> undo</p>
       <p><kbd>N</kbd>/<kbd>→</kbd> save &amp; next frame &nbsp; <kbd>←</kbd> previous frame in the list &nbsp; <kbd>,</kbd> <kbd>.</kbd> ±1 frame</p>
-      <p>Tip = the very end that touches the needle or tissue. Driver joint = the hinge (box lock); driver back = between the finger rings. Forceps grip = middle of the finger grip; forceps back = the closed rear end. If a point is under a hand but you're confident where it is, Shift+click it there; if it's out of frame or you'd be guessing, press X. Needle: point = sharp end, tail = where the thread attaches, middle = halfway along the curve; press <kbd>T</kbd> if no needle is visible.</p>
+      <p>Tip = the very end that touches the needle or tissue. Driver joint = the hinge (box lock); driver back = the midpoint between the two ring centres (a ring hidden or out of frame: press X, don't extrapolate). Forceps grip = middle of the finger grip; forceps back = the closed rear end (out of frame: X). If a point is under a hand but you're confident where it is, Shift+click it there; if it's out of frame or you'd be guessing, press X. Needle: point = sharp end, tail = where the thread attaches, middle = halfway along the curve; press <kbd>T</kbd> if no needle is visible.</p>
       <p>Labels are kept in this browser automatically. Import a <code>.prefill.json</code> to start from the model's guesses: they count only after you press N on each frame. Export downloads a JSON; put it in <code>data\labels\</code> for <code>pipeline/labels_to_dataset.py</code>.</p>
     </div>
   </aside>
@@ -94,7 +95,7 @@ function seek(t, f0) {
     let f = f0 ?? frameIdx();
     if (f0 === undefined && !labels[f]) for (const d of [1, -1, 2, -2]) if (labels[f + d]) { f = f + d; break; }
     curF = f; cur = labels[f] ? (c => (fill(c.tools), c))(structuredClone(labels[f])) : {t: video.currentTime, w: cv.width, h: cv.height, tools: blank()};
-    slot = firstOpen(); draw();
+    slot = backsMode() ? firstBack() : firstOpen(); draw();
   };
   // setting the same time fires no "seeked": without this the old frame's points stayed on screen and got saved under a new frame
   if (Math.abs(video.currentTime - t) < 1e-4) { done(); return; }
@@ -102,9 +103,15 @@ function seek(t, f0) {
   video.currentTime = t;
 }
 function firstOpen() { const i = SLOTS.findIndex(s => cur.tools[s.tool][KP.indexOf(s.kp)] === null); return i < 0 ? SLOTS.length : i; }
-function setSlot(v) { const s = SLOTS[slot]; if (!s) return; cur.tools[s.tool][KP.indexOf(s.kp)] = v; slot = firstOpen(); draw(); }
+function setSlot(v) { const s = SLOTS[slot]; if (!s) return; cur.tools[s.tool][KP.indexOf(s.kp)] = v; slot = backsMode() ? nextBack(slot) : firstOpen(); draw(); }
+// "Backs only": visit every labelled frame, select only the driver and forceps back points
+const BACKS = [2, 5];  // SLOTS index of driver back, forceps back
+function backsMode() { return document.getElementById("backs").checked; }
+function present(tool) { return (cur.tools[tool] || []).some(p => p && p[2]); }
+function nextBack(i) { const b = BACKS.find(j => j > i && present(SLOTS[j].tool)); return b ?? SLOTS.length; }
+function firstBack() { return nextBack(-1); }
 // confirm=false (moving away with ←, the list, or , .) keeps edits but leaves a pre-filled frame "to check"
-function commit(confirm = true) { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); const f = curF ?? frameIdx(); if (!confirm && cur.unchecked) { if (any) { labels[f] = cur; persist(); } return; } cur.t = +(f / FPS).toFixed(3); if (any) { delete cur.unchecked; labels[f] = cur; persist(); } else if (cur.unchecked) { delete labels[f]; persist(); } }
+function commit(confirm = true) { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); const f = curF ?? frameIdx(); if (!confirm && cur.unchecked) { if (any) { labels[f] = cur; persist(); } return; } cur.t = +(f / FPS).toFixed(3); if (any) { delete cur.unchecked; if (backsMode()) cur.backs_checked = true; labels[f] = cur; persist(); } else if (cur.unchecked) { delete labels[f]; persist(); } }
 
 function draw() {
   if (!cur) return;
@@ -127,6 +134,8 @@ function draw() {
   const n = Object.values(labels).filter(v => !v.unchecked).length, todo = Object.keys(labels).length - n;
   document.getElementById("time").textContent = `t = ${video.currentTime.toFixed(2)} s · frame ${curF ?? frameIdx()}`;
   drawQueue();
+  const bt = Object.values(labels).filter(v => !v.unchecked && !v.backs_checked).length;
+  if (backsMode()) { document.getElementById("count").textContent = `Backs only: ${bt} frame${bt === 1 ? "" : "s"} still to do. Click the back, X if hidden or out of frame, then N.`; drawLoupe(); return; }
   document.getElementById("count").textContent = `${n} frame${n === 1 ? "" : "s"} labelled in this video${todo ? ` · ${todo} pre-filled still to check` : ""}${cur.unchecked ? " · this frame is a guess: fix the points, then N" : ""}`;
   drawLoupe();
 }
@@ -139,7 +148,9 @@ function drawQueue() {
     const v = labels[f], li = document.createElement("li");
     li.className = f === curF ? "now" : v.unchecked ? "" : "done";
     const t = v.t ?? f / FPS, m = Math.floor(t / 60), s = (t - 60 * m).toFixed(1).padStart(4, "0");
-    li.innerHTML = `<span>${i + 1}. ${m}:${s}</span><span class="v">${v.unchecked ? "to check" : "✓ done"}</span>`;
+    const st = backsMode() ? (v.backs_checked ? "✓ backs done" : "backs to do") : v.unchecked ? "to check" : "✓ done";
+    if (backsMode() && !v.backs_checked && f !== curF) li.className = "";
+    li.innerHTML = `<span>${i + 1}. ${m}:${s}</span><span class="v">${st}</span>`;
     li.onclick = () => { commit(false); seekFrame(f); }; ul.appendChild(li);
   });
 }
@@ -164,7 +175,7 @@ addEventListener("keydown", e => {
   if (e.key === "x" || e.key === "X") setSlot([0, 0, 0]);
   else if (e.key === "t" || e.key === "T") { const s = SLOTS[slot]; if (s) { cur.tools[s.tool] = KP.map(() => [0, 0, 0]); slot = firstOpen(); draw(); } }
   else if (e.key === "z" || e.key === "Z") { const i = Math.max(0, (slot >= SLOTS.length ? SLOTS.length : slot) - 1); const s = SLOTS[i]; cur.tools[s.tool][KP.indexOf(s.kp)] = null; slot = i; draw(); }
-  else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") { commit(); const nu = nextUnchecked(); nu !== null ? seekFrame(nu) : seek(video.currentTime + step); }
+  else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") { commit(); const nu = nextUnchecked(); nu !== null ? seekFrame(nu) : backsMode() ? seekFrame(curF) : seek(video.currentTime + step); }
   else if (e.key === "ArrowLeft") { commit(false); const fl = frameList(), here = curF ?? frameIdx(); if (fl.length) { const prev = fl.filter(f => f < here); seekFrame(prev.length ? prev[prev.length - 1] : fl[fl.length - 1]); } else seek(video.currentTime - step); }
   else if (e.key === ".") { commit(false); const f = (curF ?? frameIdx()) + 1; seek(f / FPS, f); }
   else if (e.key === ",") { commit(false); const f = Math.max(0, (curF ?? frameIdx()) - 1); seek(f / FPS, f); }
@@ -193,10 +204,11 @@ document.getElementById("import").onchange = async e => {
 // next pre-filled frame still to check after `after` (default: the current frame), wrapping around
 function nextUnchecked(after) {
   const here = after ?? curF ?? frameIdx();
-  const todo = Object.entries(labels).filter(([, v]) => v.unchecked).map(([f]) => +f).sort((a, b) => a - b);
+  const todo = Object.entries(labels).filter(([, v]) => backsMode() ? !v.backs_checked && !v.unchecked : v.unchecked).map(([f]) => +f).sort((a, b) => a - b);
   if (!todo.length) return null;
   return todo.find(f => f > here) ?? todo[0];
 }
+document.getElementById("backs").onchange = e => { e.target.blur(); if (!cur) return; const nu = backsMode() ? nextUnchecked(-1) : null; if (nu !== null) seekFrame(nu); else { slot = backsMode() ? firstBack() : firstOpen(); draw(); } };
 const q = new URLSearchParams(location.search).get("video");
 if (q) load(q, q.split("/").pop());
 </script>
