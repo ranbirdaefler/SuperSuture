@@ -71,6 +71,10 @@ if exist datasets\tools_test\annotations.json (
   %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt pipeline\models\tools_prev.pt
   echo --- new model without the needle segmenter, to see what it adds:
   %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt --no-needle-seg
+  echo --- OSS-style keypoint HOTA on the test clips - live tracker, about 7 min:
+  %PY% pipeline\dump_detections.py --video data\aix_A31H.mp4 data\aix_C56Y.mp4 data\aix_A40E.mp4 data\aix_B12G.mp4 --out outputs\dets_test
+  %PY% pipeline\hota_kp.py --dets outputs\dets_test
+  %PY% pipeline\hota_kp.py --dets outputs\dets_test --kps 0
 ) else (
   echo No test-clip labels yet, so no score. Label some frames of data\aix_A31H.mp4 etc. to get one.
 )
