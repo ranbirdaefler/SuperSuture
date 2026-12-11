@@ -66,15 +66,24 @@ if exist pipeline\models\needle_seg.pt copy /y pipeline\models\needle_seg.pt pip
 %PY% pipeline\needle_seg.py --data datasets\tools --train --device 0 || goto :fail
 
 echo.
+echo === 2d  Needle close-up model: heatmaps on full-resolution crops around the tool tips ===
+if exist pipeline\models\needle_hm.pt copy /y pipeline\models\needle_hm.pt pipeline\models\needle_hm_prev.pt >nul
+%PY% pipeline\needle_hm.py --build --train --device 0 || goto :fail
+
+echo.
 echo === 3/4  Scores (new model first, then the previous one) ===
 if exist datasets\tools_test\annotations.json (
   %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt pipeline\models\tools_prev.pt
-  echo --- new model without the needle segmenter, to see what it adds:
-  %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt --no-needle-seg
+  echo --- new model without the needle close-up model, to see what it adds:
+  %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt --no-needle-hm
   echo --- OSS-style keypoint HOTA on the test clips - live tracker, about 7 min:
   %PY% pipeline\dump_detections.py --video data\aix_A31H.mp4 data\aix_C56Y.mp4 data\aix_A40E.mp4 data\aix_B12G.mp4 --out outputs\dets_test
   %PY% pipeline\hota_kp.py --dets outputs\dets_test
   %PY% pipeline\hota_kp.py --dets outputs\dets_test --kps 0
+  echo --- HOTA without the needle close-up model, to see what it adds:
+  %PY% pipeline\hota_kp.py --dets outputs\dets_test --no-needle-hm --sigmas 10
+  echo --- needle close-up model alone, crops at the labelled tool tips:
+  %PY% pipeline\needle_hm.py --eval --device 0
 ) else (
   echo No test-clip labels yet, so no score. Label some frames of data\aix_A31H.mp4 etc. to get one.
 )

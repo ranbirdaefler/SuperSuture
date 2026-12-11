@@ -52,6 +52,12 @@ def main() -> None:
         from supersuture.tip_refiner import TipRefiner
         refiner = TipRefiner(str(tw))
         print("using tip refiner", tw)
+    nhm = None
+    hw = Path(a.model).with_name("needle_hm.pt")
+    if hw.exists():
+        from supersuture.needle_hm import NeedleHM
+        nhm = NeedleHM(str(hw))
+        print("using needle close-up model", hw)
     videos = a.video or sorted(str(p) for p in list((ROOT / "data" / "train").glob("*.mp4")) + list((ROOT / "data").glob("aix_*.mp4")))
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     for v in videos:
@@ -62,6 +68,7 @@ def main() -> None:
         step = max(1, int(round(fps / a.rate)))
         W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         frames, f, t0 = [], -1, time.time()
+        prev_img, last_nh = None, None
         while True:
             ok = cap.grab()
             if not ok:
@@ -92,6 +99,16 @@ def main() -> None:
                     rr["needle_conf"] = r2(refiner.needle_conf)
                 if rr:
                     rec["r"] = rr
+            if nhm is not None:
+                # close-up needle model around the best driver / forceps tips and the last needle it found
+                centres = [tuple(cand[n][0][1:3]) for n in ("driver", "forceps") if cand[n] and cand[n][0][3] >= 0.3]
+                if last_nh is not None:
+                    centres.append(last_nh)
+                res = nhm.find(img, prev_img, centres) if centres else None
+                if res is not None:
+                    rec["nh"] = [r2(res[0])] + [x for (px, py, c) in res[1] for x in (r1(px), r1(py), r2(c))]
+                    last_nh = tuple(np.mean([p[:2] for p in res[1]], 0)) if res[0] >= 0.5 else None
+                prev_img = img
             frames.append(rec)
         json.dump({"clip": clip, "fps": fps, "step": step, "w": W, "h": H, "topk": a.topk,
                    "cand_format": "conf, then x y kpconf for tip joint back",

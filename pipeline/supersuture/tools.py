@@ -152,7 +152,13 @@ class ModelToolTracker:
         tw = os.path.join(os.path.dirname(weights), "tips.pt")
         self.nseg, self.last_needle_px = None, None
         sw = os.path.join(os.path.dirname(weights), "needle_seg.pt")
-        if os.path.exists(sw):
+        self.nhm, self.prev_frame = None, None
+        hw = os.path.join(os.path.dirname(weights), "needle_hm.pt")
+        if os.path.exists(hw):
+            from .needle_hm import NeedleHM
+            self.nhm = NeedleHM(hw)
+            print(f"[tools] needle close-up model {hw}")
+        elif os.path.exists(sw):
             from .needle_seg import NeedleSeg
             self.nseg = NeedleSeg(sw)
             print(f"[tools] needle segmenter {sw}")
@@ -275,6 +281,14 @@ class ModelToolTracker:
                 rec["coast"] = True
             out.append(rec)
         # stage 3: needle segmentation + arc fit around the tool tips (and where the needle was)
+        if "needle" not in best and self.nhm is not None:
+            centres = [tuple(self.kf[n].x[:2]) for n in self.IDS if self.kf[n].x is not None]
+            if self.last_needle_px is not None:
+                centres.append(tuple(np.nanmean(self.last_needle_px, 0)))
+            res = self.nhm.find(frame_bgr, self.prev_frame, centres) if centres else None
+            if res is not None and res[0] >= 0.5:
+                best["needle"] = (res[0], np.array([p[:2] for p in res[1]], float), np.array([p[2] for p in res[1]]))
+        self.prev_frame = frame_bgr
         if "needle" not in best and self.nseg is not None:
             centres = [tuple(self.kf[n].x[:2]) for n in self.IDS if self.kf[n].x is not None]
             if self.last_needle_px is not None:

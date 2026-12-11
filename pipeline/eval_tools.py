@@ -28,6 +28,7 @@ def main() -> None:
     ap.add_argument("--kp-conf", type=float, default=0.3)
     ap.add_argument("--no-refine", action="store_true", help="ignore tips.pt next to the model")
     ap.add_argument("--no-needle-seg", action="store_true", help="ignore needle_seg.pt next to the model")
+    ap.add_argument("--no-needle-hm", action="store_true", help="ignore needle_hm.pt (close-up heatmap needle model) next to the model")
     a = ap.parse_args()
     for w in a.model:
         if os.path.exists(w):
@@ -52,6 +53,13 @@ def evaluate(weights, a) -> None:
         import sys; sys.path.insert(0, HERE)
         from supersuture.needle_seg import NeedleSeg
         nseg = NeedleSeg(sw)
+    nhm = None
+    hw = os.path.join(os.path.dirname(weights), "needle_hm.pt")
+    if not a.no_refine and not a.no_needle_hm and os.path.exists(hw):
+        import sys; sys.path.insert(0, HERE)
+        from supersuture.needle_hm import NeedleHM
+        nhm = NeedleHM(hw)
+        nseg = None   # the heatmap model replaces the segmenter
     coco = json.load(open(Path(a.data) / "annotations.json"))
     cats = {c["id"]: c for c in coco["categories"]}
     gt: dict[int, dict] = {}
@@ -72,6 +80,11 @@ def evaluate(weights, a) -> None:
             for n, pts in refiner.refine(img, coarse).items():
                 pred[n] = (pred.get(n, (1.0,))[0], np.array([p[:2] if p else [0, 0] for p in pts], float),
                            np.array([1.0 if p else 0.0 for p in pts]))
+        if nhm is not None and "needle" not in pred:
+            centres = [tuple(pred[n][1][0]) for n in ("driver", "forceps") if n in pred]
+            res = nhm.find(img, None, centres) if centres else None   # single images: no previous frame
+            if res is not None and res[0] >= 0.5:
+                pred["needle"] = (res[0], np.array([p[:2] for p in res[1]], float), np.array([p[2] for p in res[1]]))
         if nseg is not None and "needle" not in pred:
             centres = [tuple(pred[n][1][0]) for n in ("driver", "forceps") if n in pred]
             res = nseg.find(img, centres) if centres else None
@@ -98,7 +111,7 @@ def evaluate(weights, a) -> None:
                 if g[k, 2] > 0 and kc[k] >= a.kp_conf:
                     s["err"][k].append(float(np.linalg.norm(xy[k] - g[k, :2])))
     kp_names = coco["categories"][0]["keypoints"]
-    print(f"{len(coco['images'])} frames, model {weights} @ {imgsz}px" + (" + tip refiner" if refiner else "") + (" + needle seg" if nseg else ""))
+    print(f"{len(coco['images'])} frames, model {weights} @ {imgsz}px" + (" + tip refiner" if refiner else "") + (" + needle seg" if nseg else "") + (" + needle close-up model" if nhm else ""))
     for name, s in stats.items():
         rec = s["found"] / max(s["n"], 1); fa = s["fa"] / max(s["neg"], 1)
         errs = "  ".join(f"{kp_names[k]} {np.median(e):.0f}/{np.percentile(e, 90):.0f}px" if e else f"{kp_names[k]} -"

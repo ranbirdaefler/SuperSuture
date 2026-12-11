@@ -131,3 +131,20 @@ A40E, B12G (before) + C56Y (after).
 
 Both viewers expose a hook for scripted screenshots: the tutor has
 `window.__ss.seek(t)`, and the replica viewer accepts `?t=12&paused=1`.
+
+## Needle close-up model (stage 3, heatmaps) and keypoint HOTA
+
+`pipeline/needle_hm.py --build --train` cuts 448 px full-resolution crops
+around the labelled driver tip, forceps tip and needle (with the same window
+0.1 s earlier for a motion channel) and trains a ResNet34 heatmap model
+(`supersuture/needle_hm.py`, own PyTorch code, not AGPL) that outputs point /
+middle / tail heatmaps and a "needle in this crop" probability. When
+`pipeline/models/needle_hm.pt` exists, the tracker, `eval_tools.py` and
+`dump_detections.py` use it whenever stage 1 finds no needle (it replaces the
+YOLO-seg needle model). `--eval` scores it alone on the test clips.
+
+`pipeline/hota_kp.py` computes keypoint HOTA as in the EndoVis 2025 OSS Task 3
+TrackEval fork (sigma 10 px, mean distance over keypoints, 19 alphas) on
+replays of the live tracker over `dump_detections.py` output; it also prints
+HOTA at 15 / 20 px, tips-only (`--kps 0`) and per-point errors (px, and pad mm
+where `outputs/<clip>.state.json` exists).
