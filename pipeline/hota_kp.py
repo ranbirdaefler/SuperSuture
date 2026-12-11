@@ -172,12 +172,19 @@ def load_gt(lab, fidx, step, scale):
     return rows
 
 
+def to_mm(H, xy):
+    v = H @ np.array([xy[0], xy[1], 1.0])
+    return v[:2] / v[2]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dets", default=str(HERE.parent / "outputs" / "dets"))
     ap.add_argument("--labels", default=str(HERE.parent / "data" / "labels"))
+    ap.add_argument("--states", default=str(HERE.parent / "outputs"), help="<clip>.state.json with the pad homography, for errors in mm")
     ap.add_argument("--clips", nargs="+", default=["aix_A31H", "aix_C56Y", "aix_A40E", "aix_B12G"])
-    ap.add_argument("--sigma", type=float, default=10.0)
+    ap.add_argument("--sigma", type=float, default=10.0, help="OSS uses 10 px")
+    ap.add_argument("--sigmas", default="10,15,20", help="also print the mean HOTA at these sigmas (px)")
     ap.add_argument("--split-ids", action="store_true", help="a Kalman restart starts a new track id")
     ap.add_argument("--kps", default="0,1,2", help="keypoints in the distance: 0 tip, 1 joint, 2 back (OSS: all)")
     a = ap.parse_args()
@@ -186,9 +193,15 @@ def main() -> None:
     ONE_ID = not a.split_ids
     for mode in ("tracked", "per-frame"):
         gt_all = {n: [] for n in TOOLS}; pr_all = {n: [] for n in TOOLS}
+        err_px = {(n, k): [] for n in TOOLS for k in range(3)}; err_mm = {(n, k): [] for n in TOOLS for k in range(3)}
+        mm_clips = []
         for k, clip in enumerate(a.clips):
             dets = json.load(open(Path(a.dets) / f"{clip}.dets.json"))
             lab = json.load(open(Path(a.labels) / f"{clip}.labels.json"))
+            sp = Path(a.states) / f"{clip}.state.json"
+            H = np.array(json.load(open(sp))["pad"]["H_px_to_mm"]) if sp.exists() else None
+            if H is not None:
+                mm_clips.append(clip)
             fidx = np.array([f["f"] for f in dets["frames"]])
             preds = replay(dets, tracked=mode == "tracked")
             for i, objs in load_gt(lab, fidx, dets["step"], dets["w"] / lab["frames"][0].get("w", dets["w"])):
@@ -196,14 +209,40 @@ def main() -> None:
                     gt_all[n].append([(1000 * k, *objs[n])] if n in objs else [])
                     p = preds[i].get(n)
                     pr_all[n].append([(1000 * k + p[0], p[1])] if p else [])
+                    if n in objs and p:
+                        kp, vis = objs[n]
+                        for j in range(3):
+                            if vis[j] == 1:
+                                err_px[(n, j)].append(float(np.linalg.norm(kp[j] - p[1][j])))
+                                if H is not None:
+                                    err_mm[(n, j)].append(float(np.linalg.norm(to_mm(H, kp[j]) - to_mm(H, p[1][j]))))
         res = {n: hota(gt_all[n], pr_all[n], a.sigma) for n in TOOLS}
         mean = {m: np.mean([res[n][m] for n in TOOLS]) for m in ("HOTA", "DetA", "AssA", "LocA")}
-        print(f"\n{mode} ({len(gt_all['driver'])} labelled frames, sigma {a.sigma:g} px)")
+        print(f"\n{mode} ({len(gt_all['driver'])} labelled frames, sigma {a.sigma:g} px, keypoints {a.kps})")
         for n in TOOLS:
             r = res[n]
             print(f"  {n:8s} HOTA {r['HOTA']:.3f}  DetA {r['DetA']:.3f}  AssA {r['AssA']:.3f}  LocA {r['LocA']:.3f}"
                   f"   (alpha 0.05: TP {r['TP']} FN {r['FN']} FP {r['FP']})")
         print(f"  {'mean':8s} HOTA {mean['HOTA']:.3f}  DetA {mean['DetA']:.3f}  AssA {mean['AssA']:.3f}  LocA {mean['LocA']:.3f}")
+        sig = [float(v) for v in a.sigmas.split(",") if v]
+        if sig:
+            print("  mean HOTA by sigma: " + "  ".join(
+                f"{sg:g}px {np.mean([hota(gt_all[n], pr_all[n], sg)['HOTA'] for n in TOOLS]):.3f}" for sg in sig))
+        if mode == "tracked":
+            names = {"driver": "tip joint back", "forceps": "tip grip back", "needle": "point middle tail"}
+            print("  error on seen points, median / 90% (px at source resolution" + (
+                f"; mm on the pad plane for {', '.join(mm_clips)}, pad size assumed" if mm_clips else "") + "):")
+            for n in TOOLS:
+                parts = []
+                for j, nm in enumerate(names[n].split()):
+                    e = err_px[(n, j)]
+                    if not e:
+                        continue
+                    t = f"{nm} {np.median(e):.0f}/{np.percentile(e, 90):.0f}px"
+                    if err_mm[(n, j)]:
+                        t += f" {np.median(err_mm[(n, j)]):.1f}/{np.percentile(err_mm[(n, j)], 90):.1f}mm"
+                    parts.append(t)
+                print(f"    {n:8s} " + "  ".join(parts))
 
 
 if __name__ == "__main__":
