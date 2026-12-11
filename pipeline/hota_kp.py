@@ -102,6 +102,19 @@ def hota(gt, pr, sigma=10.0):
 
 
 # ------------------------------------------------------------------ predictions
+FIX_BACK = True
+BACK_RATIO = {"driver": 2.7, "forceps": 2.0}   # median |joint->back| / |tip->joint| in the training labels
+
+
+def fix_back(n, kp, c, others):
+    """YOLO still outputs a back point when it rates it invisible (kpconf ~0); it then sits on the joint.
+    Take the back from an overlapping candidate that sees it, else extend tip->joint by the usual ratio."""
+    for o in others:
+        if o is not c and o[9] >= 0.3 and np.hypot(o[1] - c[1], o[2] - c[2]) < 40:
+            return np.array([o[7], o[8]], float)
+    return kp[1] + BACK_RATIO[n] * (kp[1] - kp[0])
+
+
 def replay(dets, tracked=True, needle_conf=0.25, use_nh=True, nh_thresh=0.5):
     """per dets frame: {tool: (id, kps (3,2))}"""
     out = []
@@ -121,6 +134,8 @@ def replay(dets, tracked=True, needle_conf=0.25, use_nh=True, nh_thresh=0.5):
                 if c[3] < 0.3:
                     continue
                 kp = np.array([[c[1], c[2]], [c[4], c[5]], [c[7], c[8]]], float)
+                if FIX_BACK and c[9] < 0.3:
+                    kp[2] = fix_back(n, kp, c, fr.get("c", {}).get(n, []))
                 cs.append([c[0], kp[0, 0], kp[0, 1], kp])
             r = fr.get("r", {}).get(n)
             if cs and r:
@@ -189,11 +204,13 @@ def main() -> None:
     ap.add_argument("--sigmas", default="10,15,20", help="also print the mean HOTA at these sigmas (px)")
     ap.add_argument("--no-needle-hm", action="store_true", help="ignore the close-up needle model's output in the dumps")
     ap.add_argument("--nh-thresh", type=float, default=0.5, help="presence threshold for the close-up needle model")
+    ap.add_argument("--raw-back", action="store_true", help="use YOLO's back point even when it rates it invisible")
     ap.add_argument("--split-ids", action="store_true", help="a Kalman restart starts a new track id")
     ap.add_argument("--kps", default="0,1,2", help="keypoints in the distance: 0 tip, 1 joint, 2 back (OSS: all)")
     a = ap.parse_args()
     KP_USE[:] = [int(v) for v in a.kps.split(",")]
-    global ONE_ID
+    global ONE_ID, FIX_BACK
+    FIX_BACK = not a.raw_back
     ONE_ID = not a.split_ids
     for mode in ("tracked", "per-frame"):
         gt_all = {n: [] for n in TOOLS}; pr_all = {n: [] for n in TOOLS}
