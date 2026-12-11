@@ -87,7 +87,7 @@ function load(src, name) {
   video.src = src;
   video.addEventListener("loadeddata", () => { cv.width = video.videoWidth; cv.height = video.videoHeight; seek(0); }, {once:true});
 }
-function seekFrame(f) { seek(labels[f]?.t ?? f / FPS, f); }
+function seekFrame(f) { seek(f / FPS, f); }  // never trust a stored t: old exports have stale ones
 function seek(t, f0) {
   t = Math.max(0, Math.min(video.duration - 0.05, t));
   const done = () => {
@@ -104,7 +104,7 @@ function seek(t, f0) {
 function firstOpen() { const i = SLOTS.findIndex(s => cur.tools[s.tool][KP.indexOf(s.kp)] === null); return i < 0 ? SLOTS.length : i; }
 function setSlot(v) { const s = SLOTS[slot]; if (!s) return; cur.tools[s.tool][KP.indexOf(s.kp)] = v; slot = firstOpen(); draw(); }
 // confirm=false (moving away with ←, the list, or , .) keeps edits but leaves a pre-filled frame "to check"
-function commit(confirm = true) { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); const f = curF ?? frameIdx(); if (!confirm && cur.unchecked) { if (any) { labels[f] = cur; persist(); } return; } if (any) { delete cur.unchecked; labels[f] = cur; persist(); } else if (cur.unchecked) { delete labels[f]; persist(); } }
+function commit(confirm = true) { if (!cur) return; const any = Object.values(cur.tools).flat().some(p => p !== null); const f = curF ?? frameIdx(); if (!confirm && cur.unchecked) { if (any) { labels[f] = cur; persist(); } return; } cur.t = +(f / FPS).toFixed(3); if (any) { delete cur.unchecked; labels[f] = cur; persist(); } else if (cur.unchecked) { delete labels[f]; persist(); } }
 
 function draw() {
   if (!cur) return;
