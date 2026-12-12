@@ -42,7 +42,13 @@ def main() -> None:
     ap.add_argument("--rate", type=float, default=10.0, help="frames analysed per second")
     ap.add_argument("--topk", type=int, default=5)
     ap.add_argument("--conf", type=float, default=0.05)
+    ap.add_argument("--split", choices=["test", "val"], help="all clips of that split in data_split.json that have labels")
     a = ap.parse_args()
+    if a.split:
+        import split as sp
+        a.video = [str(v) for c in (sp.TEST if a.split == "test" else sp.VAL)
+                   if (ROOT / "data" / "labels" / f"{c}.labels.json").exists() and (v := sp.find_video(c)) is not None]
+        print(f"{a.split} clips:", " ".join(Path(v).stem for v in a.video))
     from ultralytics import YOLO
     model = YOLO(a.model)
     imgsz = int(model.overrides.get("imgsz") or 960)

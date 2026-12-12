@@ -164,6 +164,8 @@ def main() -> None:
         print("using tip refiner", tw)
 
     used = {p.stem for p in (ROOT / "data" / "train").glob("*.mp4")} | {p.stem for p in (ROOT / "data").glob("*.mp4")}
+    sys.path.insert(0, str(ROOT / "pipeline")); from split import HELD_OUT
+    used |= HELD_OUT  # test and val students are never pseudo-labelled
     pool = Path(a.pool); pool.mkdir(parents=True, exist_ok=True)
     out = Path(a.out)
     shutil.rmtree(out, ignore_errors=True)

@@ -22,6 +22,11 @@ import json
 import random
 import shutil
 from pathlib import Path
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from split import VAL  # noqa: E402
 
 import cv2
 import numpy as np
@@ -78,6 +83,8 @@ def build(a):
     sizes, hosts = [], []   # needle chord lengths in our footage; crops to paste into
     for d in a.data:
         d = Path(d)
+        if not (d / "annotations.json").exists():
+            print(f"skip {d}: no annotations.json"); continue
         coco = json.load(open(d / "annotations.json"))
         cats = {c["id"]: c["name"] for c in coco["categories"]}
         by = {}
@@ -212,7 +219,7 @@ def main():
     ap.add_argument("--per-needle", type=int, default=2)
     ap.add_argument("--neg-rate", type=float, default=0.3)
     ap.add_argument("--thickness", type=int, default=7, help="needle mask width in full-res pixels")
-    ap.add_argument("--val-clips", nargs="*", default=["aix_B36R"], help="clips whose crops validate instead of train")
+    ap.add_argument("--val-clips", nargs="*", default=VAL, help="clips whose crops validate instead of train")
     ap.add_argument("--out", default=str(ROOT / "datasets" / "needle_seg"))
     ap.add_argument("--train", action="store_true")
     ap.add_argument("--model", default="yolo11s-seg.pt")

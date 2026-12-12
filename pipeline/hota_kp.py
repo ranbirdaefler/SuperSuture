@@ -199,7 +199,7 @@ def main() -> None:
     ap.add_argument("--dets", default=str(HERE.parent / "outputs" / "dets"))
     ap.add_argument("--labels", default=str(HERE.parent / "data" / "labels"))
     ap.add_argument("--states", default=str(HERE.parent / "outputs"), help="<clip>.state.json with the pad homography, for errors in mm")
-    ap.add_argument("--clips", nargs="+", default=["aix_A31H", "aix_C56Y", "aix_A40E", "aix_B12G"])
+    ap.add_argument("--clips", nargs="+", default=None, help="default: test clips in data_split.json that have a dets dump")
     ap.add_argument("--sigma", type=float, default=10.0, help="OSS uses 10 px")
     ap.add_argument("--sigmas", default="10,15,20", help="also print the mean HOTA at these sigmas (px)")
     ap.add_argument("--no-needle-hm", action="store_true", help="ignore the close-up needle model's output in the dumps")
@@ -209,6 +209,10 @@ def main() -> None:
     ap.add_argument("--kps", default="0,1,2", help="keypoints in the distance: 0 tip, 1 joint, 2 back (OSS: all)")
     a = ap.parse_args()
     KP_USE[:] = [int(v) for v in a.kps.split(",")]
+    if a.clips is None:
+        from split import TEST
+        a.clips = [c for c in TEST if (Path(a.dets) / f"{c}.dets.json").exists() and (Path(a.labels) / f"{c}.labels.json").exists()]
+        print("test clips:", " ".join(a.clips))
     global ONE_ID, FIX_BACK
     FIX_BACK = not a.raw_back
     ONE_ID = not a.split_ids

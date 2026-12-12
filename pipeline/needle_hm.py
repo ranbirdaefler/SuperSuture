@@ -33,14 +33,8 @@ from supersuture.needle_hm import S, STRIDE  # noqa: E402
 
 B = 448                    # stored crop size
 POOL = Path(os.environ.get("SUPERSUTURE_POOL", Path.home() / "SuperSutureData" / "pool"))
-TEST = ["aix_A31H", "aix_C56Y", "aix_A40E", "aix_B12G"]
-
-
-def find_video(clip):
-    for p in (ROOT / "data" / "train" / f"{clip}.mp4", POOL / f"{clip}.mp4", ROOT / "data" / f"{clip}.mp4"):
-        if p.exists():
-            return p
-    return None
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from split import TEST, VAL, find_video  # noqa: E402
 
 
 def read_pair(cap, f, lag=3):
@@ -68,7 +62,7 @@ def build(a):
         if clip in TEST:
             continue
         vid = find_video(clip)
-        if vid is None or vid.parent == ROOT / "data":
+        if vid is None:
             continue
         split = "val" if clip in a.val else "train"
         lab = json.load(open(lab_p)); cap = cv2.VideoCapture(str(vid))
@@ -264,7 +258,9 @@ def eval_test(a):
     nh = NeedleHM(a.weights, None if a.device in ("", None) else (f"cuda:{a.device}" if a.device != "cpu" else "cpu"))
     found = miss = fa = tn = 0; err = {0: [], 1: [], 2: []}
     for clip in a.clips:
-        lab = json.load(open(ROOT / "data" / "labels" / f"{clip}.labels.json")); cap = cv2.VideoCapture(str(ROOT / "data" / f"{clip}.mp4"))
+        if not (ROOT / "data" / "labels" / f"{clip}.labels.json").exists() or find_video(clip) is None:
+            continue
+        lab = json.load(open(ROOT / "data" / "labels" / f"{clip}.labels.json")); cap = cv2.VideoCapture(str(find_video(clip)))
         for fr in lab["frames"]:
             tools = fr["tools"]; nd = tools.get("needle") or [None] * 3
             has = any(p and p[2] == 1 for p in nd)
@@ -296,7 +292,7 @@ def main() -> None:
     ap.add_argument("--build", action="store_true"); ap.add_argument("--train", action="store_true"); ap.add_argument("--eval", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "datasets" / "needle_hm"))
     ap.add_argument("--weights", default=str(HERE / "models" / "needle_hm.pt"))
-    ap.add_argument("--val", nargs="*", default=["aix_B36R"])
+    ap.add_argument("--val", nargs="*", default=VAL)
     ap.add_argument("--neg-rate", type=float, default=0.5, help="share of needle-free frames used as negatives")
     ap.add_argument("--epochs", type=int, default=60); ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--workers", type=int, default=4)

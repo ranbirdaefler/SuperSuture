@@ -44,6 +44,8 @@ echo === 2/4  Training ===
 if exist pipeline\models\tools.pt copy /y pipeline\models\tools.pt pipeline\models\tools_prev.pt >nul
 set VAL=
 if exist datasets\tools_test\annotations.json set VAL=--val datasets\tools_test
+rem model selection on the validation students, never on test (data_split.json)
+if exist datasets\tools_val\annotations.json set VAL=--val datasets\tools_val
 rem Quick run (about 10-15 min on a 16 GB card). For the final model use:
 rem   train_gpu.bat full    (medium model at 1280 px, batch 4, about 1 hour)
 if /i "%1"=="full" (
@@ -63,7 +65,7 @@ if exist pipeline\models\tips.pt copy /y pipeline\models\tips.pt pipeline\models
 echo.
 echo === 2c  Needle model: segment the needle in close-up crops, then fit an arc ===
 if exist pipeline\models\needle_seg.pt copy /y pipeline\models\needle_seg.pt pipeline\models\needle_seg_prev.pt >nul
-%PY% pipeline\needle_seg.py --data datasets\tools --train --device 0 || goto :fail
+%PY% pipeline\needle_seg.py --data datasets\tools datasets\tools_val --train --device 0 || goto :fail
 
 echo.
 echo === 2d  Needle close-up model: heatmaps on full-resolution crops around the tool tips ===
@@ -77,7 +79,7 @@ if exist datasets\tools_test\annotations.json (
   echo --- new model without the needle close-up model, to see what it adds:
   %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt --no-needle-hm
   echo --- OSS-style keypoint HOTA on the test clips - live tracker, about 7 min:
-  %PY% pipeline\dump_detections.py --video data\aix_A31H.mp4 data\aix_C56Y.mp4 data\aix_A40E.mp4 data\aix_B12G.mp4 --out outputs\dets_test
+  %PY% pipeline\dump_detections.py --split test --out outputs\dets_test
   %PY% pipeline\hota_kp.py --dets outputs\dets_test
   %PY% pipeline\hota_kp.py --dets outputs\dets_test --kps 0
   echo --- HOTA without the needle close-up model, to see what it adds:
