@@ -58,6 +58,7 @@ input[type=number] { width:60px; }
     </div>
     <div class="muted">
       <p><b>Click</b> to place the highlighted point. Click a row to redo it.</p>
+      <p><kbd>1</kbd>–<kbd>9</kbd> with the mouse over the frame: put that point (numbers in the list) at the cursor; <kbd>Shift</kbd>+number = covered</p>
       <p><kbd>Shift</kbd>+click: covered, but you're sure where it is (shows as a dashed ring)</p>
       <p><kbd>X</kbd> this point is hidden and you can't tell where &nbsp; <kbd>T</kbd> this tool is not in view &nbsp; <kbd>Z</kbd> undo</p>
       <p><kbd>N</kbd>/<kbd>→</kbd> save &amp; next frame &nbsp; <kbd>←</kbd> previous frame in the list &nbsp; <kbd>,</kbd> <kbd>.</kbd> ±1 frame</p>
@@ -128,7 +129,7 @@ function draw() {
   SLOTS.forEach((s, i) => {
     const v = cur.tools[s.tool][KP.indexOf(s.kp)];
     const li = document.createElement("li"); li.className = i === slot ? "now" : v !== null ? "done" : "";
-    li.innerHTML = `<span style="color:${s.color}">●</span> <span style="flex:1;margin-left:6px">${s.label}</span><span class="v">${v === null ? "" : v[2] === 2 ? "behind hand" : v[2] ? "✓" : "hidden"}</span>`;
+    li.innerHTML = `<span style="color:${s.color}">●</span> <span style="flex:1;margin-left:6px"><kbd>${i + 1}</kbd> ${s.label}</span><span class="v">${v === null ? "" : v[2] === 2 ? "behind hand" : v[2] ? "✓" : "hidden"}</span>`;
     li.onclick = () => { slot = i; draw(); }; ul.appendChild(li);
   });
   const n = Object.values(labels).filter(v => !v.unchecked).length, todo = Object.keys(labels).length - n;
@@ -172,7 +173,14 @@ cv.addEventListener("click", e => { if (!cur) return; const [x, y] = toPx(e); se
 addEventListener("keydown", e => {
   if (!cur || e.target.tagName === "INPUT") return;
   const step = parseFloat(document.getElementById("step").value) || 10;
-  if (e.key === "x" || e.key === "X") setSlot([0, 0, 0]);
+  const dg = /^Digit([1-9])$/.exec(e.code);
+  if (dg && !e.ctrlKey && !e.altKey && !e.metaKey && +dg[1] <= SLOTS.length) {
+    // 1-9 = that point (driver tip, joint, back, forceps ..., needle ...): with the mouse over the frame it is placed
+    // at the cursor right away (Shift = hidden but position clear); otherwise it is selected for the next click
+    slot = +dg[1] - 1;
+    if (mouse) setSlot([Math.round(mouse[0]*10)/10, Math.round(mouse[1]*10)/10, e.shiftKey ? 2 : 1]); else draw();
+  }
+  else if (e.key === "x" || e.key === "X") setSlot([0, 0, 0]);
   else if (e.key === "t" || e.key === "T") { const s = SLOTS[slot]; if (s) { cur.tools[s.tool] = KP.map(() => [0, 0, 0]); slot = firstOpen(); draw(); } }
   else if (e.key === "z" || e.key === "Z") { const i = Math.max(0, (slot >= SLOTS.length ? SLOTS.length : slot) - 1); const s = SLOTS[i]; cur.tools[s.tool][KP.indexOf(s.kp)] = null; slot = i; draw(); }
   else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") { commit(); const nu = nextUnchecked(); nu !== null ? seekFrame(nu) : backsMode() ? seekFrame(curF) : seek(video.currentTime + step); }
