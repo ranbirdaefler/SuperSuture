@@ -406,3 +406,133 @@ def support(meas, kps, gate=25.0, sig0=(4.0, 6.0, 10.0), win=2):
         from scipy.ndimage import maximum_filter1d
         s = maximum_filter1d(s, 2 * win + 1)
     return s
+
+
+# ----------------------------------------------------------------------------- needle grip modes
+
+
+@dataclass
+class NeedleParams:
+    q_rel: float = 1.5        # px / step^2, how fast the grip may drift in the tool frame
+    q_static: float = 0.5     # px / step^2, needle lying still
+    sig: float = 12.0         # px, emission scale (mean keypoint distance)
+    gate: float = 60.0        # px, a candidate further than this from a mode's prediction does not explain it
+    absent_cost: float = 10.0 # cost of calling "absent" per unit of best candidate confidence
+    miss_cost: float = 0.4    # cost of a present needle with no candidate (occluded / missed)
+    switch_cost: float = 3.0  # cost of a mode change
+    snap: float = 20.0        # px, use the matched candidate itself when it is this close to the prediction
+    emit_win: int = 3         # frames: emit only if some candidate supported the mode within +-emit_win
+
+
+def _tool_frame(kps):
+    """origin = tip, x axis = tip->joint. kps (T,3,2) -> origin (T,2), u (T,2), n (T,2)"""
+    p = kps[:, 0]; v = kps[:, 1] - kps[:, 0]
+    u = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-6)
+    n = np.stack([-u[:, 1], u[:, 0]], 1)
+    return p, u, n
+
+
+def solve_needle(meas, tools: dict, NP: NeedleParams = NeedleParams()):
+    """Needle as a rigid 3-point body that is held in the driver (D), held in the forceps (F), lies still (S)
+    or is absent/hidden (O). For each held mode the needle's position in that tool's frame is smoothed
+    over the clip; Viterbi picks the mode per frame. Returns kps (T,3,2) or None per frame, mode (T,), emit (T,)."""
+    T = len(meas)
+    modes = []
+    frames = {}
+    for name in ("driver", "forceps"):
+        if tools.get(name) is not None:
+            frames[name] = _tool_frame(tools[name])
+            modes.append(name)
+    modes.append("static")
+    M = len(modes)
+    # best candidate per frame (highest confidence) as the first association
+    best = np.full((T, 3, 2), np.nan); bw = np.zeros(T)
+    for t, (kp, conf) in enumerate(meas):
+        if len(kp):
+            i = int(np.argmax(conf)); best[t] = kp[i, :, :2]; bw[t] = conf[i]
+    if not (bw > 0).any():
+        return [None] * T, np.full(T, -1), np.zeros(T, bool)
+
+    def to_rel(xy, fr):
+        p, u, n = fr
+        d = xy - p[:, None, :]
+        return np.stack([(d * u[:, None, :]).sum(-1), (d * n[:, None, :]).sum(-1)], -1)
+
+    def from_rel(rel, fr):
+        p, u, n = fr
+        return p[:, None, :] + rel[..., :1] * u[:, None, :] + rel[..., 1:] * n[:, None, :]
+
+    preds = np.zeros((M, T, 3, 2))
+    assoc = [best.copy() for _ in range(M)]
+    aw = [bw.copy() for _ in range(M)]
+    for it in range(3):
+        for m, name in enumerate(modes):
+            obs = assoc[m]; w = aw[m]
+            has = w > 0
+            if has.sum() < 2:
+                preds[m] = np.nan; continue
+            rel = to_rel(np.nan_to_num(obs), frames[name]) if name != "static" else np.nan_to_num(obs)
+            sm = np.empty_like(rel)
+            idx = np.arange(T)
+            for k in range(3):
+                for d in range(2):
+                    x0 = np.interp(idx, idx[has], rel[has, k, d])
+                    sm[:, k, d] = _smooth_1d(x0, rel[:, k, d], np.where(has, w, 0.0), NP.sig,
+                                             NP.q_static if name == "static" else NP.q_rel, 2.0)
+            preds[m] = from_rel(sm, frames[name]) if name != "static" else sm
+        # re-associate each mode with its nearest candidate
+        for m in range(M):
+            a = np.full((T, 3, 2), np.nan); ww = np.zeros(T)
+            for t, (kp, conf) in enumerate(meas):
+                if len(kp) and np.isfinite(preds[m, t]).all():
+                    d = np.linalg.norm(kp[:, :, :2] - preds[m, t][None], axis=2).mean(1)
+                    i = int(np.argmin(d))
+                    if d[i] <= NP.gate:
+                        a[t] = kp[i, :, :2]; ww[t] = conf[i]
+            assoc[m] = a; aw[m] = ww
+    # emission costs: M held/static modes + absent
+    C = np.zeros((T, M + 1))
+    dist = np.full((T, M), np.inf)
+    for t, (kp, conf) in enumerate(meas):
+        cmax = conf.max() if len(conf) else 0.0
+        for m in range(M):
+            if not np.isfinite(preds[m, t]).all():
+                C[t, m] = 1e3; continue
+            if len(kp):
+                d = np.linalg.norm(kp[:, :, :2] - preds[m, t][None], axis=2).mean(1)
+                j = int(np.argmin(d - 0 * conf)); dist[t, m] = d[j]
+                C[t, m] = np.log1p((d[j] / NP.sig) ** 2) - np.log(max(conf[j], 1e-3)) if d[j] <= NP.gate else NP.miss_cost + 2.0
+            else:
+                C[t, m] = NP.miss_cost
+        C[t, M] = NP.absent_cost * cmax
+    # Viterbi
+    K = M + 1
+    D = np.zeros((T, K)); B = np.zeros((T, K), int)
+    D[0] = C[0]
+    sw = NP.switch_cost * (1 - np.eye(K))
+    for t in range(1, T):
+        tot = D[t - 1][:, None] + sw
+        B[t] = np.argmin(tot, 0); D[t] = tot[B[t], np.arange(K)] + C[t]
+    path = np.zeros(T, int); path[-1] = int(np.argmin(D[-1]))
+    for t in range(T - 1, 0, -1):
+        path[t - 1] = B[t, path[t]]
+    out = [None] * T
+    supported = np.zeros(T, bool)
+    for t in range(T):
+        m = path[t]
+        if m < M:
+            supported[t] = dist[t, m] <= NP.gate
+    from scipy.ndimage import maximum_filter1d
+    emit = maximum_filter1d(supported.astype(np.uint8), 2 * NP.emit_win + 1).astype(bool) & (path < M)
+    for t in range(T):
+        m = path[t]
+        if m < M and emit[t]:
+            p = preds[m, t].copy()
+            kp, conf = meas[t]
+            if len(kp):
+                d = np.linalg.norm(kp[:, :, :2] - p[None], axis=2).mean(1)
+                j = int(np.argmin(d))
+                if d[j] <= NP.snap:
+                    p = kp[j, :, :2].copy()
+            out[t] = p
+    return out, path, emit

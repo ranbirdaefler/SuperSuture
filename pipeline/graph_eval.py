@@ -54,9 +54,10 @@ def run_method(dets, method, P, nh_thresh=0.5):
         if "needle" in fr:
             out[t]["needle"] = fr["needle"][1]
     sup["needle"] = None
+    tool_kps = {}
     for n in ("driver", "forceps"):
         meas = sg.tool_measurements(dets["frames"], n)
-        if method == "graph":
+        if method.startswith("graph"):
             kps, _ = sg.solve_tool(meas, P)
         else:
             kps = sg.solve_points(meas, P)
@@ -64,8 +65,16 @@ def run_method(dets, method, P, nh_thresh=0.5):
             sup[n] = np.zeros(T)
             continue
         sup[n] = sg.support(meas, kps)
+        tool_kps[n] = kps
         for t in range(T):
             out[t][n] = kps[t]
+    if method == "graph+needle":
+        nmeas = sg.needle_measurements(dets["frames"], nh_thresh)
+        nk, _, _ = sg.solve_needle(nmeas, tool_kps)
+        for t in range(T):
+            out[t].pop("needle", None)
+            if nk[t] is not None:
+                out[t]["needle"] = nk[t]
     return out, sup
 
 
@@ -181,7 +190,7 @@ def main():
     for m in a.methods.split(","):
         preds = [run_method(d, m, P, a.nh_thresh) for d, _ in data]
         results[m] = preds
-        if m in ("rts", "graph"):
+        if m in ("rts", "graph", "graph+needle"):
             if a.tau is not None:
                 taus = {n: a.tau for n in ("driver", "forceps")}
                 if a.tau_driver is not None:
