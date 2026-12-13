@@ -80,6 +80,7 @@ if exist datasets\tools_test\annotations.json (
   %PY% pipeline\eval_tools.py --data datasets\tools_test --model pipeline\models\tools.pt --no-needle-hm
   echo --- OSS-style keypoint HOTA on the test clips - live tracker, about 7 min:
   %PY% pipeline\dump_detections.py --split test --out outputs\dets_test
+  %PY% pipeline\dump_detections.py --split val --out outputs\dets_val
   %PY% pipeline\hota_kp.py --dets outputs\dets_test
   %PY% pipeline\hota_kp.py --dets outputs\dets_test --kps 0
   echo --- HOTA without the needle close-up model, to see what it adds:
