@@ -34,7 +34,11 @@ def main():
     ap.add_argument("--dur", type=float, default=60)
     ap.add_argument("--out", required=True)
     ap.add_argument("--scale", type=float, default=0.5)
+    ap.add_argument("--clean", action="store_true", help="only what the tracker outputs (the points HOTA scores): tool skeletons + needle")
+    ap.add_argument("--nh-thresh", type=float, default=0.95)
     a = ap.parse_args()
+    if a.clean:
+        return clean(a)
     d = json.load(open(a.dets))
     fps, step = d["fps"], d["step"]
     labs = {}
@@ -114,6 +118,56 @@ def main():
         cv2.rectangle(img, (0, 0), (760, 50), (0, 0, 0), -1)
         cv2.putText(img, f"{d['clip']}  t={t:6.1f}s   red=driver  blue=forceps  green=needle  white=label",
                     (10, 35), 0, 0.9, (255, 255, 255), 2)
+        img = cv2.resize(img, None, fx=a.scale, fy=a.scale, interpolation=cv2.INTER_AREA)
+        if out is None:
+            out = cv2.VideoWriter(a.out, cv2.VideoWriter_fourcc(*"mp4v"), fps / step, (img.shape[1], img.shape[0]))
+        out.write(img)
+    if out:
+        out.release()
+    print("wrote", a.out)
+
+
+def clean(a):
+    """Draw exactly what hota_kp's replay outputs: tip-joint-back per tool and the needle's point-middle-tail."""
+    from hota_kp import replay
+    d = json.load(open(a.dets))
+    fps, step = d["fps"], d["step"]
+    preds = replay(d, tracked=True, nh_thresh=a.nh_thresh)
+    cap = cv2.VideoCapture(a.video)
+    f0, f1 = int(a.start * fps), int((a.start + a.dur) * fps)
+    out, pos = None, 0
+    for rec, pr in zip(d["frames"], preds):
+        f = rec["f"]
+        if f < f0:
+            continue
+        if f > f1:
+            break
+        if f != pos:
+            if f - pos < 30:
+                for _ in range(f - pos):
+                    cap.grab()
+            else:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, f)
+        ok, img = cap.read(); pos = f + 1
+        if not ok:
+            break
+        lw = max(2, img.shape[1] // 400)
+        for n in ("driver", "forceps", "needle"):
+            if n not in pr:
+                continue
+            kp = np.asarray(pr[n][1], float)
+            pts = [(int(x), int(y)) for x, y in kp if np.isfinite(x) and (x or y)]
+            if len(pts) >= 2:
+                cv2.polylines(img, [np.array(pts)], False, COL[n], lw + 1, cv2.LINE_AA)
+            for k, q in enumerate(pts):
+                cv2.circle(img, q, lw * (4 if k == 0 else 3), COL[n], -1, cv2.LINE_AA)
+                cv2.circle(img, q, lw * (4 if k == 0 else 3), (255, 255, 255), 1, cv2.LINE_AA)
+            if pts:
+                cv2.putText(img, n, (pts[0][0] + 14, pts[0][1] - 10), 0, 0.5 * lw, COL[n], lw, cv2.LINE_AA)
+        t = f / fps
+        cv2.rectangle(img, (0, 0), (img.shape[1], 18 * lw), (0, 0, 0), -1)
+        cv2.putText(img, f"t={t:6.1f}s  red=driver blue=forceps green=needle  (big dot = tip)",
+                    (8, 13 * lw), 0, 0.4 * lw, (255, 255, 255), max(1, lw // 2), cv2.LINE_AA)
         img = cv2.resize(img, None, fx=a.scale, fy=a.scale, interpolation=cv2.INTER_AREA)
         if out is None:
             out = cv2.VideoWriter(a.out, cv2.VideoWriter_fourcc(*"mp4v"), fps / step, (img.shape[1], img.shape[0]))
