@@ -11,7 +11,7 @@ if not exist .venv\Scripts\python.exe (
 )
 set PY=.venv\Scripts\python.exe
 set PYTHONUTF8=1
-%PY% -m pip install -q timm==1.0.19 huggingface_hub tqdm opencv-python || goto :fail
+%PY% -m pip install -q "timm>=1.0.20" huggingface_hub tqdm opencv-python || goto :fail
 echo.
 echo === 1/5  Their code, pinned to the commit we read ===
 %PY% pipeline\baselines\fetch_repo.py ShunsukeKikuchi/oss25_sol fe04be7b72c594c57586400f854cd85a3336983d oss25_sol || goto :fail
