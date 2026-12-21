@@ -1,7 +1,7 @@
-# Assessing suturing skill from video with GPT-6.3 Astra
+# Evaluating GPT-6.3 Astra for surgical skill assessment from suturing videos
 
 Florian Daefler, preprint, December 2026.
-[Paper (PDF)](paper/Daefler_more_than_counting_stitches.pdf) · Zenodo [doi:10.5281/zenodo.25466585](https://doi.org/10.5281/zenodo.25466585)
+[Paper (PDF)](paper/Daefler_GPT63_surgical_skill_assessment.pdf) · Zenodo [doi:10.5281/zenodo.25466585](https://doi.org/10.5281/zenodo.25466585)
 
 On AIxSuture, a public benchmark of students practising suturing, the number of stitches completed predicts expert ratings almost as well as the best published video models. We gave GPT-6.3 Astra, a general-purpose multimodal model, only the OSATS scoring rubric and asked it to score and explain 126 of these videos. Its agreement with the raters' total score reached 93% of the ceiling set by inter-rater reliability, the same as a prediction from stitch count and training status. When the raters scored a student higher or lower than stitch count and training status would predict, the model tended to do the same, reaching about half of the estimated ceiling for that measure, against a tenth for the count-based prediction. The places it cited were closer to independently tracked instrument tips at the times it named than at other times, and cutting footage it had praised lowered its score relative to cutting footage it had criticised.
 
