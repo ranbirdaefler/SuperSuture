@@ -1,21 +1,13 @@
-# local videos and results (AIxSuture and your own recordings stay out of git)
-data/*
-!data/.keep
-outputs/*
-!outputs/.keep
-# downloaded models
-pipeline/models/
+# AIxSuture videos and labels are CC BY-NC-ND 4.0 and stay out of git
+OSATS.xlsx
+*.mp4
+*.avi
+# your own reproduction output
+local_results/
 # python
 __pycache__/
 *.pyc
 .venv/
 venv/
-# scratch
-*.avi
-*.tmp.*
 .DS_Store
 Thumbs.db
-datasets/
-# baseline code downloaded at pinned commits
-third_party/
-.venv_mmpose/

@@ -1,186 +1,78 @@
-# SuperSuture
+# Assessing suturing skill from video with GPT-6.3 Astra
 
-**Practise suturing at home with an AI coach.** Put your phone above a suture
-practice pad and SuperSuture turns the video into a live, anime-style replica
-of the pad, walks you through the stitch you picked step by step, and scores
-every stitch (bite, symmetry, angle, spacing, knot placement).
+*Agreement with human raters and evaluation of timestamped explanations.* Florian Daefler, preprint, December 2026.
+[Paper (PDF)](paper/Daefler_more_than_counting_stitches.pdf) · Zenodo [doi:10.5281/zenodo.25466585](https://doi.org/10.5281/zenodo.25466585)
 
-> MVP stage. Works end to end on recorded clips; live mode shows the camera and
-> hands only. Practice pads only, never real wounds.
+On AIxSuture, a public benchmark of students practising suturing, the number of stitches completed predicts expert ratings almost as well as the best published video models. We gave GPT-6.3 Astra, a general-purpose multimodal model, only the OSATS scoring rubric and asked it to score and explain 126 of these videos. Its agreement with the raters' total score reached 93% of the ceiling set by inter-rater reliability, the same as a prediction from stitch count and training status. When the raters scored a student higher or lower than stitch count and training status would predict, the model tended to do the same, reaching about half of the estimated ceiling for that measure, against a tenth for the count-based prediction. The places it cited were closer to independently tracked instrument tips at the times it named than at other times, and cutting footage it had praised lowered its score relative to cutting footage it had criticised.
 
-The repository has two parts. The **SuperSuture app** (`pipeline/`, `viewer/`) turns
-overhead video into a replica, a tutor and per-stitch scores. The **research
-release** (`osats_gpt63/`) holds everything behind our preprint on scoring
-suturing videos with GPT-6.3 Astra; see [Research](#research-gpt-63-astra-as-a-suturing-skill-rater).
+This repository holds everything behind the paper except the videos and per-video labels, which AIxSuture's licence (CC BY-NC-ND 4.0) does not allow us to redistribute. It contains the prompts, the parsed model responses, the video-tool read logs, the analysis code, the derived results, the manuscript with its figures, and a SHA-256 manifest. The statistics can be recomputed from the label file alone, as described below.
 
-![Tutor view](docs/img/tutor.png)
+## The release
 
-![Replica viewer](docs/img/replica.png)
 
-## How it works
+Florian Daefler, December 2026. Archived at Zenodo, doi:10.5281/zenodo.25466585 (https://doi.org/10.5281/zenodo.25466585). This release analyzes model ratings on 46 official test videos and 80 additional videos. The two sets comprise 23 and 40 different students. Each student has one video before and one after training. Interpretation of feedback still requires surgeon review.
 
-```
-overhead video ──► pipeline/extract_state.py ──► <clip>.state.json ──► viewer (replica + tutorial + scores)
-```
+## Reproduce locally
 
-Everything after the camera is expressed in **millimetres on the pad**, so the
-viewer, the metrics and the tutorials never deal with camera pixels. See
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-| Stage | What it finds | How (v0) |
-|---|---|---|
-| Pad | the pad's 4 corners, px→mm homography | colour clustering + edge refinement, any rectangular pad, no template |
-| Wounds | incision centre-lines | black-hat filter on the flattened pad |
-| Hands | 21 landmarks per hand | MediaPipe (optional) |
-| Instruments | needle driver + forceps tips | steel-coloured elongated blobs (heuristic) |
-| Stitches | entry, exit, knot | new thread crossing the wound, measured only on "quiet" frames |
-| Steps | approach > bite > pull > tie > done | state machine on the driver tip vs. the wound |
-| Scores | bite, asymmetry, angle, spacing, knot offset | geometry in wound coordinates |
-
-## Quick start (Windows)
-
-```powershell
-git clone https://github.com/ranbirdaefler/SuperSuture
-cd SuperSuture
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-Then double-click **`start_viewer.bat`** (or run `python serve.py`) and open:
-
-- **http://localhost:8000/viewer/tutor.html**: the tutor. Pick a stitch, watch
-  the tutorial advance by itself, see a "next stitch here" target, coaching per stitch.
-  Loads the bundled `samples/steps_demo` clip.
-- **http://localhost:8000/viewer/**: the replica viewer with Demo / Replay / Live
-  modes, hand skeletons, and pad-corner picking.
-
-The `samples/` folder ships two synthetic clips with their state files and
-ground truth, so both pages work straight after cloning.
-
-## Run it on your own video
-
-```powershell
-copy path\to\clip.mp4 data\
-python pipeline\extract_state.py --video data\clip.mp4 --out outputs\clip.state.json --debug-dir outputs\debug_clip --end 60
-```
-
-Open `http://localhost:8000/viewer/tutor.html?state=/outputs/clip.state.json&video=/data/clip.mp4`
-(same query string works on `/viewer/`).
-
-Useful flags:
-
-| flag | meaning |
-|---|---|
-| `--pad-mm 150` | real length of the pad's long side (scale is assumed until you give it) |
-| `--pad-short-mm 100` | real short side, if known (otherwise estimated from the video) |
-| `--pad-corners "x,y;x,y;x,y;x,y"` | skip auto-detection. The viewer's **Set pad corners** button writes this for you |
-| `--start / --end` | analyse a time window (seconds) |
-| `--fps 10` | analysis frame rate |
-| `--no-hands` | skip MediaPipe (e.g. if it won't install) |
-| `--debug-dir DIR` | write debug images: pad outline, flattened pad, detected thread |
-
-Recording tips: phone straight above the pad, about 30 cm up, steady mount,
-bright even light, landscape, 1080p or 4K. See [docs/TESTING.md](docs/TESTING.md)
-for the AIxSuture workflow.
-
-## Research: GPT-6.3 Astra as a suturing-skill rater
-
-`osats_gpt63/` contains the preprint *Assessing suturing skill from video with
-GPT-6.3 Astra: agreement with human raters and evaluation of timestamped
-explanations* (Daefler, December 2026;
-[PDF](osats_gpt63/paper/Daefler_more_than_counting_stitches.pdf)) and everything
-behind it, archived at Zenodo as
-[doi:10.5281/zenodo.25466585](https://doi.org/10.5281/zenodo.25466585). It is
-the same file set as the Zenodo record: the protocol and later analysis plans,
-prompts, parsed model responses, video-tool read logs, analysis code, derived
-results, the manuscript with its figures, and a SHA-256 manifest.
-
-On AIxSuture's official test split, a straight-line fit on stitch count and
-training status already correlates with the raters' score at r = 0.937, so the
-study's main metric is agreement beyond stitch count and training status.
-Given only the OSATS rubric, GPT-6.3 Astra reached 0.49 [95% CI 0.21, 0.65] on
-the 46 test videos and 0.32 [0.07, 0.54] on 80 further videos, and its
-timestamped observations can be checked against the video.
-
-Reproduce the statistics (Python 3.10; no API key, network access or video
-needed):
+Use Python 3.10 and a private copy of [OSATS.xlsx from AIxSuture](https://zenodo.org/records/7940583). Run from this folder in a fresh environment.
 
 ```sh
-cd osats_gpt63
 python -m pip install -r requirements.txt
 python code/reproduce_paper.py /path/to/OSATS.xlsx --out local_results
-python code/open_arm.py /path/to/OSATS.xlsx        # open-weights model arm
-sha256sum -c MANIFEST.sha256                        # optional, Linux/macOS: check every file
 ```
 
-`OSATS.xlsx` is AIxSuture's label file, from
-[Zenodo record 7940583](https://zenodo.org/records/7940583) (CC BY-NC-ND 4.0);
-it is not redistributed here. [osats_gpt63/README.md](osats_gpt63/README.md)
-says what each script reproduces, which rows need the frozen V-JEPA features,
-and how the model runs were made.
+This command needs no API key, network access or video files. It calls the single analysis implementation in `code/paper_numbers.py`. It generates `paper_numbers.json` and `paper_numbers.md` in the output directory. The default output directory is `results/`. Use a separate output directory to preserve the distributed tables and manifest. Without encoder features the command explicitly skips the V-JEPA and ensemble rows.
 
-## Detector comparison (instrument keypoints)
+Checked on December 20, 2026 from a clean copy of this release: without encoder features the command recomputes 4,323 of the 5,075 values in `results/paper_numbers.json`. All but 15 agree to within 1e-9. The 15 are not reported in the paper: the within-student statistic (`h2`) of the calibrated and own-count fits on the test split and their differences from GPT-6.3 (for example `test.cal.h2` 0.360 released, 0.353 recomputed), and the interval of `test.status_count.count_adjusted`, which differs in the fourth decimal because one resample is undefined in the recomputation. `code/open_arm.py` reproduces `results/open_arm.json` byte for byte.
 
-`run_all_baselines.bat` trains and runs the comparison detectors one after
-another on the same training students and saves their detections on the val
-and test students in our format for scoring. It takes many hours on one GPU,
-and each step is skipped once its results exist.
+For the complete comparison, supply one `aix_<VIDEO>.vjepa.npz` per video, each containing `feats` of shape (8, 4, 768). These are the eight-clip, four-layer frozen V-JEPA 2.1 ViT-B features at 384 by 672 pixels. The original feature extractor and weights are outside this release. The following commands replace the distributed summaries and regenerate figure panels.
 
-| Script | Model |
-|---|---|
-| `train_dino.bat` | DINOv3 ViT-B heatmap detector (`pipeline/dino_kp.py`, our code) |
-| `baseline_jmees.bat` | OSS 2025 Task 3 winner (team Jmees), their code and recipe |
-| `train_samedata.bat` | our YOLO detector retrained on exactly the baselines' data |
-| `baseline_medisc.bat` | team MediSC_OyeSS (RTMDet + HRNet-W32), in its own Python 3.10 env |
-
-The baselines' code is downloaded at a pinned commit into `third_party/` by
-`pipeline/baselines/fetch_repo.py`; nothing from those repositories is
-committed here. Run `train_gpu.bat` once first to set up `.venv`.
-
-## Repository layout
-
-```
-pipeline/
-  extract_state.py          video -> state.json (CLI)
-  supersuture/              pad, wounds, stitches, tools, hands, phases, metrics, geometry
-  make_synthetic_video.py   synthetic clip: 5 stitches, ground-truth positions
-  make_steps_video.py       synthetic clip: 4 stitches + ground-truth step timeline
-  eval_synth.py             score a state file against synthetic ground truth
-  dino_kp.py                DINOv3 keypoint detector (train / dump)
-  baselines/                data converters and runners for the comparison detectors
-viewer/
-  index.html, js/           replica viewer (Demo / Replay / Live)
-  tutor.html, tutor/        tutor (stitch catalogue, auto-advancing tutorial, coaching)
-  vendor/                   three.js r170 (bundled, works offline)
-samples/                    synthetic clips + their state files + truth
-serve.py                    local server with video seeking (HTTP Range)
-docs/                       architecture, state format, testing, roadmap
-osats_gpt63/                research release for the GPT-6.3 Astra preprint (see its README)
+```sh
+python code/reproduce_paper.py /path/to/OSATS.xlsx --features /path/to/vjepa
+python code/check_paper.py /path/to/OSATS.xlsx --features /path/to/vjepa
+python code/paper_figures.py
 ```
 
-## Current accuracy (synthetic clips)
+Figures 1a, 1b and 3a retain their distributed artwork; `labels()` only relabels the Figure 1b title. S1 and S2 retain their diagram and scatter points. Keep the distributed PNGs available for those panels. The optional check perturbs one replication student's two labels and verifies that all four probe predictions for that student stay unchanged. The inference scripts are historical examples that need the original job files, clips, and directory layout. They are separate from the offline analysis. No inference is run by either reproduction command.
 
-| clip | stitches | endpoint error (median / max) | step agreement |
-|---|---|---|---|
-| `samples/synthetic` | 5 / 5 | 1.1 / 3.2 mm | n/a |
-| `samples/steps_demo` | 4 / 4 | 0.8 / 3.4 mm | 67 % of active frames |
+`code/open_arm.py` scores the open-weights arm (Addendum C): Qwen3-VL 8B (`qwen3-vl:8b-instruct`, Ollama 0.34.4, model ID 70e58e37beb1) given the same 32 frames, time labels and prompt as the C condition, run locally at temperature 0 on December 20, 2026. It reads `outputs_open/` and the label file, uses the same 10,000 student resamples (seed 20261219) and writes `results/open_arm.json` with every metric for the open model, GPT-6.3's 32-frame run and the main runs, plus paired differences. Run `python code/open_arm.py /path/to/OSATS.xlsx`. `outputs_open/` holds the 46 parsed open-model responses with the model build, Ollama options (num_ctx 49152; num_predict 6000 for 7 videos completed before the limit was raised, otherwise 12288), the number of attempts with a reply and token counts. The GRS is the sum of the eight item scores; the model's stated total differs in five videos. Raw replies are not included. `code/addendum__run_ollama.py` is the runner that produced them; call it with `qwen3-vl:8b-instruct`. It expects the original addendum layout: `jobs.json` with one entry per video (id `C_<key>`, `frames_dir` `frames32/<key>`, and the frame times, which `blind_maps/frames32_blind_map.json` records under the same key), the prompt `prompts/addendum__prompt_frames.md` saved as `prompt_frames.md`, and the frame JPEGs `f00.jpg` to `f31.jpg`, which are not distributed and must be extracted at those times (640 x 360) from your own copy of the videos. It sends the frame times as one list before the prompt, because Ollama's chat interface takes images as a separate list; GPT-6.3 received a label before each frame. Ollama does not guarantee identical replies at temperature 0.
 
-Real-video numbers come next (AIxSuture). Reproduce with
-`python pipeline\eval_synth.py samples\steps_demo.state.json samples\steps_demo.truth.json`.
+`code/paper_figures.py` draws GPT-6.3 in orange (#d97b00) since December 21, 2026; earlier versions used crimson (#bf1e3b). The crimson calibration line and label kept in the Figure S2 artwork were recoloured to the same orange (label #9a5600).
 
-## Docs
+`code/ceilings.py` computes the reliability ceilings described in the paper's Methods (section 4.6) and writes `results/ceilings.json`: the three raters' ICC(C,3) and the resulting ceiling for a correlation with their mean GRS, the Spearman-Brown ceiling for the beyond-count correlation, and each predictor's correlation as a share of the ceiling, for the test split, the replication set and all 126 videos, with the same 10,000 student resamples. Run `python code/ceilings.py /path/to/OSATS.xlsx`. Both ceilings are approximate and bound agreement with what the raters share, not with skill itself.
 
-- [Architecture](docs/ARCHITECTURE.md): pipeline stages, coordinate frame, viewers
-- [State format](docs/STATE_FORMAT.md): every field in `state.json`
-- [Testing](docs/TESTING.md): synthetic clips, AIxSuture, debug images
-- [Roadmap](docs/ROADMAP.md): what's next and known limits
+`code/pause_idle.py` computes the planned Addendum A idle-share comparison for pause observations from `results/grounding_observations.csv` (seed 20261219, 10,000 student resamples) and writes `results/pause_idle.json`. It needs only the release files.
 
-## Data and licences
+## Contents
 
-- AIxSuture is CC BY-NC-ND 4.0: fine for private testing and evaluation. Don't
-  train product models on it or redistribute it. `data/` is git-ignored for this reason.
-- three.js is MIT (`viewer/vendor/THREE_LICENSE.txt`). MediaPipe is Apache-2.0.
+* `paper/` contains the manuscript (numbered Introduction, Results, Discussion and Methods since December 21, 2026), source and seven figures. Table 1 compares official test results. Figures 1 to 4 present the overview, adjusted correlations, grounding and editing. Figures S1 to S3 present the sample flow, calibration and viewing conditions. Tables S1 to S7 cover the video sets, split-specific comparisons, metrics, class F1, item scores, contamination checks and changes to the analysis plans.
+* `preregistration/` contains revision 20 exported on December 19, including results and amendments. The development table has been redacted. `plans/` contains the later analysis plans. `plans/ADDENDUM_E_surgpico_plan.md` specifies a paired comparison with a retrained Surg-Pico, written before any training; it was not completed for this version. `reviews/` contains three internal reviews.
+* `prompts/` contains the main prompt (SHA-256 prefix 7050d0caa97563f9), fixed-frame variants and forced guess prompt. `outputs/` contains 390 parsed scoring responses and one forced guess. Model-generated counts, class guesses and ratings are predictions. They are independent of the label merge. Three secondary responses have inconsistent GRS fields. All scoring uses the eight item sums.
+* `read_logs/` contains 252 tool-call logs. The 138 image-only calls and one text probe made no video reads. `blind_maps/` gives the file mapping, frame times, crop or blur rectangles and edited durations. `results/editing_cut_manifest.json` records planned intervals in seconds as [start, end] in the original time base. RAND matches the NEG cut lengths. Encoding can shift actual duration slightly.
+* `results/` includes model predictions, tracker summaries, observation and time-null distances, the 20 edited triples, development predictions, usage metadata and source aggregates. The published comparators and historical tracker-validation aggregates in `source_numbers.json` are transcribed references. They cannot be refit from these outputs. The local maintainer export script lives outside the release and needs the source logs and tracks.
+* `code/merge_labels.py` reconstructs human ratings, counts, training status, arm indicators and both fitted shortcut predictors in memory. No joined table is written by the analysis. For a private export only, run `python code/merge_labels.py OSATS.xlsx results/per_video_126_model_and_tracks.csv private.csv`. Keep that file outside the release.
+* `MANIFEST.sha256` covers the distributed files except the manifest itself. AIxSuture is licensed under CC BY-NC-ND 4.0. Source videos, edited media, raw API responses and per-video dataset labels are excluded. Published aggregates, manuscript examples and model predictions remain.
 
-**Training on practice pads only. SuperSuture does not analyse real wounds and
-gives no clinical advice.**
+## Reading the results
+
+Keys are flat. `test`, `rep` and `all` denote the 46, 80 and 126 videos. `count` uses stitch count alone and `status_count` adds the training timepoint. Both OLS models fit all 268 non-test videos. Their replication predictions are in sample. `own` uses model-estimated counts and actual training status fitted on the 80. `cal` fits human score on model score on those 80. Neither fit changes the uncalibrated primary results.
+
+`last` and `four` target GRS. Suffix `_res` targets raw GRS residuals after a training-only count and status fit. For the 80, `probes.py` selects the ridge penalty separately inside each outer fold by five-fold grouped CV. For the 46, selection and refitting use the 268 non-test videos only. Scaling and nuisance regression are estimated in each training fold. The 17 penalties span 0.1 through 10,000,000 at half-decade intervals. The ensemble sums standardized GPT and residual-probe outputs before ranking.
+
+`cv43` uses the archived glass-box predictions for the test subset excluding detector training videos A83X, C33I and C48S. The archive describes five repeats of five-fold CV over the full dataset. It reproduces the reported 43-video r and macro-F1, but does not establish a 268-only fit. `qc43` separately excludes E04A, F10I and I33C for coverage. The historical predictions are not a new matched training experiment.
+
+`partial` is Pearson correlation of rank residuals after controlling ranked count and status, with a set indicator when pooled. `count_adjusted` controls count alone. `residual_spearman` additionally reranks residuals. A count-only predictor has no remaining variation after count adjustment, so its adjusted correlation is undefined. `flex` uses raw scores and a cubic count curve, status and count by status. `cells` centers ranks by count, status and set. `h2` uses paired changes, keeping integer rater sums to preserve ties. `matched` averages comparisons against each of the three two-rater means. Item profiles center within video and remove item means. `profile.three` is the original three-rater comparison. The 90% ICC interval implements a one-sided 0.05 margin decision and the 95% interval a one-sided 0.025 decision, both with margin 0.05. No ICC p-value is inferred from bootstrap tails.
+
+Seed 20261219. Each interval uses 10,000 student bootstrap draws with replacement. Complete paired analyses stratify by video set. Restricted subsets sample participating students and keep all eligible videos for each selected student. Editing has one video per student. Predictions remain fixed during resampling. A row reports value, 95% percentile endpoints when calculated, p when tested, n, description and original manuscript location. N generally counts videos, students for changes, observations for distances, or calls for usage. Missing fields are null. `valid_draws` reports finite draws. The dynamic equal-count estimate drops constant groups and rechecks the six-video threshold. The fixed sensitivity retains original strata and weights, dropping constant groups or groups with fewer than four sampled records.
+
+For H1 and H2, permute reduced-model rank residuals in whole-student blocks within set, preserve pair order, then project again on the nuisance design. One-sided Monte Carlo p uses (exceedances + 1)/10001. This assumes exchangeable residual blocks. The three directional editing tests enumerate every sign allocation of paired differences under sign symmetry. Holm-adjusted p-values cover all three. The absolute-change analysis is exploratory. The identifier tests permute trial arms by student. `theme`, event enrichment and identifier classifier use reconstructed exploratory rules, since the original dictionaries and classifier settings were unavailable. `ground.distance.planned` takes the ratio of median distances in each video. `obs` takes the median of paired ratios. Both aggregate by geometric mean over videos with valid measurements. The fixed-location comparison uses the median instrument position.
+
+C, W, F and M denote 32 frames, 120 cropped frames, final three frames and masked ID. Frames are JPEGs with auto detail and timestamp labels. Main calls used gpt-6.3-astra, Responses API, high reasoning effort, detailed summary and server video reads. Sampling defaults observed in the response include temperature 1 and top-p 1. The identifier does not establish an immutable backend. New York dates run from December 17 through 19, 2026. The 49 pilot and development calls are additional to the 391 released responses. Estimated standard costs use US$8 per million ordinary input tokens, $0.40 cached, $10 for 30-minute writes, $20 for 12-hour writes and $40 output. Legacy estimates omit the write premium. These estimates have not been compared to invoices. See [model pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra) and [cache accounting](https://developers.openai.com/api/docs/guides/prompt-caching).
+
+
+
+## Limits of reconstruction
+
+The historical H5 event and coaching dictionaries could not be recovered. Coaching matches the issue text only. Only one video lacks the needle theme, so the corresponding contrasts have 6,415 valid bootstrap draws and should be omitted from inference. Event enrichment uses the midpoint of each detected event against keyword windows and the fraction of seconds covered. The observation coverage statistic uses window midpoints. Fixed-frame times, including endpoint offsets, are in the blind maps.
+
+Neither the original video-tool call sequence nor an immutable model backend can be regenerated from this release. The main script checks the released score sums and uses precomputed tracker observations and derived read summaries. Reconstructing the video edits or detector fits would require the original media and additional tooling. Per-video human labels and examples linked to them are intentionally excluded from the result tables. Review the protocol amendments before interpreting secondary tests.
