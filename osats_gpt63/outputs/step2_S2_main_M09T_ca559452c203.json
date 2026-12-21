@@ -1,0 +1,440 @@
+{
+ "task_seen": "The student placed a series of simple interrupted sutures from left to right across a horizontal incision on a pinned practice pad, using a needle driver for needle passage and instrument ties, followed by scissors for trimming.",
+ "observations": [
+  {
+   "t_start": 2.0,
+   "t_end": 8.5,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "The initial needle placement is deliberate but somewhat tentative, with several small changes in driver angle before the needle point emerges below the incision.",
+   "x": 0.44,
+   "y": 0.45
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 12.5,
+   "item": "RESPECT",
+   "valence": "positive",
+   "finding": "The driver releases the needle above the incision, captures the emerging portion below it and draws it through without appreciably lifting or distorting the pad.",
+   "x": 0.44,
+   "y": 0.49
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 22.5,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "A substantial length of loose strand forms loops below and to the left of the pad. Both hands make several excursions away from the incision to arrange the strand before tying.",
+   "x": 0.37,
+   "y": 0.63
+  },
+  {
+   "t_start": 22.5,
+   "t_end": 28.5,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "The student captures the short end with the driver and draws the opposing strand away with the left hand, reducing the first loop onto the pad at the first stitch.",
+   "x": 0.44,
+   "y": 0.46
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 42.5,
+   "item": "KNOWLEDGE",
+   "valence": "positive",
+   "finding": "Successive instrument throws are made with reversal of the direction of traction, followed by seating of the knot before changing instruments.",
+   "x": 0.44,
+   "y": 0.46
+  },
+  {
+   "t_start": 43.0,
+   "t_end": 48.0,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "The scissors approach the first knot, cut one strand and then reopen and reposition for the other strand rather than completing the trim in one movement.",
+   "x": 0.44,
+   "y": 0.46
+  },
+  {
+   "t_start": 51.5,
+   "t_end": 59.0,
+   "item": "INSTRUMENT",
+   "valence": "positive",
+   "finding": "The needle is retrieved from the mat to the left, brought directly to the second site, driven across the incision and recaptured on the opposite side with good control.",
+   "x": 0.45,
+   "y": 0.46
+  },
+  {
+   "t_start": 59.0,
+   "t_end": 65.5,
+   "item": "RESPECT",
+   "valence": "positive",
+   "finding": "The second strand is drawn through while the pad stays essentially flat. There is no obvious tearing, widening of the puncture or crushing of either edge.",
+   "x": 0.45,
+   "y": 0.47
+  },
+  {
+   "t_start": 68.0,
+   "t_end": 81.0,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "The student brings the first throw down at the second site and changes the direction of pull for the next throw, controlling the opposing strand with the left hand.",
+   "x": 0.45,
+   "y": 0.46
+  },
+  {
+   "t_start": 82.0,
+   "t_end": 93.0,
+   "item": "FLOW",
+   "valence": "negative",
+   "finding": "There is a less fluent sequence of wrapping, withdrawing and returning the driver to the second knot, with an additional broad sweep of the instrument before the final tightening.",
+   "x": 0.45,
+   "y": 0.46
+  },
+  {
+   "t_start": 94.0,
+   "t_end": 105.5,
+   "item": "FLOW",
+   "valence": "positive",
+   "finding": "After trimming the second stitch, the student retrieves and loads the needle and proceeds promptly to a third bite at the next position along the incision.",
+   "x": 0.47,
+   "y": 0.46
+  },
+  {
+   "t_start": 110.5,
+   "t_end": 128.0,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "The third knot is constructed with a more compact series of throws. The loops progressively reduce against the pad and the stitch remains in place when the driver releases.",
+   "x": 0.47,
+   "y": 0.46
+  },
+  {
+   "t_start": 129.0,
+   "t_end": 139.5,
+   "item": "PERFORMANCE",
+   "valence": "positive",
+   "finding": "The student trims the third stitch, retrieves the needle and places the fourth bite in a coordinated sequence, maintaining the established direction of progression.",
+   "x": 0.48,
+   "y": 0.46
+  },
+  {
+   "t_start": 143.5,
+   "t_end": 158.8,
+   "item": "KNOWLEDGE",
+   "valence": "positive",
+   "finding": "The fourth stitch follows the established sequence of wrapping the driver, grasping the free end, seating the throw and reversing the subsequent pull without an apparent need to reconsider the next step.",
+   "x": 0.48,
+   "y": 0.46
+  },
+  {
+   "t_start": 159.0,
+   "t_end": 167.0,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "The driver leaves the knot and returns briefly to it before being set aside. The scissors subsequently make more than one positioning movement over the tails.",
+   "x": 0.48,
+   "y": 0.45
+  },
+  {
+   "t_start": 173.0,
+   "t_end": 178.5,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "At the fifth bite, the needle driver rocks back and forth several times over the entry site as the needle advances, rather than completing the drive in one smooth rotational movement.",
+   "x": 0.49,
+   "y": 0.44
+  },
+  {
+   "t_start": 178.5,
+   "t_end": 184.5,
+   "item": "RESPECT",
+   "valence": "positive",
+   "finding": "The emerging needle is captured and drawn through the opposite edge without gross displacement of the previously sutured portion or visible damage to the practice material.",
+   "x": 0.49,
+   "y": 0.49
+  },
+  {
+   "t_start": 186.0,
+   "t_end": 206.5,
+   "item": "FLOW",
+   "valence": "positive",
+   "finding": "The student proceeds through the fifth knot and trimming in a recognizable rhythm, with the hands already arranging the strand for each succeeding throw.",
+   "x": 0.49,
+   "y": 0.46
+  },
+  {
+   "t_start": 210.0,
+   "t_end": 217.5,
+   "item": "INSTRUMENT",
+   "valence": "positive",
+   "finding": "The sixth needle pass is controlled, with the driver rotating the needle through the pad, releasing it and capturing the emerging point below the incision.",
+   "x": 0.5,
+   "y": 0.46
+  },
+  {
+   "t_start": 218.0,
+   "t_end": 224.5,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Several loose loops fall across the pad and mat after the sixth pass. The left hand gathers the strand and the driver travels well to the left before the knot can be started.",
+   "x": 0.4,
+   "y": 0.57
+  },
+  {
+   "t_start": 225.0,
+   "t_end": 240.0,
+   "item": "PERFORMANCE",
+   "valence": "positive",
+   "finding": "The sixth knot is seated with successive opposing pulls and then trimmed, leaving the earlier stitches undisturbed and the incision line relatively straight.",
+   "x": 0.5,
+   "y": 0.46
+  },
+  {
+   "t_start": 242.0,
+   "t_end": 249.5,
+   "item": "MOTION",
+   "valence": "positive",
+   "finding": "The transition from retrieving the needle to placing and extracting it at the seventh site is relatively direct, without a prolonged search for the needle or repeated failed captures.",
+   "x": 0.51,
+   "y": 0.46
+  },
+  {
+   "t_start": 254.0,
+   "t_end": 271.5,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "The seventh stitch is tied with alternating directions of traction. The final loop is drawn down to the line and remains seated when the driver withdraws.",
+   "x": 0.51,
+   "y": 0.46
+  },
+  {
+   "t_start": 275.0,
+   "t_end": 277.0,
+   "item": "FINAL_QUALITY",
+   "valence": "positive",
+   "finding": "Seven individual stitches are visible across the incision, with generally similar spacing and predominantly transverse bites. The sutured portion is reasonably straight without marked puckering.",
+   "x": 0.47,
+   "y": 0.46
+  },
+  {
+   "t_start": 275.0,
+   "t_end": 277.0,
+   "item": "FINAL_QUALITY",
+   "valence": "negative",
+   "finding": "The unobstructed row shows variation in the direction and length of the cut tails, some overlapping adjacent stitches. Knot positions and bite widths are not completely uniform.",
+   "x": 0.48,
+   "y": 0.45
+  },
+  {
+   "t_start": 279.0,
+   "t_end": 287.5,
+   "item": "FLOW",
+   "valence": "positive",
+   "finding": "The student retrieves the needle from the upper-left area and places the eighth stitch at the next interval, continuing the same sequence without a substantial pause.",
+   "x": 0.53,
+   "y": 0.46
+  },
+  {
+   "t_start": 289.0,
+   "t_end": 304.9,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "The eighth stitch receives successive instrument throws with opposing pulls. The last visible throw is tightened against the pad as the recording ends.",
+   "x": 0.53,
+   "y": 0.46
+  },
+  {
+   "t_start": 304.5,
+   "t_end": 304.9,
+   "item": "FINAL_QUALITY",
+   "valence": "negative",
+   "finding": "The eighth stitch still has an attached working strand and has not been trimmed. A short section of the incision remains beyond the last stitch at the right end.",
+   "x": 0.55,
+   "y": 0.46
+  }
+ ],
+ "counts": {
+  "sutures_started": 8,
+  "sutures_completed": 7,
+  "knots_tied": 8,
+  "needle_regrasps_estimate": 8,
+  "dropped_needle_or_thread": 0
+ },
+ "osats": {
+  "RESPECT": {
+   "score": 4.5,
+   "rationale": "Consistently gentle handling with little visible distortion of the pad, no obvious tearing and no repeated crushing of the edges. The slightly hesitant fifth needle passage prevents an unequivocal top score. Actual tissue force cannot be established from the overhead simulation.",
+   "evidence_t": [
+    8.5,
+    11.0,
+    59.0,
+    104.9,
+    139.5,
+    175.5,
+    179.5,
+    216.7,
+    249.5
+   ]
+  },
+  "MOTION": {
+   "score": 3.5,
+   "rationale": "The student achieves a good rate of progression, particularly after the first two stitches. Longer-than-necessary strand excursions, intermittent repositioning during ties and some extra movements when trimming reduce the economy of movement.",
+   "evidence_t": [
+    15.0,
+    20.5,
+    46.5,
+    87.8,
+    100.9,
+    160.8,
+    165.5,
+    220.5,
+    244.0
+   ]
+  },
+  "INSTRUMENT": {
+   "score": 4,
+   "rationale": "Generally confident needle loading, driving, recapture and instrument tying. Most needle passages are achieved with one entry and a controlled exit-side capture. There is some stiffness and incremental rocking, most evident on the first and fifth passes, but relatively little loss of instrument control.",
+   "evidence_t": [
+    5.5,
+    10.0,
+    54.0,
+    58.5,
+    102.5,
+    138.8,
+    175.5,
+    178.8,
+    215.3,
+    248.7,
+    284.5
+   ]
+  },
+  "SUTURE": {
+   "score": 3.5,
+   "rationale": "Repeatedly successful instrument knots with generally controlled seating and alternating traction. The student sometimes allows considerable slack and loose loops into the working area, and tail management is inconsistent. The visible knots appear seated, although their security and exact tension cannot be tested.",
+   "evidence_t": [
+    16.0,
+    26.0,
+    35.5,
+    70.5,
+    79.8,
+    115.3,
+    121.7,
+    157.5,
+    220.7,
+    232.7,
+    270.3,
+    304.5
+   ]
+  },
+  "FLOW": {
+   "score": 4,
+   "rationale": "There is a clear and repeatable plan of needle passage, pull-through, instrument tying, trimming and reloading. Progression becomes more fluent after the first two stitches, with few true stops. Occasional interruptions to arrange the thread or revisit a knot keep the performance short of effortless.",
+   "evidence_t": [
+    20.0,
+    88.5,
+    95.8,
+    100.9,
+    130.5,
+    135.3,
+    159.5,
+    186.8,
+    205.5,
+    244.0,
+    280.5
+   ]
+  },
+  "KNOWLEDGE": {
+   "score": 4.5,
+   "rationale": "Demonstrates strong familiarity with the sequence of simple interrupted suturing, instrument throws, opposing traction, trimming and systematic advancement along the incision. No major procedural step is visibly misunderstood or repeatedly omitted. The recording does not permit confirmation of every knot's configuration or the student's understanding beyond this exercise.",
+   "evidence_t": [
+    25.5,
+    34.5,
+    40.5,
+    45.5,
+    71.2,
+    119.3,
+    126.5,
+    147.5,
+    153.5,
+    158.2,
+    205.5,
+    274.3,
+    303.5
+   ]
+  },
+  "PERFORMANCE": {
+   "score": 4,
+   "rationale": "A proficient performance demonstrating reproducible needle passage and independent completion of multiple interrupted sutures. Seven stitches are tied and trimmed, with an eighth knot being finished at the cutoff. The student maintains control throughout, but thread organization, smoothness of selected needle drives and finishing precision remain below a clearly superior standard.",
+   "evidence_t": [
+    47.5,
+    95.8,
+    130.5,
+    166.2,
+    175.5,
+    205.5,
+    239.3,
+    274.3,
+    304.5
+   ]
+  },
+  "FINAL_QUALITY": {
+   "score": 3.5,
+   "rationale": "The visible row is reasonably regular, with generally transverse stitches and satisfactory apparent approximation without gross puckering or disruption. Variable tail lengths, some overlapping tails and modest differences in bite alignment detract from the finish. The final stitch is untrimmed and a short right-hand segment remains at the video cutoff; the intended total extent of closure is unknown.",
+   "evidence_t": [
+    96.5,
+    131.3,
+    167.5,
+    206.8,
+    240.0,
+    275.6,
+    304.9
+   ]
+  }
+ },
+ "grs": 31.5,
+ "confidence": "medium",
+ "coaching": [
+  {
+   "priority": 1,
+   "issue": "Excess loose suture and large hand excursions during knot preparation.",
+   "evidence_t": [
+    13.5,
+    17.0,
+    20.5,
+    87.8,
+    220.5,
+    222.5,
+    255.0
+   ],
+   "what_to_do": "Practise ten consecutive instrument ties on the pad with a consistent short free end. Keep the working strand organized to one side, maintain light control of it with the nondominant hand and bring the driver to the strand without sweeping across the entire field. Review how many extra gathering movements are needed per knot."
+  },
+  {
+   "priority": 2,
+   "issue": "Inconsistent smoothness of needle rotation through the practice material.",
+   "evidence_t": [
+    4.5,
+    6.5,
+    8.0,
+    173.5,
+    175.5,
+    177.5
+   ],
+   "what_to_do": "Mark paired entry and exit targets on a practice pad. Perform ten isolated needle passes, concentrating on consistent needle loading and one controlled wrist rotation following the needle curvature, followed by a deliberate exit-side capture. Aim to eliminate the repeated rocking seen on the fifth pass."
+  },
+  {
+   "priority": 3,
+   "issue": "Variable knot position, tail length and finishing consistency.",
+   "evidence_t": [
+    47.5,
+    130.5,
+    166.2,
+    206.8,
+    240.0,
+    275.6
+   ],
+   "what_to_do": "Place a row of eight stitches using evenly spaced reference marks. Seat each knot consistently to the same side of the incision, check approximation before the remaining throws and trim both tails to a uniform length appropriate for the training material. Inspect the completed row for symmetry, crossing tails and puckering."
+  }
+ ],
+ "how_i_looked": "I surveyed the entire 305-second recording in full-frame samples at five-second intervals, then reviewed the central working area throughout the successive stitch cycles at approximately 1.25\u20132 frames per second. I examined the first and fifth needle drives at 4 frames per second, revisited wider views during strand management, and inspected enlarged unobstructed views of the row at about 275.6 seconds and the final frames through 304.9 seconds. I used needle entry and exit, driver release and recapture, loop reduction, opposing traction, scissors cuts, visible pad deformation and progression between sites as the principal cues. The forceps remained on the left side of the mat; the nondominant hand primarily managed the strand directly. I counted a completed suture as one that was placed, tied and trimmed, and counted a knot as the completed group of throws rather than each individual throw. The eighth knot appears seated but is not trimmed before cutoff. The regrasp estimate counts visible exit-side needle recaptures, excluding routine loading between stitches. Deliberate placement of the needle on the mat was not counted as an accidental drop. Fine thread visibility, intermittent hand occlusion and the single overhead perspective limit assessment of exact knot configuration, tensile security, bite depth, edge eversion and actual applied force. The pad also cannot reproduce all signs of living-tissue injury."
+}

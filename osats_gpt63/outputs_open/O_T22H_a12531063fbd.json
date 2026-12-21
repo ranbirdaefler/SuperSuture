@@ -1,0 +1,490 @@
+{
+ "job": "C_a12531063fbd",
+ "video": "T22H",
+ "condition": "32 frames, same frames and prompt as GPT-6.3's 32-frame run",
+ "model": "qwen3-vl:8b-instruct",
+ "ollama_model_id": "70e58e37beb1",
+ "ollama_version": "0.34.4",
+ "options": {
+  "temperature": 0,
+  "num_ctx": 49152,
+  "num_predict": 12288
+ },
+ "attempts_with_reply": 1,
+ "eval_count": 4492,
+ "prompt_eval_count": 35697,
+ "parsed": {
+  "task_seen": "A medical student is performing a simple interrupted suture on a practice pad using a needle driver and forceps.",
+  "observations": [
+   {
+    "t_start": 4.8,
+    "t_end": 14.3,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student uses the needle driver to grasp the suture thread, but the grip is not secure, causing the thread to slip and requiring repositioning.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 14.3,
+    "t_end": 23.9,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The student attempts to pass the needle through the suture pad but fails to maintain tension, causing the thread to loop loosely and not pass cleanly.",
+    "x": 0.45,
+    "y": 0.52
+   },
+   {
+    "t_start": 23.9,
+    "t_end": 33.4,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student pauses frequently, appearing unsure of the next move, especially when trying to reposition the needle driver.",
+    "x": 0.48,
+    "y": 0.58
+   },
+   {
+    "t_start": 33.4,
+    "t_end": 42.9,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The needle driver is used awkwardly, with the student struggling to maintain a firm grip on the needle, causing the needle to slip.",
+    "x": 0.51,
+    "y": 0.55
+   },
+   {
+    "t_start": 42.9,
+    "t_end": 52.5,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The student pulls the thread too tightly, causing the suture to bunch up and not pass through the pad cleanly.",
+    "x": 0.54,
+    "y": 0.52
+   },
+   {
+    "t_start": 52.5,
+    "t_end": 62.0,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the needle driver and forceps, which slows down the process.",
+    "x": 0.57,
+    "y": 0.58
+   },
+   {
+    "t_start": 62.0,
+    "t_end": 71.6,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force when trying to pass the needle, causing the suture pad to deform slightly.",
+    "x": 0.6,
+    "y": 0.55
+   },
+   {
+    "t_start": 71.6,
+    "t_end": 81.1,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure about the correct technique for passing the needle, frequently repositioning the needle driver.",
+    "x": 0.63,
+    "y": 0.52
+   },
+   {
+    "t_start": 81.1,
+    "t_end": 90.7,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and repositioning of instruments, indicating a lack of forward planning.",
+    "x": 0.66,
+    "y": 0.58
+   },
+   {
+    "t_start": 90.7,
+    "t_end": 100.2,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student struggles to maintain a consistent grip on the needle driver, causing the needle to slip and requiring repositioning.",
+    "x": 0.69,
+    "y": 0.55
+   },
+   {
+    "t_start": 100.2,
+    "t_end": 109.8,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The student fails to maintain proper tension on the suture, causing the thread to loop and not pass through the pad cleanly.",
+    "x": 0.72,
+    "y": 0.52
+   },
+   {
+    "t_start": 109.8,
+    "t_end": 119.3,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the needle driver and forceps, which slows down the process.",
+    "x": 0.75,
+    "y": 0.58
+   },
+   {
+    "t_start": 119.3,
+    "t_end": 128.8,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force when trying to pass the needle, causing the suture pad to deform slightly.",
+    "x": 0.78,
+    "y": 0.55
+   },
+   {
+    "t_start": 128.8,
+    "t_end": 138.4,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure about the correct technique for passing the needle, frequently repositioning the needle driver.",
+    "x": 0.81,
+    "y": 0.52
+   },
+   {
+    "t_start": 138.4,
+    "t_end": 147.9,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and repositioning of instruments, indicating a lack of forward planning.",
+    "x": 0.84,
+    "y": 0.58
+   },
+   {
+    "t_start": 147.9,
+    "t_end": 157.5,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student struggles to maintain a consistent grip on the needle driver, causing the needle to slip and requiring repositioning.",
+    "x": 0.87,
+    "y": 0.55
+   },
+   {
+    "t_start": 157.5,
+    "t_end": 167.0,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The student fails to maintain proper tension on the suture, causing the thread to loop and not pass through the pad cleanly.",
+    "x": 0.9,
+    "y": 0.52
+   },
+   {
+    "t_start": 167.0,
+    "t_end": 176.6,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the needle driver and forceps, which slows down the process.",
+    "x": 0.93,
+    "y": 0.58
+   },
+   {
+    "t_start": 176.6,
+    "t_end": 186.1,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force when trying to pass the needle, causing the suture pad to deform slightly.",
+    "x": 0.96,
+    "y": 0.55
+   },
+   {
+    "t_start": 186.1,
+    "t_end": 195.6,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure about the correct technique for passing the needle, frequently repositioning the needle driver.",
+    "x": 0.99,
+    "y": 0.52
+   },
+   {
+    "t_start": 195.6,
+    "t_end": 205.2,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and repositioning of instruments, indicating a lack of forward planning.",
+    "x": 0.99,
+    "y": 0.58
+   },
+   {
+    "t_start": 205.2,
+    "t_end": 214.7,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student struggles to maintain a consistent grip on the needle driver, causing the needle to slip and requiring repositioning.",
+    "x": 0.99,
+    "y": 0.55
+   },
+   {
+    "t_start": 214.7,
+    "t_end": 224.3,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The student fails to maintain proper tension on the suture, causing the thread to loop and not pass through the pad cleanly.",
+    "x": 0.99,
+    "y": 0.52
+   },
+   {
+    "t_start": 224.3,
+    "t_end": 233.8,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the needle driver and forceps, which slows down the process.",
+    "x": 0.99,
+    "y": 0.58
+   },
+   {
+    "t_start": 233.8,
+    "t_end": 243.4,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force when trying to pass the needle, causing the suture pad to deform slightly.",
+    "x": 0.99,
+    "y": 0.55
+   },
+   {
+    "t_start": 243.4,
+    "t_end": 252.9,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure about the correct technique for passing the needle, frequently repositioning the needle driver.",
+    "x": 0.99,
+    "y": 0.52
+   },
+   {
+    "t_start": 252.9,
+    "t_end": 262.5,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and repositioning of instruments, indicating a lack of forward planning.",
+    "x": 0.99,
+    "y": 0.58
+   },
+   {
+    "t_start": 262.5,
+    "t_end": 272.0,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student struggles to maintain a consistent grip on the needle driver, causing the needle to slip and requiring repositioning.",
+    "x": 0.99,
+    "y": 0.55
+   },
+   {
+    "t_start": 272.0,
+    "t_end": 281.5,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The student fails to maintain proper tension on the suture, causing the thread to loop and not pass through the pad cleanly.",
+    "x": 0.99,
+    "y": 0.52
+   },
+   {
+    "t_start": 281.5,
+    "t_end": 291.1,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the needle driver and forceps, which slows down the process.",
+    "x": 0.99,
+    "y": 0.58
+   },
+   {
+    "t_start": 291.1,
+    "t_end": 300.6,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force when trying to pass the needle, causing the suture pad to deform slightly.",
+    "x": 0.99,
+    "y": 0.55
+   }
+  ],
+  "counts": {
+   "sutures_started": 0,
+   "sutures_completed": 0,
+   "knots_tied": 0,
+   "needle_regrasps_estimate": 0,
+   "dropped_needle_or_thread": 0
+  },
+  "osats": {
+   "RESPECT": {
+    "score": 2,
+    "rationale": "The student frequently applies excessive force when passing the needle, causing the suture pad to deform slightly, indicating a lack of careful handling.",
+    "evidence_t": [
+     62.0,
+     138.4,
+     176.6,
+     233.8,
+     281.5
+    ]
+   },
+   "MOTION": {
+    "score": 2,
+    "rationale": "The student makes unnecessary movements, such as repeatedly adjusting the needle driver and forceps, which slows down the process and indicates a lack of efficiency.",
+    "evidence_t": [
+     52.5,
+     90.7,
+     147.9,
+     195.6,
+     243.4,
+     291.1
+    ]
+   },
+   "INSTRUMENT": {
+    "score": 2,
+    "rationale": "The student struggles to maintain a consistent grip on the needle driver, causing the needle to slip and requiring repositioning, indicating a lack of competence.",
+    "evidence_t": [
+     14.3,
+     33.4,
+     62.0,
+     100.2,
+     147.9,
+     195.6,
+     243.4,
+     291.1
+    ]
+   },
+   "SUTURE": {
+    "score": 2,
+    "rationale": "The student fails to maintain proper tension on the suture, causing the thread to loop and not pass through the pad cleanly, indicating a lack of control.",
+    "evidence_t": [
+     14.3,
+     42.9,
+     100.2,
+     157.5,
+     214.7,
+     272.0
+    ]
+   },
+   "FLOW": {
+    "score": 2,
+    "rationale": "The student's movements are inconsistent, with frequent pauses and repositioning of instruments, indicating a lack of forward planning and a slow, inefficient process.",
+    "evidence_t": [
+     23.9,
+     52.5,
+     81.1,
+     119.3,
+     157.5,
+     195.6,
+     233.8,
+     272.0,
+     291.1
+    ]
+   },
+   "KNOWLEDGE": {
+    "score": 2,
+    "rationale": "The student appears to be unsure about the correct technique for passing the needle, frequently repositioning the needle driver, indicating a lack of knowledge of the procedure.",
+    "evidence_t": [
+     14.3,
+     42.9,
+     71.6,
+     109.8,
+     147.9,
+     186.1,
+     224.3,
+     262.5
+    ]
+   },
+   "PERFORMANCE": {
+    "score": 2,
+    "rationale": "The student's overall performance is poor, with frequent errors in instrument handling, suture control, and flow, indicating a lack of competence.",
+    "evidence_t": [
+     4.8,
+     14.3,
+     23.9,
+     33.4,
+     42.9,
+     52.5,
+     62.0,
+     71.6,
+     81.1,
+     90.7,
+     100.2,
+     109.8,
+     119.3,
+     128.8,
+     138.4,
+     147.9,
+     157.5,
+     167.0,
+     176.6,
+     186.1,
+     195.6,
+     205.2,
+     214.7,
+     224.3,
+     233.8,
+     243.4,
+     252.9,
+     262.5,
+     272.0,
+     281.5,
+     291.1,
+     300.6
+    ]
+   },
+   "FINAL_QUALITY": {
+    "score": 2,
+    "rationale": "The student has not completed any sutures or knots, and the suture pad remains unsecured, indicating a poor final product.",
+    "evidence_t": [
+     300.6
+    ]
+   }
+  },
+  "grs": 16,
+  "confidence": "low",
+  "coaching": [
+   {
+    "priority": 1,
+    "issue": "The student struggles to maintain a consistent grip on the needle driver, causing the needle to slip and requiring repositioning.",
+    "evidence_t": [
+     14.3,
+     33.4,
+     62.0,
+     100.2,
+     147.9,
+     195.6,
+     243.4,
+     291.1
+    ],
+    "what_to_do": "Practice gripping the needle driver with a firm, consistent grip, ensuring the needle is securely held."
+   },
+   {
+    "priority": 2,
+    "issue": "The student fails to maintain proper tension on the suture, causing the thread to loop and not pass through the pad cleanly.",
+    "evidence_t": [
+     14.3,
+     42.9,
+     100.2,
+     157.5,
+     214.7,
+     272.0
+    ],
+    "what_to_do": "Practice maintaining proper tension on the suture by pulling it taut before passing the needle through the pad."
+   },
+   {
+    "priority": 3,
+    "issue": "The student makes unnecessary movements, such as repeatedly adjusting the needle driver and forceps, which slows down the process.",
+    "evidence_t": [
+     52.5,
+     90.7,
+     147.9,
+     195.6,
+     243.4,
+     291.1
+    ],
+    "what_to_do": "Practice moving with economy of motion, minimizing unnecessary adjustments to the instruments."
+   },
+   {
+    "priority": 4,
+    "issue": "The student applies excessive force when passing the needle, causing the suture pad to deform slightly.",
+    "evidence_t": [
+     62.0,
+     138.4,
+     176.6,
+     233.8,
+     281.5
+    ],
+    "what_to_do": "Practice applying gentle, controlled force when passing the needle through the pad, avoiding excessive pressure."
+   }
+  ],
+  "how_i_looked": "I examined the student's instrument handling, suture control, and flow of operation closely. The key cues that mattered most to my scores were the student's ability to maintain a consistent grip on the needle driver, maintain proper tension on the suture, and move with economy of motion. I could not judge the student's knowledge of the procedure or overall performance from this view, as the student's actions were not consistent with the expected technique."
+ }
+}

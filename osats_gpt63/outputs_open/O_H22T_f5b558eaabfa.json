@@ -1,0 +1,435 @@
+{
+ "job": "C_f5b558eaabfa",
+ "video": "H22T",
+ "condition": "32 frames, same frames and prompt as GPT-6.3's 32-frame run",
+ "model": "qwen3-vl:8b-instruct",
+ "ollama_model_id": "70e58e37beb1",
+ "ollama_version": "0.34.4",
+ "options": {
+  "temperature": 0,
+  "num_ctx": 49152,
+  "num_predict": 12288
+ },
+ "attempts_with_reply": 1,
+ "eval_count": 4138,
+ "prompt_eval_count": 35696,
+ "parsed": {
+  "task_seen": "A medical student is performing a simple interrupted suture on a practice pad using a needle driver and forceps.",
+  "observations": [
+   {
+    "t_start": 4.8,
+    "t_end": 14.3,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student uses the needle driver to grasp the suture, but the grip is not secure, and the instrument is awkwardly positioned.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 14.3,
+    "t_end": 23.8,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The suture is pulled too tightly, causing the needle to bend and potentially damaging the suture material.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 23.8,
+    "t_end": 33.3,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student pauses frequently, appearing unsure of the next move, which disrupts the flow of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 33.3,
+    "t_end": 42.8,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The needle driver is used in a clumsy manner, with the student struggling to maintain control of the instrument.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 42.8,
+    "t_end": 52.3,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The suture is not properly aligned with the needle, leading to an uneven stitch.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 52.3,
+    "t_end": 61.8,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the forceps, which slows down the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 61.8,
+    "t_end": 71.3,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force to the suture, causing it to fray and potentially damage the practice pad.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 71.3,
+    "t_end": 80.8,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure of the correct technique for tying the knot, indicating a lack of knowledge of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 80.8,
+    "t_end": 90.3,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and changes in direction, which disrupts the flow of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 90.3,
+    "t_end": 99.8,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student's use of the needle driver is awkward, with the instrument being held at an incorrect angle.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 99.8,
+    "t_end": 109.3,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The suture is not properly tensioned, leading to an uneven stitch.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 109.3,
+    "t_end": 118.8,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the forceps, which slows down the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 118.8,
+    "t_end": 128.3,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force to the suture, causing it to fray and potentially damage the practice pad.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 128.3,
+    "t_end": 137.8,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure of the correct technique for tying the knot, indicating a lack of knowledge of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 137.8,
+    "t_end": 147.3,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and changes in direction, which disrupts the flow of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 147.3,
+    "t_end": 156.8,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student's use of the needle driver is awkward, with the instrument being held at an incorrect angle.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 156.8,
+    "t_end": 166.3,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The suture is not properly tensioned, leading to an uneven stitch.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 166.3,
+    "t_end": 175.8,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the forceps, which slows down the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 175.8,
+    "t_end": 185.3,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force to the suture, causing it to fray and potentially damage the practice pad.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 185.3,
+    "t_end": 194.8,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure of the correct technique for tying the knot, indicating a lack of knowledge of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 194.8,
+    "t_end": 204.3,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and changes in direction, which disrupts the flow of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 204.3,
+    "t_end": 213.8,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student's use of the needle driver is awkward, with the instrument being held at an incorrect angle.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 213.8,
+    "t_end": 223.3,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The suture is not properly tensioned, leading to an uneven stitch.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 223.3,
+    "t_end": 232.8,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the forceps, which slows down the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 232.8,
+    "t_end": 242.3,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force to the suture, causing it to fray and potentially damage the practice pad.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 242.3,
+    "t_end": 251.8,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure of the correct technique for tying the knot, indicating a lack of knowledge of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 251.8,
+    "t_end": 261.3,
+    "item": "FLOW",
+    "valence": "negative",
+    "finding": "The student's movements are inconsistent, with frequent pauses and changes in direction, which disrupts the flow of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 261.3,
+    "t_end": 270.8,
+    "item": "INSTRUMENT",
+    "valence": "negative",
+    "finding": "The student's use of the needle driver is awkward, with the instrument being held at an incorrect angle.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 270.8,
+    "t_end": 280.3,
+    "item": "SUTURE",
+    "valence": "negative",
+    "finding": "The suture is not properly tensioned, leading to an uneven stitch.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 280.3,
+    "t_end": 289.8,
+    "item": "MOTION",
+    "valence": "negative",
+    "finding": "The student makes unnecessary movements, such as repeatedly adjusting the forceps, which slows down the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 289.8,
+    "t_end": 299.3,
+    "item": "RESPECT",
+    "valence": "negative",
+    "finding": "The student applies excessive force to the suture, causing it to fray and potentially damage the practice pad.",
+    "x": 0.42,
+    "y": 0.55
+   },
+   {
+    "t_start": 299.3,
+    "t_end": 300.0,
+    "item": "KNOWLEDGE",
+    "valence": "negative",
+    "finding": "The student appears to be unsure of the correct technique for tying the knot, indicating a lack of knowledge of the procedure.",
+    "x": 0.42,
+    "y": 0.55
+   }
+  ],
+  "counts": {
+   "sutures_started": 0,
+   "sutures_completed": 0,
+   "knots_tied": 0,
+   "needle_regrasps_estimate": 0,
+   "dropped_needle_or_thread": 0
+  },
+  "osats": {
+   "RESPECT": {
+    "score": 2,
+    "rationale": "The student frequently applies excessive force to the suture, causing it to fray and potentially damage the practice pad. This indicates a lack of respect for the tissue and materials.",
+    "evidence_t": [
+     61.8,
+     175.8,
+     232.8
+    ]
+   },
+   "MOTION": {
+    "score": 2,
+    "rationale": "The student makes unnecessary movements, such as repeatedly adjusting the forceps, which slows down the procedure. This indicates a lack of efficiency in time and motion.",
+    "evidence_t": [
+     52.3,
+     109.3,
+     166.3
+    ]
+   },
+   "INSTRUMENT": {
+    "score": 2,
+    "rationale": "The student's use of the needle driver is awkward, with the instrument being held at an incorrect angle. This indicates a lack of competence in instrument handling.",
+    "evidence_t": [
+     14.3,
+     33.3,
+     90.3
+    ]
+   },
+   "SUTURE": {
+    "score": 2,
+    "rationale": "The suture is not properly tensioned, leading to an uneven stitch. This indicates a lack of control over the suture material.",
+    "evidence_t": [
+     42.8,
+     156.8,
+     213.8
+    ]
+   },
+   "FLOW": {
+    "score": 2,
+    "rationale": "The student's movements are inconsistent, with frequent pauses and changes in direction, which disrupts the flow of the procedure. This indicates a lack of forward planning.",
+    "evidence_t": [
+     23.8,
+     137.8,
+     194.8
+    ]
+   },
+   "KNOWLEDGE": {
+    "score": 2,
+    "rationale": "The student appears to be unsure of the correct technique for tying the knot, indicating a lack of knowledge of the procedure. This indicates a lack of familiarity with all aspects of the procedure.",
+    "evidence_t": [
+     71.3,
+     128.3,
+     242.3
+    ]
+   },
+   "PERFORMANCE": {
+    "score": 2,
+    "rationale": "The student's overall performance is poor, with frequent errors and a lack of confidence. This indicates a lack of competence in the procedure.",
+    "evidence_t": [
+     4.8,
+     14.3,
+     23.8
+    ]
+   },
+   "FINAL_QUALITY": {
+    "score": 2,
+    "rationale": "The final product is of poor quality, with uneven stitches and a lack of tension. This indicates a lack of skill in the procedure.",
+    "evidence_t": [
+     280.3,
+     289.8,
+     299.3
+    ]
+   }
+  },
+  "grs": 16,
+  "confidence": "low",
+  "coaching": [
+   {
+    "priority": 1,
+    "issue": "The student is applying excessive force to the suture, causing it to fray and potentially damage the practice pad.",
+    "evidence_t": [
+     61.8,
+     175.8,
+     232.8
+    ],
+    "what_to_do": "Practice gentle handling of the suture material to avoid damaging it."
+   },
+   {
+    "priority": 2,
+    "issue": "The student is making unnecessary movements, such as repeatedly adjusting the forceps, which slows down the procedure.",
+    "evidence_t": [
+     52.3,
+     109.3,
+     166.3
+    ],
+    "what_to_do": "Focus on efficient time and motion by minimizing unnecessary movements."
+   },
+   {
+    "priority": 3,
+    "issue": "The student's use of the needle driver is awkward, with the instrument being held at an incorrect angle.",
+    "evidence_t": [
+     14.3,
+     33.3,
+     90.3
+    ],
+    "what_to_do": "Practice proper instrument handling by holding the needle driver at the correct angle."
+   },
+   {
+    "priority": 4,
+    "issue": "The suture is not properly tensioned, leading to an uneven stitch.",
+    "evidence_t": [
+     42.8,
+     156.8,
+     213.8
+    ],
+    "what_to_do": "Practice proper suture tension by pulling the suture material taut before placing the needle."
+   }
+  ],
+  "how_i_looked": "I examined the student's use of the needle driver and forceps, as well as the suture material. The student's movements were inconsistent, with frequent pauses and changes in direction, which disrupted the flow of the procedure. The student's use of the needle driver was awkward, with the instrument being held at an incorrect angle. The suture was not properly tensioned, leading to an uneven stitch. The student appeared to be unsure of the correct technique for tying the knot, indicating a lack of knowledge of the procedure. The final product was of poor quality, with uneven stitches and a lack of tension. I could not judge the student's knowledge of the procedure, as the student appeared to be unsure of the correct technique for tying the knot. I could not judge the student's performance, as the student's overall performance was poor, with frequent errors and a lack of confidence."
+ }
+}
