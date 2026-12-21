@@ -1,0 +1,23 @@
+{
+ "description": "Pause observations: mean idle share in cited windows vs time-shifted windows, video-weighted",
+ "observations": 94,
+ "videos": 66,
+ "students": 47,
+ "resamples": 10000,
+ "seed": 20261219,
+ "cited": {
+  "value": 0.029985521474273105,
+  "ci_low": 0.012413332506578724,
+  "ci_high": 0.056000162171154784
+ },
+ "shifted": {
+  "value": 0.036748899889394976,
+  "ci_low": 0.026344792148855867,
+  "ci_high": 0.04816242565140361
+ },
+ "difference": {
+  "value": -0.006763378415121873,
+  "ci_low": -0.024128217986579974,
+  "ci_high": 0.015918972896816024
+ }
+}
