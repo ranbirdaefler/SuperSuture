@@ -118,14 +118,14 @@ def main():
     pairs = []
     for _, grp in d.groupby(['sutures', 'time']):
         for x, y in itertools.combinations(grp.index, 2):
-            dy = d.loc[x, 'grs'] - d.loc[y, 'grs']
+            dy = sum(d.loc[x, 'r' + r] - d.loc[y, 'r' + r] for r in 'ABC')   # integer sum of the three raters
             if dy == 0:
                 continue
             unan = all(np.sign(d.loc[x, 'r' + r] - d.loc[y, 'r' + r]) == np.sign(dy) for r in 'ABC')
-            pairs.append((abs(dy), unan, int(np.sign((d.loc[x, 'gpt'] - d.loc[y, 'gpt']) * dy))))
+            pairs.append((abs(dy) / 3, unan, int(np.sign((d.loc[x, 'gpt'] - d.loc[y, 'gpt']) * dy))))
     pp = pd.DataFrame(pairs, columns=['gap', 'unanimous', 'gpt'])
     res['pairs.n'] = len(pp)
-    for lab, sub in [('all', pp), ('gap7', pp[pp.gap >= 7])]:
+    for lab, sub in [('all', pp), ('gap7', pp[pp.gap * 3 >= 21])]:
         for u in (True, False):
             x = sub[sub.unanimous == u]
             res[f'pairs.{lab}.{"unanimous" if u else "contested"}'] = {
