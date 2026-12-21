@@ -14,7 +14,7 @@ def val(k):return data[k]['value']
 def error(k):
     d=data[k]
     return [[d['value']-d['ci_low']],[d['ci_high']-d['value']]]
-red='#bf1e3b'
+gpt='#d97b00'   # GPT-6.3 highlight (orange; crimson #bf1e3b before 21 Dec 2026)
 gray='#858585'
 blue='#006cac'
 orange='#c95500'
@@ -38,10 +38,10 @@ def overview():
     for left,keys,names,colors,rect,title,xlabel in [
         (True,['test.count.r','test.status_count.r','pra.r','test.gpt.r'],
          ['Stitch count alone','Count + training status','PRA (published)','GPT-6.3, zero-shot'],
-         ['#adadad','#777777','#474747',red],[.232,.102,.244,.23],'Official test split','Pearson r with raters\n(46 test videos)'),
+         ['#adadad','#777777','#474747',gpt],[.232,.102,.244,.23],'Official test split','Pearson r with raters\n(46 test videos)'),
         (False,['all.status_count.matched','all.gpt.matched','all.rater.matched'],
          ['Count + status','GPT-6.3, zero-shot','Single human rater'],
-         ['#999999',red,'#333333'],[.746,.102,.218,.23],'Beyond count and status','Partial rank correlation\n(126 videos)')]:
+         ['#999999',gpt,'#333333'],[.746,.102,.218,.23],'Beyond count and status','Partial rank correlation\n(126 videos)')]:
         a=f.add_axes(rect)
         a.set_title(title,loc='left')
         a.axvline(0,color='0.6',lw=.8)
@@ -77,7 +77,7 @@ def forest():
     for i,(k,label) in enumerate(labels):
         a.text(-.025,i,label,ha='right',va='center',transform=a.get_yaxis_transform(),weight='normal' if k else 'bold')
         if not k:continue
-        c=red if i<11 else '#333333' if i<14 else gray
+        c=gpt if i<11 else '#333333' if i<14 else gray
         if k in data:
             a.errorbar(val(k),i,xerr=error(k),fmt='o',color=c,mfc='white' if i>=13 else c,mew=1.6,ms=7,lw=2)
             a.text(1.015,i,f'{val(k):.2f}',transform=a.get_yaxis_transform(),va='center')
@@ -89,7 +89,7 @@ def grounding():
     a=f.add_axes([.112,.108,.317,.236])
     f.text(.04,.38,'b',weight='bold',size=13)
     o=pd.read_csv(RESULTS/'grounding_observations.csv').dropna(subset=['dist','dist0','mm_per_px'])
-    for k,c,label in [('dist0',gray,'Shifted time'),('dist',red,'Cited time')]:
+    for k,c,label in [('dist0',gray,'Shifted time'),('dist',gpt,'Cited time')]:
         z=o[k]*o.mm_per_px
         a.hist(z,bins=np.geomspace(.8,480,38),histtype='step',color=c,label=label,lw=1.4)
         a.axvline(z.median(),ls='--',lw=.8,color=c)
@@ -110,7 +110,7 @@ def grounding():
         k=ITEMS[j]
         human=[val('profile.'+r+'.'+k) for r in 'ABC']
         a.plot([min(human),max(human)],[i,i],lw=4,color='#bdbdbd',solid_capstyle='round')
-        a.plot(val('profile.gpt.'+k),i,'o',color=red,ms=6)
+        a.plot(val('profile.gpt.'+k),i,'o',color=gpt,ms=6)
     a.set_yticks(range(8),[names[i] for i in order])
     a.invert_yaxis()
     a.tick_params(axis='y',length=0)
@@ -131,7 +131,7 @@ def viewing():
         a.axhline(0,color='0.6',lw=.8)
         for j,arm in enumerate(keys):
             k='test.'+('gpt' if arm=='main' else arm)+'.'+metric
-            c=gray if j<3 else red
+            c=gray if j<3 else gpt
             a.errorbar(j,val(k),yerr=error(k),fmt='o',ms=7,color=c,mew=1.4,mfc='white' if arm=='M' else c,lw=1.6)
             a.text(j+.12,val(k),f'{val(k):.2f}',va='center',fontsize=9)
         a.set_xticks(range(5),[label+'\n%.0fk tok\n$%.2f'%(val('view.'+k+'.inputs')/1000,val('view.'+k+'.cost')) for k,label in zip(keys,labels)])

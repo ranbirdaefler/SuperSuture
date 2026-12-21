@@ -1,0 +1,20 @@
+# Addendum E: GPT-6.3 Astra against a retrained Surg-Pico on the official test split (specified before any data)
+Written 2026-12-21, before Surg-Pico was trained and before any of its per-video predictions existed. Outside the original analysis plan.
+
+Disclosure. On 2026-12-20 GPT-6.3's per-item and GRS Spearman correlations on the test split were set beside Surg-Pico's published summary values (mean item rho 0.71, GRS rho 0.74; Quarez et al., arXiv:2611.38649). That unpaired comparison motivated this addendum and is superseded by it.
+
+Surg-Pico run. Code: github.com/JK-rez/Surg-Pico, commit 1bbbcefb20bfab8e6082c35e9a5a702ac0706f5d, unchanged (SHA-256 of every file in surgpico/REPO_SHA256.txt). Clips: the repository's prepare.py on the original AIxSuture videos. Command: train.py --dataset aixsuture --labels OSATS.xlsx --protocol official --level_cap 4, seeds 0, 1 and 2, every other setting at its default (rater-hull candidates, centroid read-out, PiCO+, delta 0.8, 100 epochs). Predictions: surgpico/hook/save_test_predictions.py imports train.py unchanged, wraps its predict() to keep each returned array, and saves the 46 test videos' per-item probabilities at the epoch train.py selects (first minimum of validation expected cost), after checking that train.py's metrics() on them equals the logged test metrics. One GPU (RTX 4070 Ti Super, 16 GB), started only after the Qwen3-VL run of Addendum C finished.
+
+Step 1, reproduction. For each seed and the mean over seeds: rho_GRS, rho_OSATS (Surg-Pico's capped targets), macro-F1 and expected cost, as computed by train.py, beside the published means (0.74, 0.71, 0.44, 0.18). Called reproduced if the mean rho_GRS and mean rho_OSATS are each within 0.03 of the published values. Reported either way; Step 2 uses the retrained predictions whatever the outcome.
+
+Step 2, comparison on the 46 official test videos (paper_numbers order, merge_labels.merge).
+- Predictors. GPT-6.3: main-run item scores, GRS their sum. Surg-Pico: per video and item, the expected level averaged over the three seeds; GRS the sum over items. Count baselines on the same targets where defined: the stitch-count baseline (OLS on stitch count and training status fitted on the 268 training and validation videos; status_count in paper_numbers) and stitch count alone (count).
+- Targets. Raw: mean of the three raters (item means; GRS the mean rater GRS). Capped (Surg-Pico's): each rater's item vote clipped at 4, averaged over raters; capped GRS the sum of capped item means.
+- (a) Beyond-count correlation exactly as paper_numbers.series() for the test split: rank the raw GRS and the prediction, residualise both on an intercept, rank(stitch count) and training status, and correlate the residuals. Same statistic with the capped GRS as a secondary row.
+- (b) GRS Spearman against the raw GRS and against the capped GRS.
+- (c) Mean per-item Spearman (mean of the eight item correlations) against the capped item targets and against the raw item means. Not defined for the count baselines.
+- Inference. Paired student-level bootstrap with paper_numbers.indices() (seed 20261219, 10,000 resamples; test columns 0-45): every statistic for every predictor on the same resampled rows; differences GPT-6.3 minus Surg-Pico and GPT-6.3 minus each baseline; estimate from the original sample, 95% percentile intervals, two-sided bootstrap p = 2 min(P(diff <= 0), P(diff >= 0)). Resamples in which a statistic is undefined are dropped for that statistic and counted.
+- (a) is the main comparison because it is the paper's primary metric; (b) and (c) are secondary. No multiplicity adjustment. All rows are reported whichever way they come out.
+- Sensitivity (declared now): (a)-(c) with each seed's predictions in place of the three-seed mean.
+
+Not done. No change to Surg-Pico's code, settings or checkpoint rule; no other targets, subsets or epochs. Surg-Pico cannot be compared on the replication set, whose videos it trains on. Analysis code: surgpico/analysis/compare.py (SHA-256 recorded in surgpico/PLAN_SHA256.txt when written).
