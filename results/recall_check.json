@@ -1,0 +1,119 @@
+{
+ "note": "Exploratory, written after the main results. See code/recall_check.py.",
+ "test": {
+  "videos": 46,
+  "mean": [
+   {
+    "within": 0.25,
+    "observed": 2,
+    "expected": 2.2554627745521616,
+    "largest_share_recalled": 0.085,
+    "expected_if_10pct_recalled": 6.629916497096946,
+    "expected_if_20pct_recalled": 11.00437021964173
+   },
+   {
+    "within": 0.5,
+    "observed": 4,
+    "expected": 5.238240221570633,
+    "largest_share_recalled": 0.081,
+    "expected_if_10pct_recalled": 9.314416199413568,
+    "expected_if_20pct_recalled": 13.390592177256506
+   }
+  ],
+  "any_single_rater": {
+   "within": 0.0,
+   "observed": 5,
+   "expected": 4.270919610936598,
+   "largest_share_recalled": 0.134,
+   "expected_if_10pct_recalled": 8.443827649842937,
+   "expected_if_20pct_recalled": 12.61673568874928
+  },
+  "worst_case": {
+   "all_videos": 0.48804777165448937,
+   "left": 34,
+   "dropped": 12,
+   "without_near_videos": 0.6153002749058908,
+   "ci_low": 0.25269579030775186,
+   "ci_high": 0.8173707590101531
+  }
+ },
+ "replication": {
+  "videos": 80,
+  "mean": [
+   {
+    "within": 0.25,
+    "observed": 4,
+    "expected": 3.4525975076976603,
+    "largest_share_recalled": 0.07,
+    "expected_if_10pct_recalled": 11.107337756927897,
+    "expected_if_20pct_recalled": 18.762078006158127
+   },
+   {
+    "within": 0.5,
+    "observed": 5,
+    "expected": 8.236194758944173,
+    "largest_share_recalled": 0.025,
+    "expected_if_10pct_recalled": 15.412575283049756,
+    "expected_if_20pct_recalled": 22.58895580715534
+   }
+  ],
+  "any_single_rater": {
+   "within": 0.0,
+   "observed": 4,
+   "expected": 7.091303511972679,
+   "largest_share_recalled": 0.023,
+   "expected_if_10pct_recalled": 14.38217316077541,
+   "expected_if_20pct_recalled": 21.673042809578142
+  },
+  "worst_case": {
+   "all_videos": 0.31713063239479694,
+   "left": 71,
+   "dropped": 9,
+   "without_near_videos": 0.2935878870775102,
+   "ci_low": 0.018901360941658098,
+   "ci_high": 0.535256980587453
+  }
+ },
+ "all": {
+  "videos": 126,
+  "mean": [
+   {
+    "within": 0.25,
+    "observed": 6,
+    "expected": 5.6999359213935055,
+    "largest_share_recalled": 0.048,
+    "expected_if_10pct_recalled": 17.729942329254154,
+    "expected_if_20pct_recalled": 29.759948737114808
+   },
+   {
+    "within": 0.5,
+    "observed": 9,
+    "expected": 13.432629729101109,
+    "largest_share_recalled": 0.015,
+    "expected_if_10pct_recalled": 24.689366756191003,
+    "expected_if_20pct_recalled": 35.94610378328088
+   }
+  ],
+  "any_single_rater": {
+   "within": 0.0,
+   "observed": 9,
+   "expected": 11.387198177235724,
+   "largest_share_recalled": 0.033,
+   "expected_if_10pct_recalled": 22.84847835951215,
+   "expected_if_20pct_recalled": 34.309758541788575
+  },
+  "worst_case": {
+   "all_videos": 0.3842622505052188,
+   "left": 105,
+   "dropped": 21,
+   "without_near_videos": 0.4003591564768195,
+   "ci_low": 0.18820925585684792,
+   "ci_high": 0.5793487174814742
+  }
+ },
+ "copied_rows": {
+  "runs": 390,
+  "all_whole_numbers": 0,
+  "equal_to_one_rater": 0
+ }
+}

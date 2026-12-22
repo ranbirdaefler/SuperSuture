@@ -1,0 +1,355 @@
+{
+ "task_seen": "The student performs simple interrupted suturing from left to right along a horizontal linear incision on a synthetic practice pad, using instrument-tied three-throw surgeon's knots.",
+ "observations": [
+  {
+   "t_start": 0.0,
+   "t_end": 10.0,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Leaves the tissue forceps untouched on the left side of the mat while the left hand rests idle, driving the first needle pass with zero instrument counter-traction.",
+   "x": 0.21,
+   "y": 0.5
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 12.0,
+   "item": "RESPECT",
+   "valence": "negative",
+   "finding": "Pushes the needle flat across both wound edges in a slow 6.5-second single bite without wound-edge eversion, then pulls the exiting needle straight down-right rather than rotating along its curve.",
+   "x": 0.43,
+   "y": 0.5
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 24.5,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Forms a double wrap around the needle driver for Suture 1's first throw, but lets the wrapped loops slip off the jaws at 22.5s when reaching for the short tail, requiring a full re-wrap.",
+   "x": 0.39,
+   "y": 0.49
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 44.5,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "Re-establishes a 2-1-1 surgeon's knot on Suture 1 and properly alternates hand-crossing directions 180 degrees across all three throws to lay flat square throws with controlled tension.",
+   "x": 0.42,
+   "y": 0.49
+  },
+  {
+   "t_start": 45.5,
+   "t_end": 52.0,
+   "item": "FLOW",
+   "valence": "positive",
+   "finding": "After reaching across with the left hand to pick up the scissors and transferring them to the right hand to cut Suture 1, relocates the scissors to the upper-right mat for direct right-hand pickup on subsequent stitches.",
+   "x": 0.68,
+   "y": 0.23
+  },
+  {
+   "t_start": 55.0,
+   "t_end": 57.0,
+   "item": "KNOWLEDGE",
+   "valence": "positive",
+   "finding": "Uses tissue forceps rather than fingers to load the curved needle perpendicular to the needle-driver jaws roughly two-thirds from the needle tip.",
+   "x": 0.36,
+   "y": 0.72
+  },
+  {
+   "t_start": 58.0,
+   "t_end": 67.5,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Holds the forceps in the left hand at the start of Suture 2 without applying them to tissue, sets the forceps back on the mat at 62.0s, and places gloved left fingers on the pad millimeters from the exiting needle point.",
+   "x": 0.38,
+   "y": 0.52
+  },
+  {
+   "t_start": 58.5,
+   "t_end": 65.5,
+   "item": "RESPECT",
+   "valence": "negative",
+   "finding": "Pushes the needle across both wound margins without forceps counter-traction, visibly lifting and deforming the incision edge before pinning the pad down with fingers.",
+   "x": 0.43,
+   "y": 0.5
+  },
+  {
+   "t_start": 68.0,
+   "t_end": 93.0,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "Draws the suture smoothly to a consistent ~2.5 cm short tail and ties a square three-throw surgeon's knot on Suture 2 with alternating hand pulls and appropriate edge approximation.",
+   "x": 0.43,
+   "y": 0.5
+  },
+  {
+   "t_start": 96.0,
+   "t_end": 101.5,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Cuts Suture 2's tails in two separate single-strand snips, pausing to pick up the second strand with left fingers instead of holding both strands taut and cutting together.",
+   "x": 0.43,
+   "y": 0.49
+  },
+  {
+   "t_start": 105.0,
+   "t_end": 112.5,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Drops the needle from the forceps back onto the mat at 107.8s while attempting to load Suture 3, then requires an extra corrective re-clamp (111.0–112.0s) to adjust the needle angle.",
+   "x": 0.27,
+   "y": 0.9
+  },
+  {
+   "t_start": 113.5,
+   "t_end": 125.5,
+   "item": "KNOWLEDGE",
+   "valence": "negative",
+   "finding": "Hovers the forceps briefly near the pad before Suture 3, sets them down unused at 115.5s, and again substitutes left fingers next to the sharp needle exit while taking both wound edges in one flat push.",
+   "x": 0.39,
+   "y": 0.52
+  },
+  {
+   "t_start": 129.0,
+   "t_end": 145.5,
+   "item": "FLOW",
+   "valence": "positive",
+   "finding": "Completes all three throws of Suture 3's instrument tie in 16 seconds with steady rhythm, clean tail grasps, and no dropped loops.",
+   "x": 0.43,
+   "y": 0.5
+  },
+  {
+   "t_start": 155.0,
+   "t_end": 170.5,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Spends 15.5 seconds mounting the needle for Suture 4, missing three forceps pinches against the flat mat (156.5–160.0s) and clamping the needle driver three separate times (162.5s, 166.5s, 169.8s) to correct orientation.",
+   "x": 0.28,
+   "y": 0.88
+  },
+  {
+   "t_start": 173.5,
+   "t_end": 183.0,
+   "item": "RESPECT",
+   "valence": "negative",
+   "finding": "Repeats flat single-bite needle pushing with left fingertips pinning the pad on Suture 4 and pulls the needle straight downward on exit (182.0–183.0s) rather than following its arc.",
+   "x": 0.44,
+   "y": 0.5
+  },
+  {
+   "t_start": 186.5,
+   "t_end": 204.5,
+   "item": "PERFORMANCE",
+   "valence": "positive",
+   "finding": "Executes another reliable 2-1-1 square surgeon's knot on Suture 4 with economical short-tail sizing and gentle, non-strangulating throw tension.",
+   "x": 0.44,
+   "y": 0.5
+  },
+  {
+   "t_start": 207.0,
+   "t_end": 219.0,
+   "item": "FINAL_QUALITY",
+   "valence": "negative",
+   "finding": "Cuts Suture 4's long strand low without upward tension, fumbles for 6 seconds trying to isolate the tails with left fingers, and leaves an overly long ~15–18 mm tail hanging down the pad.",
+   "x": 0.44,
+   "y": 0.55
+  },
+  {
+   "t_start": 226.5,
+   "t_end": 233.0,
+   "item": "FLOW",
+   "valence": "negative",
+   "finding": "Stalls needle entry on Suture 5 for 6 seconds while lifting the suture thread high with the left hand to clear a loop caught over the needle driver.",
+   "x": 0.36,
+   "y": 0.25
+  },
+  {
+   "t_start": 248.0,
+   "t_end": 256.5,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Drops the single-wrap loop off the needle-driver tips at 249.5s when reaching for the short tail on Suture 5's second throw, requiring a re-wrap before squaring the knot.",
+   "x": 0.45,
+   "y": 0.5
+  },
+  {
+   "t_start": 263.5,
+   "t_end": 267.0,
+   "item": "FINAL_QUALITY",
+   "valence": "negative",
+   "finding": "Snips Suture 5's long strand slack over the pad before trimming the short tail separately, leaving a second ~18–20 mm dangling lower tail.",
+   "x": 0.45,
+   "y": 0.56
+  },
+  {
+   "t_start": 268.0,
+   "t_end": 276.5,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Dangles the needle by its thread in the left hand and unsuccessfully tries to clamp the swinging needle with the driver (270.5s) before dropping it to the mat, grabbing forceps, and re-clamping twice.",
+   "x": 0.35,
+   "y": 0.79
+  },
+  {
+   "t_start": 278.0,
+   "t_end": 305.0,
+   "item": "FINAL_QUALITY",
+   "valence": "positive",
+   "finding": "Although Suture 6 ends mid-third-throw and over half the incision (x = 0.46–0.53) remains open at 5 minutes, the closed left segment exhibits fairly uniform 3–4 mm inter-suture spacing and clean edge apposition without gaping.",
+   "x": 0.44,
+   "y": 0.5
+  }
+ ],
+ "counts": {
+  "sutures_started": 6,
+  "sutures_completed": 5,
+  "knots_tied": 5,
+  "needle_regrasps_estimate": 11,
+  "dropped_needle_or_thread": 3
+ },
+ "osats": {
+  "RESPECT": {
+   "score": 2.0,
+   "rationale": "Knot cinching tension is gentle and avoids tearing the synthetic skin, so gross crushing damage is avoided (above 1). However, on every stitch the student omits forceps stabilization/eversion, pushes the needle flat across both edges in a single resisting bite that lifts and deforms the pad until pinned down by gloved fingers, and pulls the needle straight downward on exit rather than rotating out along its curvature.",
+   "evidence_t": [
+    2.5,
+    10.5,
+    58.5,
+    119.5,
+    173.5,
+    182.0
+   ]
+  },
+  "MOTION": {
+   "score": 2.5,
+   "rationale": "Relocating the scissors to the right side after Suture 1 improved workspace economy, and mid-clip knot throws use direct hand paths. Nevertheless, efficiency is reduced by a redundant pickup-hover-putdown cycle with unused forceps on Sutures 2–6, slow needle mounting with repeated missed pickups and re-clamps (up to 15.5s on Suture 4), two dropped wraps, and multi-snip single-strand tail cutting.",
+   "evidence_t": [
+    51.5,
+    62.0,
+    96.0,
+    155.0,
+    207.0,
+    268.0
+   ]
+  },
+  "INSTRUMENT": {
+   "score": 2.0,
+   "rationale": "The needle driver is held stably with index-finger guidance and used functionally for instrument ties, but tissue forceps are treated exclusively as a needle-loading tool and abandoned before every tissue bite. Substituting gloved fingertips on the pad millimeters from the exiting needle tip is poor instrument practice and a sharps hazard, and forceps control during needle pickup is tentative (dropped needle on Suture 3, missed pinches on Suture 4).",
+   "evidence_t": [
+    0.0,
+    62.0,
+    107.8,
+    115.5,
+    156.5,
+    282.0
+   ]
+  },
+  "SUTURE": {
+   "score": 3.0,
+   "rationale": "Matches the 3 anchor ('careful and slow, most knots placed correctly with appropriate tension'): the student consistently pulls through to an economical ~2–3 cm short tail, builds proper 2-1-1 surgeon's knots, alternates hand-crossing directions 180 degrees to square throws, and clears a tangled loop before Suture 5. Two slipped wraps during tail reach and lax strand control when cutting Sutures 4–5 keep the score from exceeding 3.",
+   "evidence_t": [
+    22.5,
+    25.0,
+    68.0,
+    129.0,
+    227.5,
+    249.5
+   ]
+  },
+  "FLOW": {
+   "score": 2.5,
+   "rationale": "Macro-progression from left to right is systematic and forward-planned (including proactive scissor repositioning), and knot tying flows smoothly once started. However, transitions between steps stall repeatedly during hesitant forceps hovering/put-down, multi-attempt needle mounting, thread untangling on Suture 5, and tail isolation on Suture 4.",
+   "evidence_t": [
+    45.5,
+    58.0,
+    129.0,
+    155.0,
+    209.5,
+    226.5
+   ]
+  },
+  "KNOWLEDGE": {
+   "score": 2.5,
+   "rationale": "The student independently knows the core sequence of needle mounting (~2/3 from tip with forceps), sequential simple interrupted placement, and square three-throw surgeon's knot tying. However, omitting forceps-assisted wound-edge eversion/counter-traction, using fingers near an exiting needle, and failing to trim tails uniformly to 3–5 mm reflect incomplete mastery of basic suturing principles.",
+   "evidence_t": [
+    55.5,
+    62.5,
+    115.5,
+    129.0,
+    208.0,
+    264.0
+   ]
+  },
+  "PERFORMANCE": {
+   "score": 2.5,
+   "rationale": "A developing novice performance approaching competence: instrument knot-tying and short-tail management are solid and repeatable across six stitches, but habitual non-use of forceps on tissue, finger placement next to the sharp needle, linear needle pushing/extraction, slow needle mounting, and completing only five sutures in 5 minutes keep overall performance just below independent competence (3).",
+   "evidence_t": [
+    2.5,
+    62.0,
+    129.0,
+    155.0,
+    186.5,
+    278.0
+   ]
+  },
+  "FINAL_QUALITY": {
+   "score": 2.5,
+   "rationale": "On the closed left ~40% of the wound, the five completed stitches (and sixth nearly tied stitch) show fairly even 3–4 mm spacing, secure square knots, and good edge approximation without gaping or strangulation. Quality is pulled below 3 by over half the incision remaining open, Suture 6 ending uncut mid-throw, lack of deliberate edge eversion, and 15–20 mm dangling lower tails on Sutures 4 and 5.",
+   "evidence_t": [
+    208.0,
+    218.0,
+    264.0,
+    278.0,
+    305.0
+   ]
+  }
+ },
+ "grs": 19.5,
+ "confidence": "high",
+ "coaching": [
+  {
+   "priority": 1,
+   "issue": "Setting the tissue forceps down on every stitch and using gloved fingers near the exiting needle while pushing flat across both wound edges without eversion or wrist rotation.",
+   "evidence_t": [
+    2.5,
+    62.0,
+    115.5,
+    173.5,
+    233.5,
+    282.0
+   ],
+   "what_to_do": "Keep the forceps in a pencil grip in your non-dominant hand throughout the entire stitch—never set them on the mat after loading. Practice a two-step bite drill: gently evert the far wound edge with forceps, enter at 90 degrees and supinate your wrist to rotate along the needle's curve into the wound center, re-grasp with forceps stabilization (never fingers), evert the near edge, and rotate out along the curve."
+  },
+  {
+   "priority": 2,
+   "issue": "Slow, multi-attempt needle pickup off the flat mat and repeated needle-driver re-clamping between stitches (taking up to 15.5 seconds on Suture 4).",
+   "evidence_t": [
+    107.8,
+    156.5,
+    166.5,
+    269.5
+   ],
+   "what_to_do": "Instead of dropping the needle flat onto the mat before cutting, lift the suture strand 2 cm behind the swage so the needle tilts upright off the surface, pinch it cleanly once with forceps, and lock the needle driver perpendicular at the two-thirds mark. Drill 10 consecutive mounts aiming for under 3 seconds per load with zero corrective re-clamps."
+  },
+  {
+   "priority": 3,
+   "issue": "Cutting suture tails one strand at a time without upward tension, wasting time and leaving 15–20 mm dangling tails on Sutures 4 and 5.",
+   "evidence_t": [
+    98.0,
+    208.0,
+    264.0
+   ],
+   "what_to_do": "Immediately after locking the third throw, hold both strands straight up together under light tension with your non-dominant hand, slide the scissor tips down both strands to 3–5 mm above the knot, tilt the blades 45 degrees so the knot remains visible, and cut both tails together in a single snip."
+  },
+  {
+   "priority": 4,
+   "issue": "Wrapped suture loops slipping off the needle-driver jaws while reaching for the short tail during instrument ties.",
+   "evidence_t": [
+    22.5,
+    249.5
+   ],
+   "what_to_do": "Hold the needle driver directly above and parallel to the incision with the jaw tips angled ~15 degrees upward while wrapping slightly back from the very tip under light long-strand tension, then dip only the jaw tips to grasp the end of the short tail."
+  }
+ ],
+ "how_i_looked": "I first scanned the entire 305-second video at 0.2 fps to map all six suture cycles, workspace layout, and final wound closure, then reviewed the full recording in continuous ~50-second segments at 2 fps to inspect every needle pass, hand-crossing direction, throw count, and scissor cut, followed by targeted 4 fps passes on complex needle-loading transitions (01:44–01:54, 02:35–02:51, 04:28–04:37, and 05:04–05:05.2) to count exact drops and re-clamps. The decisive scoring cues were the systematic abandonment of forceps in favor of fingers next to the exiting needle, flat linear needle passage/extraction versus competent 2-1-1 alternating square knot tying, and long untrimmed lower tails on Sutures 4–5 alongside >50% unclosed incision. From this fixed 2D overhead angle (and with a privacy blur covering the upper margin of the pad), subtle 3D wound-edge eversion/inversion profile, sub-surface bite depth symmetry, and any high hand motion inside the blurred strip above the incision could not be judged directly."
+}

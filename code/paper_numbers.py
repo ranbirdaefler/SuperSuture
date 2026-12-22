@@ -1,4 +1,4 @@
-﻿"""Offline manuscript analysis. Rows of every batch are resamples, columns are videos.
+"""Offline manuscript analysis. Rows of every batch are resamples, columns are videos.
 Intervals condition on fitted predictors. Test and extension are sampled independently
 by student, preserving their original sizes. Within-student statistics use exact rater sums.
 """
@@ -53,7 +53,9 @@ def rank(x):
 def center(x):return x-x.mean(1,keepdims=True)
 def corr(x,y):
     x,y=center(x),center(y)
-    return (x*y).sum(1)/np.sqrt((x*x).sum(1)*(y*y).sum(1))
+    u,v=(x*x).sum(1),(y*y).sum(1)
+    # What rounding error leaves of an exactly predicted column counts as nothing, so the correlation is undefined.
+    return np.where((u>1e-18*x.shape[1])&(v>1e-18*y.shape[1]),(x*y).sum(1)/np.sqrt(u*v),np.nan)
 def resid(y,*cov):
     X=np.stack([np.ones_like(cov[0]),*cov],axis=2)
     return y-X@(np.linalg.pinv(X)@y)
@@ -120,7 +122,7 @@ def series(q,models,pooled,primary):
     e=dict(zip(names,resid(rank(mat),*cov).transpose(2,0,1)))
     out={}
     avg=lambda a:np.mean(list(a),axis=0)
-    delta=lambda x:x[:,1::2]-x[:,::2]
+    delta=lambda x:np.round(x[:,1::2]-x[:,::2],9)      # equal changes stay tied in spite of rounding error
     dy=delta(sum(rats))
     ds=delta(s)
     for k in models:
@@ -233,7 +235,8 @@ def core(d,ix,probes):
             v=z['gpt.icc_gap']
             lo,hi=np.percentile(v[1:],[5,95])
             for key,a in [('lower90',lo),('upper90',hi),('pass_05',lo>-.05),('pass_025',np.percentile(v[1:],2.5)>-.05)]:
-                put('icc.'+key,a,126,'L156','Percentile lower bound compared with -0.05, no bootstrap p-value')
+                put('icc.'+key,a,126,'L156','Percentile lower bound compared with -0.05')
+            put('icc.p_one_sided',(1+(v[1:]<=-.05).sum())/len(v),126,'L156','Share of resamples in which the difference is -0.05 or less')
             put('reliability.approx_ceiling',np.sqrt(3*z['rater.single']/(1+2*z['rater.single'])),126,'L137,240')
         # Literal reading of P77 as a sensitivity analysis
         y,g,s,t=[D[k].to_numpy(float)[None,:] for k in ('grs','gpt','sutures','time')]
@@ -631,12 +634,13 @@ def supplementary(d,js,train):
 
 def save(dest):
     dest.mkdir(parents=True,exist_ok=True)
-    (dest/'paper_numbers.json').write_text(json.dumps(rows,indent=2,sort_keys=True,allow_nan=False)+'\n',encoding='utf8')
-    lines=['# Manuscript numbers','','Seed 20261219. 10,000 student resamples within each set. Percentile 95% intervals condition on fitted predictions. Missing entries indicate undefined or uncomputed quantities. See README for keys and tests.','','| Key | Estimate | CI low | CI high | p | Holm p | N | Location | Description |','|---|---:|---:|---:|---:|---:|---:|---|---|']
+    out={k:{f:v for f,v in x.items() if f!='manuscript_location'} for k,x in rows.items()}      # places in an early draft, kept in the code only
+    (dest/'paper_numbers.json').write_text(json.dumps(out,indent=2,sort_keys=True,allow_nan=False)+'\n',encoding='utf8')
+    lines=['# Main results: GPT-6.3 Astra, baseline, raters, video-feature probes','','Seed 20261219. 10,000 student resamples within each set. Percentile 95% intervals condition on fitted predictions. Missing entries indicate undefined or uncomputed quantities. See results/README.md for keys and tests.','','| Key | Estimate | CI low | CI high | p | Holm p | N | Description |','|---|---:|---:|---:|---:|---:|---:|---|']
     for k,x in sorted(rows.items()):
         fmt=lambda n:'' if n is None else f'{n:.7g}'
         vals=[fmt(x.get(j)) for j in ['value','ci_low','ci_high','p','holm_p']]
-        lines.append('| '+ ' | '.join(['`'+k+'`',*vals,str(x['n']),x['manuscript_location'],x['description']])+' |')
+        lines.append('| '+ ' | '.join(['`'+k+'`',*vals,str(x['n']),x['description']])+' |')
     (dest/'paper_numbers.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
 
 def main():

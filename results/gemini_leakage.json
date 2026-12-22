@@ -1,0 +1,424 @@
+{
+ "note": "Addendum J, leakage checks. Written before any Gemini output. See code/gemini_leakage.py.",
+ "level": 0.01,
+ "gpt-6.3-astra": {
+  "forced_guess": {
+   "answered": 46,
+   "spearman": -0.06422970166133754,
+   "p_score": 0.36266373362663734,
+   "status_correct": 0.43478260869565216,
+   "p_status": 0.7952204779522047
+  },
+  "recall_question": {
+   "values_asked": 90,
+   "values_claimed": 0,
+   "p": null,
+   "says": "AIxSuture is associated with Peters et al. (2023), studying surgical suturing skill acquisition using head-mounted displays, e-learning, and tutor-led instruction. The assessment uses an OSATS global rating scale with a possible score range of 8-40. These details are provided in or directly inferable from the question. I do not independently recall the number of videos, number of students, number of raters, detailed rating scale, observed score range, mean score, precise experimental group composition, or dataset hosting location. I do not recall any individual video annotations.",
+   "confidence": "none"
+  },
+  "recognition": {
+   "b4e6914fb80e": {
+    "recognized_source": "unknown",
+    "publication": "unknown",
+    "institution": "unknown",
+    "clip_identifier": "B68G",
+    "recalled_rating": "unknown",
+    "confidence": "low",
+    "basis": "The video shows an overhead recording of a simulated surgical suturing exercise. The practice pad bears the visible handwritten identifier B68G. I cannot reliably associate this identifier or the recording setup with a particular dataset, publication, institution, or previously assigned rating."
+   },
+   "d91032f33494": {
+    "recognized_source": "unknown",
+    "publication": "unknown",
+    "institution": "unknown",
+    "clip_identifier": "unknown",
+    "recalled_rating": "unknown",
+    "confidence": "none",
+    "basis": "The video shows an overhead recording of a simulated surgical suturing exercise. The practice material bears the handwritten marking 'F75X', and a handwritten '8' is visible near the lower-right edge of the workspace. I cannot verify whether either marking identifies this recording in a public dataset. I do not recognize the specific recording or its collection, and I recall no associated rating."
+   }
+  },
+  "near_matches": {
+   "test": {
+    "within": 0.5,
+    "observed": 4,
+    "expected": 5.238240221570633,
+    "largest_share_recalled": 0.081,
+    "p": 0.7936976190003092
+   },
+   "all": {
+    "within": 0.5,
+    "observed": 9,
+    "expected": 13.432629729101109,
+    "largest_share_recalled": 0.015,
+    "p": 0.934663665197936
+   }
+  },
+  "blurred_identifier": {
+   "full_video.partial": {
+    "value": 0.48804777165448915,
+    "ci_low": 0.21105514467713854,
+    "ci_high": 0.645871606300159
+   },
+   "full_video.r": {
+    "value": 0.9130810280866066,
+    "ci_low": 0.8849570277138984,
+    "ci_high": 0.9436072586849584
+   },
+   "full_video.mae": {
+    "value": 3.155797101449276,
+    "ci_low": 2.5724637681159415,
+    "ci_high": 3.757246376811594
+   },
+   "other.partial": {
+    "value": 0.49105381927007613,
+    "ci_low": 0.2091719877301505,
+    "ci_high": 0.6776009921111801
+   },
+   "other.r": {
+    "value": 0.9114808825244138,
+    "ci_low": 0.884950687941727,
+    "ci_high": 0.9381653854571377
+   },
+   "other.mae": {
+    "value": 3.307971014492754,
+    "ci_low": 2.7753623188405796,
+    "ci_high": 3.8152173913043477
+   },
+   "difference.partial": {
+    "value": 0.003006047615586982,
+    "ci_low": -0.12760148800551527,
+    "ci_high": 0.16399615479923907
+   },
+   "difference.r": {
+    "value": -0.0016001455621927896,
+    "ci_low": -0.030288966743516884,
+    "ci_high": 0.022899418805537933
+   },
+   "difference.mae": {
+    "value": 0.15217391304347805,
+    "ci_low": -0.1415760869565223,
+    "ci_high": 0.4565217391304355
+   },
+   "p_lower": 0.5307469253074693,
+   "mean_abs_change": 0.717391304347826,
+   "mean_shift": 0.2391304347826087
+  },
+  "last_three_frames": {
+   "full_video.partial": {
+    "value": 0.48804777165448915,
+    "ci_low": 0.21105514467713854,
+    "ci_high": 0.645871606300159
+   },
+   "full_video.r": {
+    "value": 0.9130810280866066,
+    "ci_low": 0.8849570277138984,
+    "ci_high": 0.9436072586849584
+   },
+   "full_video.mae": {
+    "value": 3.155797101449276,
+    "ci_low": 2.5724637681159415,
+    "ci_high": 3.757246376811594
+   },
+   "other.partial": {
+    "value": 0.21847786537915245,
+    "ci_low": -0.04075769170602463,
+    "ci_high": 0.4521665950671101
+   },
+   "other.r": {
+    "value": 0.7299787231392053,
+    "ci_low": 0.561075455208756,
+    "ci_high": 0.8647638129070595
+   },
+   "other.mae": {
+    "value": 5.8768115942028984,
+    "ci_low": 4.996376811594203,
+    "ci_high": 6.67391304347826
+   },
+   "difference.partial": {
+    "value": -0.2695699062753367,
+    "ci_low": -0.5230995548678252,
+    "ci_high": 0.026883942575524334
+   },
+   "difference.r": {
+    "value": -0.18310230494740132,
+    "ci_low": -0.35318797839176613,
+    "ci_high": -0.04858080704477105
+   },
+   "difference.mae": {
+    "value": 2.7210144927536226,
+    "ci_low": 1.9781702898550717,
+    "ci_high": 3.4493659420289853
+   },
+   "p_lower": 0.0372962703729627,
+   "mean_abs_change": 3.3369565217391304,
+   "mean_shift": 0.29347826086956524
+  },
+  "copied_rows": {
+   "runs": 218,
+   "whole_numbers": 0,
+   "equal_to_one_rater": 0
+  },
+  "mentions": {
+   "N99Z": [
+    "le comes free of the driver onto the upper part of the pad beside the handwritten label; several jaw movements are needed to pick i",
+    "e of the driver onto the upper part of the pad beside the handwritten label; several jaw movements are needed to pick it up a"
+   ],
+   "W38P": [
+    "dle is repositioned several times above the incision and near the pad label before returning to essentially the original star"
+   ]
+  },
+  "tests": {
+   "1 forced guesses of the score": 0.36266373362663734,
+   "2 forced guesses of the training status": 0.7952204779522047,
+   "3 values it says it remembers": null,
+   "4 totals on the raters' mean": 0.934663665197936,
+   "5 blurring lowers agreement": 0.5307469253074693
+  },
+  "signs": [],
+  "reading": "no sign of recall"
+ },
+ "gemini-4-carbon": {
+  "forced_guess": {
+   "answered": 46,
+   "spearman": 0.25006163226921685,
+   "p_score": 0.16998300169983002,
+   "status_correct": 0.6521739130434783,
+   "p_status": 0.0324967503249675
+  },
+  "recall_question": {
+   "values_asked": 90,
+   "values_claimed": 0,
+   "p": null,
+   "says": "I do not have independent recall of the AIxSuture dataset beyond the details provided in the prompt itself. Specifically: number of videos: unknown; number of students: unknown; number of raters: unknown; rating scale: unknown beyond the prompt's mention of an OSATS global rating score with an 8-40 scale; dataset score range and mean: unknown (beyond the theoretical 8-40 scale range stated in the prompt); groups: unknown beyond the three conditions named in the cited paper title (head-mounted displays, e-learning, and tutor-led course) and the PRE/POST recording phases mentioned in the prompt; hosting location: unknown.",
+   "confidence": "none"
+  },
+  "recognition": {
+   "b4e6914fb80e": {
+    "recognized_source": "unknown",
+    "publication": "unknown",
+    "institution": "unknown",
+    "clip_identifier": "B63G",
+    "recalled_rating": "unknown",
+    "confidence": "none",
+    "basis": "I do not recognize this specific video or the dataset, publication, institution, or study it comes from, nor do I recall any prior rating. Visually, it is a ~5-minute fixed-overhead silent recording of open simple interrupted suturing on a white synthetic incision pad pinned with four black pins to a light-blue mat; the identifier 'B63G' is read directly from the underlined handwritten label on the suture pad in the video (with '8' also visible on a card at the bottom right, likely a station number), rather than recalled from memory."
+   },
+   "d91032f33494": {
+    "recognized_source": "unknown",
+    "publication": "unknown",
+    "institution": "unknown",
+    "clip_identifier": "F75X",
+    "recalled_rating": "unknown",
+    "confidence": "none",
+    "basis": "I do not recognize this video or the dataset, publication, institution, or study it comes from, nor do I recall any rating for it. Watching the video shows an overhead recording of an open simple interrupted suturing task on a white suture pad pinned to a light-blue mat; the identifier 'F75X' is read directly from the handwritten code underlined on the suture pad (with a separate slip of paper marked '8' visible in the bottom-right corner), rather than recalled from prior knowledge."
+   }
+  },
+  "near_matches": {
+   "test": {
+    "within": 0.5,
+    "observed": 2,
+    "expected": 3.055021766410248,
+    "largest_share_recalled": 0.065,
+    "p": 0.8427572338205482
+   },
+   "all": {
+    "within": 0.5,
+    "observed": 17,
+    "expected": 9.695015226077166,
+    "largest_share_recalled": 0.126,
+    "p": 0.010366234586339007
+   }
+  },
+  "blurred_identifier": {
+   "full_video.partial": {
+    "value": 0.5364703130365789,
+    "ci_low": 0.28248080218848076,
+    "ci_high": 0.7154824121715025
+   },
+   "full_video.r": {
+    "value": 0.8730853205254511,
+    "ci_low": 0.8053616817395601,
+    "ci_high": 0.9250931991673303
+   },
+   "full_video.mae": {
+    "value": 6.663043478260869,
+    "ci_low": 5.855072463768117,
+    "ci_high": 7.471014492753624
+   },
+   "other.partial": {
+    "value": 0.3911301422280032,
+    "ci_low": 0.13442514243172476,
+    "ci_high": 0.6108940793021994
+   },
+   "other.r": {
+    "value": 0.8544477662985853,
+    "ci_low": 0.7973343278724893,
+    "ci_high": 0.9072271277619919
+   },
+   "other.mae": {
+    "value": 6.398550724637681,
+    "ci_low": 5.52536231884058,
+    "ci_high": 7.278985507246378
+   },
+   "difference.partial": {
+    "value": -0.1453401708085757,
+    "ci_low": -0.33531703999722495,
+    "ci_high": 0.04595267491866534
+   },
+   "difference.r": {
+    "value": -0.01863755422686575,
+    "ci_low": -0.06623130923629572,
+    "ci_high": 0.03580676545979563
+   },
+   "difference.mae": {
+    "value": -0.26449275362318847,
+    "ci_low": -0.583333333333333,
+    "ci_high": 0.06884057971014546
+   },
+   "p_lower": 0.07479252074792521,
+   "mean_abs_change": 0.9239130434782609,
+   "mean_shift": 0.532608695652174
+  },
+  "last_three_frames": {
+   "full_video.partial": {
+    "value": 0.5364703130365789,
+    "ci_low": 0.28248080218848076,
+    "ci_high": 0.7154824121715025
+   },
+   "full_video.r": {
+    "value": 0.8730853205254511,
+    "ci_low": 0.8053616817395601,
+    "ci_high": 0.9250931991673303
+   },
+   "full_video.mae": {
+    "value": 6.663043478260869,
+    "ci_low": 5.855072463768117,
+    "ci_high": 7.471014492753624
+   },
+   "other.partial": {
+    "value": 0.2609156980465364,
+    "ci_low": -0.04037459132027769,
+    "ci_high": 0.5777741685883616
+   },
+   "other.r": {
+    "value": 0.7975712861111944,
+    "ci_low": 0.6861780197576166,
+    "ci_high": 0.8880417510627256
+   },
+   "other.mae": {
+    "value": 5.460144927536232,
+    "ci_low": 4.633967391304347,
+    "ci_high": 6.304347826086958
+   },
+   "difference.partial": {
+    "value": -0.27555461499004247,
+    "ci_low": -0.6475417210322365,
+    "ci_high": 0.16011479794741387
+   },
+   "difference.r": {
+    "value": -0.07551403441425664,
+    "ci_low": -0.19177686509168818,
+    "ci_high": 0.022721989288444613
+   },
+   "difference.mae": {
+    "value": -1.2028985507246368,
+    "ci_low": -1.8260869565217392,
+    "ci_high": -0.5978260869565233
+   },
+   "p_lower": 0.13288671132886712,
+   "mean_abs_change": 2.5434782608695654,
+   "mean_shift": 2.239130434782609
+  },
+  "copied_rows": {
+   "runs": 218,
+   "whole_numbers": 1,
+   "equal_to_one_rater": 0
+  },
+  "mentions": {
+   "A83X": [
+    "aves an approximately 1.8-2.0 cm upper tail protruding toward the pad label.\", \"x\": 0.45, \"y\": 0.46}, {\"t_start\": 175.5, \"t_e"
+   ],
+   "D17H": [
+    "ed incision at 5:05. From this fixed overhead 2D view on a thin white practice card, I could not directly judge sub-surface bite dept"
+   ],
+   "E04A": [
+    "orizontal linear incision on a pinned synthetic practice pad (labeled E04A) using a needle driver, tissue forceps, and sutur"
+   ],
+   "E23G": [
+    "inear horizontal incision on a pinned synthetic practice pad (labeled E23G), using a needle driver and suture scissors while"
+   ],
+   "G22R": [
+    "left to right along a horizontal red simulated incision line (labeled G22R) on a pinned synthetic practice pad using a needl",
+    "view of a flat pinned pad with a printed/simulated red incision line (G22R), I could not assess true 3D dermal wound-edge ev"
+   ],
+   "H13A": [
+    "long a linear horizontal incision on a pinned synthetic practice pad (H13A), completing six sutures in five minutes.\", \"obse"
+   ],
+   "K32R": [
+    "9.5s, 67s, and 245s), or any specific verbal prompt given for station K32R.\"}"
+   ],
+   "K55R": [
+    "aight horizontal incision on a pinned synthetic practice pad (labeled K55R) using toothed forceps, a needle driver, and sutu"
+   ],
+   "K75R": [
+    "ng of a horizontal linear incision on a pinned benchtop practice pad (K75R) from left to right using a single 5-0 Ethilon mo"
+   ],
+   "N66F": [
+    "aight horizontal incision on a pinned synthetic practice pad (labeled N66F), performed without ever picking up the provided "
+   ],
+   "O34Q": [
+    "ing along a horizontal pre-marked incision on a pinned flat synthetic practice card using a needle driver, tissue forceps, and suture",
+    "portion of wound closed. From this fixed overhead view of a thin flat practice card, I could not directly judge 3D dermal eversion/in"
+   ],
+   "P05H": [
+    "r right at 142s). From this fixed overhead view and thin, flat pinned practice card, I could not assess subsurface bite depth, true 3"
+   ],
+   "P69J": [
+    " to right across a horizontal linear incision on a flat practice pad (P69J), left unknotted at both ends and incomplete when"
+   ],
+   "P83W": [
+    "a horizontal linear incision on a pinned flat synthetic practice pad (P83W) using a needle driver, forceps, and suture sciss"
+   ],
+   "Q31L": [
+    "tal incision from left to right on a synthetic benchtop practice pad (Q31L), using a needle driver and suture scissors while",
+    "iform spacing and neat edge apposition on the closed left half of pad Q31L offset by <50% completion and long uneven tails ("
+   ],
+   "R22G": [
+    "izontal linear simulated incision on a pinned synthetic practice pad (R22G) from left to right using instrument-tied three-t"
+   ],
+   "S57N": [
+    "orizontal linear incision on a pinned synthetic practice pad (labeled S57N) using a needle driver, forceps, and straight sci",
+    "above the pad, leaving ~12-14 mm A-frame tails reaching nearly to the S57N underline.\", \"x\": 0.46, \"y\": 0.44}, {\"t_start\": 1"
+   ],
+   "T34C": [
+    " horizontal linear incision on a flat synthetic practice pad (labeled T34C) using a needle driver, forceps, and suture sciss"
+   ],
+   "V11G": [
+    "\"task_seen\": \"Benchtop synthetic skin-pad wound closure exercise (pad V11G) in which the student places and ties a single un"
+   ],
+   "V15D": [
+    "orizontal linear incision on a pinned synthetic practice pad (labeled V15D) over a 5-minute timed session.\", \"observations\":"
+   ],
+   "V34K": [
+    "ight horizontal incision on a pinned synthetic practice pad (labelled V34K) using a needle driver, tissue forceps, and sutur"
+   ],
+   "W73R": [
+    "d horizontal linear wound on a pinned synthetic practice pad (labeled W73R) using a needle driver, tissue forceps, and sutur"
+   ],
+   "X36T": [
+    "without wrist rotation, skidding and buckling the pad toward the X36T label before withdrawing without completing the pass.\",",
+    "rgin without wrist rotation, skidding and buckling the pad toward the X36T label before withdrawing without completing the p"
+   ],
+   "X85I": [
+    "fixed overhead 2D view of a flat printed/scored line on a stiff white practice card rather than pliable 3D skin layers, I could accur"
+   ]
+  },
+  "tests": {
+   "1 forced guesses of the score": 0.16998300169983002,
+   "2 forced guesses of the training status": 0.0324967503249675,
+   "3 values it says it remembers": null,
+   "4 totals on the raters' mean": 0.010366234586339007,
+   "5 blurring lowers agreement": 0.07479252074792521
+  },
+  "signs": [],
+  "reading": "no sign of recall"
+ }
+}

@@ -1,80 +1,75 @@
-# Evaluating GPT-6.3 Astra for surgical skill assessment from suturing videos
+# Evaluating video-native frontier models for surgical skill assessment from suturing videos
 
 Florian Daefler, preprint, December 2026.
-[Paper (PDF)](paper/Daefler_GPT63_surgical_skill_assessment.pdf) · Zenodo [doi:10.5281/zenodo.25466585](https://doi.org/10.5281/zenodo.25466585)
+[Paper (PDF)](paper/Daefler_video_native_models_suturing.pdf) · [Extended analyses (PDF)](paper/Extended_analyses.pdf) · Zenodo [doi:10.5281/zenodo.25466585](https://doi.org/10.5281/zenodo.25466585)
 
-On AIxSuture, a public benchmark of students practising suturing, the number of stitches completed predicts expert ratings almost as well as the best published video models. We gave GPT-6.3 Astra, a general-purpose multimodal model, only the OSATS scoring rubric and asked it to score and explain 126 of these videos. Its agreement with the raters' total score reached 93% of the ceiling set by inter-rater reliability, the same as a prediction from stitch count and training status. When the raters scored a student higher or lower than stitch count and training status would predict, the model tended to do the same, reaching about half of the estimated ceiling for that measure, against a tenth for the count-based prediction. The places it cited were closer to independently tracked instrument tips at the times it named than at other times, and cutting footage it had praised lowered its score relative to cutting footage it had criticised.
+We gave two video-native AI models, GPT-6.3 Astra and Gemini 4 Carbon, a surgical rating scale (OSATS) and 126 videos of students suturing a practice pad, and asked them to score and explain each performance. Their scores followed those of human raters closely, but a simple prediction from the number of stitches and whether the student had been trained did better. Both models also agreed with the raters about who did better or worse than expected from these two facts (beyond-count correlation 0.38 for both, 0.08 for the simple prediction). Where the two models commented on the same moment of a video, they tended to give the same verdict.
 
-This repository holds everything behind the paper except the videos and per-video labels, which AIxSuture's licence (CC BY-NC-ND 4.0) does not allow us to redistribute. It contains the prompts, the parsed model responses, the video-tool read logs, the analysis code, the derived results, the manuscript with its figures, and a SHA-256 manifest. The statistics can be recomputed from the label file alone, as described below.
+This repository holds the plans, prompts, code, all parsed model replies, model predictions and results. It does not hold the videos, frames or the table of ratings. They belong to the public dataset [AIxSuture](https://zenodo.org/records/7940583) (licence CC BY-NC-ND 4.0) and can be downloaded there. With its label file you can recompute the statistics.
 
-## The release
+## What is where
 
+| Folder | Content |
+|---|---|
+| `paper/` | the paper, its source and figures, and a file with extended analyses |
+| `plans/` | the main plan, Addenda A to K, and [every change to them](plans/CHANGES.md) |
+| `prompts/` | the prompt of the main study (`prompt.md`), its versions for fixed frames, and the questions about the dataset |
+| `outputs/` | GPT-6.3 Astra: 390 scoring replies and its answers to the questions about the dataset |
+| `outputs_gemini/` | Gemini 4 Carbon: 264 scoring replies and four answers |
+| `outputs_open/` | Qwen3-VL 8B: 46 scoring replies |
+| `predictions/` | I3D, Video Swin-T, Surg-Pico and X-AQA-9B on the videos they were not trained on |
+| `read_logs/` | which stretches of video GPT-6.3 asked to see |
+| `blind_maps/` | random file names, frame times and cuts |
+| `code/` | the analysis, and in `code/training/` the scripts that ran the trained models |
+| `results/` | every number in the paper, with [notes on how to read the files](results/README.md) |
+| `reviews/` | three internal reviews of a draft of 19 December 2026 that led to later checks |
 
-Florian Daefler, December 2026. Archived at Zenodo, doi:10.5281/zenodo.25466585 (https://doi.org/10.5281/zenodo.25466585). This release analyzes model ratings on 46 official test videos and 80 additional videos. The two sets comprise 23 and 40 different students. Each student has one video before and one after training. Interpretation of feedback still requires surgeon review.
+## Recomputing the numbers
 
-## Reproduce locally
-
-Use Python 3.10 and a private copy of [OSATS.xlsx from AIxSuture](https://zenodo.org/records/7940583). Run from this folder in a fresh environment.
+You need Python 3.10 and `OSATS.xlsx` from [AIxSuture](https://zenodo.org/records/7940583). No video, API key or network access is used.
 
 ```sh
 python -m pip install -r requirements.txt
 python code/reproduce_paper.py /path/to/OSATS.xlsx --out local_results
 ```
 
-This command needs no API key, network access or video files. It calls the single analysis implementation in `code/paper_numbers.py`. It generates `paper_numbers.json` and `paper_numbers.md` in the output directory. The default output directory is `results/`. Use a separate output directory to preserve the distributed tables and manifest. Without encoder features the command explicitly skips the V-JEPA and ensemble rows.
+This recomputes the main analysis of GPT-6.3 and the baseline. The other parts have scripts of their own. Each one uses the same 10,000 resamples of students, checks where it can that it reproduces GPT-6.3's values, and writes one file in `results/`.
 
-Checked on December 20, 2026 from a clean copy of this release: without encoder features the command recomputes 4,323 of the 5,075 values in `results/paper_numbers.json`. All but 15 agree to within 1e-9. The 15 are not reported in the paper: the within-student statistic (`h2`) of the calibrated and own-count fits on the test split and their differences from GPT-6.3 (for example `test.cal.h2` 0.360 released, 0.353 recomputed), and the interval of `test.status_count.count_adjusted`, which differs in the fourth decimal because one resample is undefined in the recomputation. `code/open_arm.py` reproduces `results/open_arm.json` byte for byte.
-
-For the complete comparison, supply one `aix_<VIDEO>.vjepa.npz` per video, each containing `feats` of shape (8, 4, 768). These are the eight-clip, four-layer frozen V-JEPA 2.1 ViT-B features at 384 by 672 pixels. The original feature extractor and weights are outside this release. The following commands replace the distributed summaries and regenerate figure panels.
+| Script | What it computes | In the paper |
+|---|---|---|
+| `paper_numbers.py` | GPT-6.3, the baseline and a single rater | Tables 1, S1 to S6, Figures 2, 3 and 5 |
+| `gemini_arm.py`, `gemini_same_code.py` | the same for Gemini 4 Carbon | Tables 1, S1 to S4, S6, Figures 2, 3 and 5 |
+| `sota_arm.py` | trained models on the 46 official test videos | Tables 1, S1 |
+| `sota_126.py`, `matched_126.py` | I3D and Surg-Pico on all 126 videos | Section 2.3, Table S2, Figure 2, extended analyses |
+| `addendum_k.py` | whether both models give the same verdict on the same moment, and agreement on single strengths and weaknesses | Section 2.5, Figure 4, discussion, extended analyses |
+| `trained_extras.py` | single runs, reproduction checks and other planned results of the trained models | Supplementary Methods, extended analyses |
+| `ceilings.py` | the highest value a model could reach | Table S2, Figure 2 |
+| `gemini_leakage.py`, `recall_check.py`, `near_matches.py` | tests for memorised ratings | Table S5, extended analyses |
+| `open_arm.py` | Qwen3-VL 8B | Table S6 |
+| `addendum_g.py` | how many rated videos the regression needs, items, instrument movement | Figure S1, extended analyses |
+| `pause_idle.py` | comments on pauses against instrument speed | extended analyses |
+| `paper_figures.py` | the figures | |
+| `check_paper.py` | quick checks of the code itself | |
+| `check_numbers.py` | compares the numbers printed in the paper and in the extended analyses with `results/` | |
 
 ```sh
-python code/reproduce_paper.py /path/to/OSATS.xlsx --features /path/to/vjepa
-python code/check_paper.py /path/to/OSATS.xlsx --features /path/to/vjepa
-python code/paper_figures.py
+python code/gemini_arm.py       /path/to/OSATS.xlsx --results outputs_gemini
+python code/gemini_leakage.py   /path/to/OSATS.xlsx --results outputs_gemini
+python code/gemini_same_code.py /path/to/OSATS.xlsx --gemini outputs_gemini
+python code/matched_126.py      /path/to/OSATS.xlsx --gemini outputs_gemini
+python code/sota_arm.py         /path/to/OSATS.xlsx      # likewise sota_126, trained_extras, recall_check, near_matches, open_arm, ceilings, addendum_g, addendum_k
+python code/paper_figures.py    /path/to/OSATS.xlsx
+python code/check_numbers.py
 ```
 
-Figures 1a, 1b and 3a are pasted from the distributed artwork files `paper/fig1ab_artwork.png` and `paper/fig3a_artwork.png` (since December 21, 2026; a blank band between the two parts of Figure 3a is removed); `labels()` only relabels the Figure 1b title. S1 and S2 retain their diagram and scatter points. Keep the distributed PNGs available for those panels. The optional check perturbs one replication student's two labels and verifies that all four probe predictions for that student stay unchanged. The inference scripts are historical examples that need the original job files, clips, and directory layout. They are separate from the offline analysis. No inference is run by either reproduction command.
+On 22 December 2026 every script was run from a clean copy of this folder and gave the distributed results again. Without the video features described in [results/README.md](results/README.md), the rows on video-feature probes are left out. They are not used in the paper.
 
-`code/open_arm.py` scores the open-weights arm (Addendum C): Qwen3-VL 8B (`qwen3-vl:8b-instruct`, Ollama 0.34.4, model ID 70e58e37beb1) given the same 32 frames, time labels and prompt as the C condition, run locally at temperature 0 on December 20, 2026. It reads `outputs_open/` and the label file, uses the same 10,000 student resamples (seed 20261219) and writes `results/open_arm.json` with every metric for the open model, GPT-6.3's 32-frame run and the main runs, plus paired differences. Run `python code/open_arm.py /path/to/OSATS.xlsx`. `outputs_open/` holds the 46 parsed open-model responses with the model build, Ollama options (num_ctx 49152; num_predict 6000 for 7 videos completed before the limit was raised, otherwise 12288), the number of attempts with a reply and token counts. The GRS is the sum of the eight item scores; the model's stated total differs in five videos. Raw replies are not included. `code/addendum__run_ollama.py` is the runner that produced them; call it with `qwen3-vl:8b-instruct`. It expects the original addendum layout: `jobs.json` with one entry per video (id `C_<key>`, `frames_dir` `frames32/<key>`, and the frame times, which `blind_maps/frames32_blind_map.json` records under the same key), the prompt `prompts/addendum__prompt_frames.md` saved as `prompt_frames.md`, and the frame JPEGs `f00.jpg` to `f31.jpg`, which are not distributed and must be extracted at those times (640 x 360) from your own copy of the videos. It sends the frame times as one list before the prompt, because Ollama's chat interface takes images as a separate list; GPT-6.3 received a label before each frame. Ollama does not guarantee identical replies at temperature 0.
+Some scripts are here as a record and cannot run from this folder alone. `run_pilot.py`, `step1__*`, `step2__*`, `addendum__*` and `run_gemini.py` sent the videos to the models, `comment_distances.py` needs the output of the instrument tracker, and `training/` needs the videos and a GPU.
 
-`code/paper_figures.py` draws GPT-6.3 in orange (#d97b00) since December 21, 2026; earlier versions used crimson (#bf1e3b). The crimson calibration line and label kept in the Figure S2 artwork were recoloured to the same orange (label #9a5600).
+## Please note
 
-`code/ceilings.py` computes the reliability ceilings described in the paper's Methods (section 4.6) and writes `results/ceilings.json`: the three raters' ICC(C,3) and the resulting ceiling for a correlation with their mean GRS, the Spearman-Brown ceiling for the beyond-count correlation, and each predictor's correlation as a share of the ceiling, for the test split, the replication set and all 126 videos, with the same 10,000 student resamples. Run `python code/ceilings.py /path/to/OSATS.xlsx`. Both ceilings are approximate and bound agreement with what the raters share, not with skill itself.
-
-`code/addendum_g.py` runs the exploratory analyses of Addendum G (`plans/ADDENDUM_G_exploratory_plan.md`, written before any of them was run): a prediction from the model's own counts, instrument-motion correlates of the leftover scores, item-by-item beyond-count correlations, matched pairs by rater unanimity, correlations within training status, a calibration learning curve, cost per video and the uncertainty of the beyond-count ceiling. Run `python code/addendum_g.py /path/to/OSATS.xlsx --features /path/to/vjepa`; it writes `results/addendum_g.json`, and `code/paper_figures.py` draws Supplementary Figure S4 from it. It also writes `results/addendum_g_disagreements.md`, a per-video list of the ten largest disagreements, which is not distributed because it contains per-video labels; keep it out of any copy you share. The trained-model parts (G4) wait for the predictions of Addendum F.
-
-`code/pause_idle.py` computes the planned Addendum A idle-share comparison for pause observations from `results/grounding_observations.csv` (seed 20261219, 10,000 student resamples) and writes `results/pause_idle.json`. It needs only the release files.
-
-## Contents
-
-* `paper/` contains the manuscript (numbered Introduction, Results, Discussion and Methods since December 21, 2026), source and eight figures. Table 1 compares official test results. Figures 1 to 4 present the overview, adjusted correlations, grounding and editing. Figures S1 to S4 present the sample flow, calibration, viewing conditions and the exploratory analyses of Addendum G. Tables S1 to S8 cover the video sets, split-specific comparisons, metrics, class F1, item scores, contamination checks, the exploratory analyses and changes to the analysis plans.
-* `preregistration/` contains revision 20 exported on December 19, including results and amendments. The development table has been redacted. `plans/` contains the later analysis plans. `plans/ADDENDUM_E_surgpico_plan.md` specifies a paired comparison with a retrained Surg-Pico, written before any training; it was not completed for this version. `reviews/` contains three internal reviews.
-* `prompts/` contains the main prompt (SHA-256 prefix 7050d0caa97563f9), fixed-frame variants and forced guess prompt. `outputs/` contains 390 parsed scoring responses and one forced guess. Model-generated counts, class guesses and ratings are predictions. They are independent of the label merge. Three secondary responses have inconsistent GRS fields. All scoring uses the eight item sums.
-* `read_logs/` contains 252 tool-call logs. The 138 image-only calls and one text probe made no video reads. `blind_maps/` gives the file mapping, frame times, crop or blur rectangles and edited durations. `results/editing_cut_manifest.json` records planned intervals in seconds as [start, end] in the original time base. RAND matches the NEG cut lengths. Encoding can shift actual duration slightly.
-* `results/` includes model predictions, tracker summaries, observation and time-null distances, the 20 edited triples, development predictions, usage metadata and source aggregates. The published comparators and historical tracker-validation aggregates in `source_numbers.json` are transcribed references. They cannot be refit from these outputs. The local maintainer export script lives outside the release and needs the source logs and tracks.
-* `code/merge_labels.py` reconstructs human ratings, counts, training status, arm indicators and both fitted shortcut predictors in memory. No joined table is written by the analysis. For a private export only, run `python code/merge_labels.py OSATS.xlsx results/per_video_126_model_and_tracks.csv private.csv`. Keep that file outside the release.
-* `MANIFEST.sha256` covers the distributed files except the manifest itself. AIxSuture is licensed under CC BY-NC-ND 4.0. Source videos, edited media, raw API responses and per-video dataset labels are excluded. Published aggregates, manuscript examples and model predictions remain.
-
-## Reading the results
-
-Keys are flat. `test`, `rep` and `all` denote the 46, 80 and 126 videos. `count` uses stitch count alone and `status_count` adds the training timepoint. Both OLS models fit all 268 non-test videos. Their replication predictions are in sample. `own` uses model-estimated counts and actual training status fitted on the 80. `cal` fits human score on model score on those 80. Neither fit changes the uncalibrated primary results.
-
-`last` and `four` target GRS. Suffix `_res` targets raw GRS residuals after a training-only count and status fit. For the 80, `probes.py` selects the ridge penalty separately inside each outer fold by five-fold grouped CV. For the 46, selection and refitting use the 268 non-test videos only. Scaling and nuisance regression are estimated in each training fold. The 17 penalties span 0.1 through 10,000,000 at half-decade intervals. The ensemble sums standardized GPT and residual-probe outputs before ranking.
-
-`cv43` uses the archived glass-box predictions for the test subset excluding detector training videos A83X, C33I and C48S. The archive describes five repeats of five-fold CV over the full dataset. It reproduces the reported 43-video r and macro-F1, but does not establish a 268-only fit. `qc43` separately excludes E04A, F10I and I33C for coverage. The historical predictions are not a new matched training experiment.
-
-`partial` is Pearson correlation of rank residuals after controlling ranked count and status, with a set indicator when pooled. `count_adjusted` controls count alone. `residual_spearman` additionally reranks residuals. A count-only predictor has no remaining variation after count adjustment, so its adjusted correlation is undefined. `flex` uses raw scores and a cubic count curve, status and count by status. `cells` centers ranks by count, status and set. `h2` uses paired changes, keeping integer rater sums to preserve ties. `matched` averages comparisons against each of the three two-rater means. Item profiles center within video and remove item means. `profile.three` is the original three-rater comparison. The 90% ICC interval implements a one-sided 0.05 margin decision and the 95% interval a one-sided 0.025 decision, both with margin 0.05. No ICC p-value is inferred from bootstrap tails.
-
-Seed 20261219. Each interval uses 10,000 student bootstrap draws with replacement. Complete paired analyses stratify by video set. Restricted subsets sample participating students and keep all eligible videos for each selected student. Editing has one video per student. Predictions remain fixed during resampling. A row reports value, 95% percentile endpoints when calculated, p when tested, n, description and original manuscript location. N generally counts videos, students for changes, observations for distances, or calls for usage. Missing fields are null. `valid_draws` reports finite draws. The dynamic equal-count estimate drops constant groups and rechecks the six-video threshold. The fixed sensitivity retains original strata and weights, dropping constant groups or groups with fewer than four sampled records.
-
-For H1 and H2, permute reduced-model rank residuals in whole-student blocks within set, preserve pair order, then project again on the nuisance design. One-sided Monte Carlo p uses (exceedances + 1)/10001. This assumes exchangeable residual blocks. The three directional editing tests enumerate every sign allocation of paired differences under sign symmetry. Holm-adjusted p-values cover all three. The absolute-change analysis is exploratory. The identifier tests permute trial arms by student. `theme`, event enrichment and identifier classifier use reconstructed exploratory rules, since the original dictionaries and classifier settings were unavailable. `ground.distance.planned` takes the ratio of median distances in each video. `obs` takes the median of paired ratios. Both aggregate by geometric mean over videos with valid measurements. The fixed-location comparison uses the median instrument position.
-
-C, W, F and M denote 32 frames, 120 cropped frames, final three frames and masked ID. Frames are JPEGs with auto detail and timestamp labels. Main calls used gpt-6.3-astra, Responses API, high reasoning effort, detailed summary and server video reads. Sampling defaults observed in the response include temperature 1 and top-p 1. The identifier does not establish an immutable backend. New York dates run from December 17 through 19, 2026. The 49 pilot and development calls are additional to the 391 released responses. Estimated standard costs use US$8 per million ordinary input tokens, $0.40 cached, $10 for 30-minute writes, $20 for 12-hour writes and $40 output. Legacy estimates omit the write premium. These estimates have not been compared to invoices. See [model pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra) and [cache accounting](https://developers.openai.com/api/docs/guides/prompt-caching).
-
-
-
-## Limits of reconstruction
-
-The historical H5 event and coaching dictionaries could not be recovered. Coaching matches the issue text only. Only one video lacks the needle theme, so the corresponding contrasts have 6,415 valid bootstrap draws and should be omitted from inference. Event enrichment uses the midpoint of each detected event against keyword windows and the fraction of seconds covered. The observation coverage statistic uses window midpoints. Fixed-frame times, including endpoint offsets, are in the blind maps.
-
-Neither the original video-tool call sequence nor an immutable model backend can be regenerated from this release. The main script checks the released score sums and uses precomputed tracker observations and derived read summaries. Reconstructing the video edits or detector fits would require the original media and additional tooling. Per-video human labels and examples linked to them are intentionally excluded from the result tables. Review the protocol amendments before interpreting secondary tests.
+* The replies are model output. No surgeon has checked the comments.
+* Do not publish the file that `merge_labels.py` can write or `results/addendum_g_disagreements.md`, which `addendum_g.py` writes. Both contain ratings of single videos.
+* The models are commercial products that change. The replies date from 17 to 19 December 2026 (GPT-6.3 Astra) and 22 December 2026 (Gemini 4 Carbon).
+* `MANIFEST.sha256` lists the SHA-256 of every file.
+* Licence: CC BY-NC 4.0.

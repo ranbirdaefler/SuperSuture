@@ -1,0 +1,358 @@
+{
+ "task_seen": "Simple interrupted suturing of a straight simulated incision on a flat practice pad (labelled H22T) using a needle driver, forceps, and suture scissors.",
+ "observations": [
+  {
+   "t_start": 2.5,
+   "t_end": 7.6,
+   "item": "RESPECT",
+   "valence": "negative",
+   "finding": "Drives the needle across the left end of the incision single-handedly without using forceps to stabilize or counter-tract the tissue edges.",
+   "x": 0.39,
+   "y": 0.37
+  },
+  {
+   "t_start": 10.1,
+   "t_end": 12.7,
+   "item": "RESPECT",
+   "valence": "positive",
+   "finding": "Extracts the needle smoothly along its curve below the incision without visibly tearing the pad surface.",
+   "x": 0.39,
+   "y": 0.53
+  },
+  {
+   "t_start": 17.7,
+   "t_end": 25.3,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Leaves tissue forceps unused in the upper-left corner and places the armed needle loose on the drape while pulling large loops of slack thread by hand.",
+   "x": 0.25,
+   "y": 0.44
+  },
+  {
+   "t_start": 27.9,
+   "t_end": 35.5,
+   "item": "KNOWLEDGE",
+   "valence": "positive",
+   "finding": "Initiates an instrument tie with a double wrap (surgeon's throw) and pulls the first throw down across the incision.",
+   "x": 0.39,
+   "y": 0.39
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 45.6,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Fails to alternate hand directions on the second throw—pulls the left hand cephalad (up) and needle driver caudad (down) again, allowing the loop to loosen at 45.6 s.",
+   "x": 0.39,
+   "y": 0.38
+  },
+  {
+   "t_start": 48.1,
+   "t_end": 60.8,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Fumbles for over 12 seconds repeatedly wrapping the thread and attempting to grasp the short tail before completing the knot (~40 s total tie time for Stitch 1).",
+   "x": 0.39,
+   "y": 0.42
+  },
+  {
+   "t_start": 68.4,
+   "t_end": 68.4,
+   "item": "FINAL_QUALITY",
+   "valence": "positive",
+   "finding": "Positions the knot of Stitch 1 offset above the incision line rather than directly in the wound cleft, though bite depth is asymmetric (farther above than below the line).",
+   "x": 0.39,
+   "y": 0.37
+  },
+  {
+   "t_start": 71.0,
+   "t_end": 83.6,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Inefficient instrument swaps to cut tails: sets down needle driver, cuts one strand with scissors, then picks up forceps at 78.6 s just to hold the second tail for cutting, leaving an uneven ~10 mm upper tail.",
+   "x": 0.4,
+   "y": 0.39
+  },
+  {
+   "t_start": 86.2,
+   "t_end": 98.8,
+   "item": "FLOW",
+   "valence": "negative",
+   "finding": "Spends ~13 seconds off-pad at the left margin picking up the loose needle from the drape and reloading the needle driver before Stitch 2.",
+   "x": 0.13,
+   "y": 0.58
+  },
+  {
+   "t_start": 103.9,
+   "t_end": 109.0,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Holds forceps in the left hand hovering idly in the bottom-left corner while driving Stitch 2 single-handedly, never engaging the pad for counter-traction.",
+   "x": 0.06,
+   "y": 0.7
+  },
+  {
+   "t_start": 126.7,
+   "t_end": 134.3,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Allows the short tail on Stitch 2 to spring back cephalad after the first throw (129.2 s), losing tension and locking in a loose V-shaped air loop on the second throw.",
+   "x": 0.42,
+   "y": 0.37
+  },
+  {
+   "t_start": 134.3,
+   "t_end": 141.9,
+   "item": "KNOWLEDGE",
+   "valence": "negative",
+   "finding": "Pulls all three throws of Stitch 2 with the left hand up and needle driver down rather than alternating throw directions to form a square knot.",
+   "x": 0.42,
+   "y": 0.41
+  },
+  {
+   "t_start": 144.4,
+   "t_end": 152.1,
+   "item": "FINAL_QUALITY",
+   "valence": "negative",
+   "finding": "Completed Stitch 2 crosses obliquely with a visible loose loop sitting above the incision and crowded ~3 mm spacing next to Stitch 1.",
+   "x": 0.42,
+   "y": 0.38
+  },
+  {
+   "t_start": 154.6,
+   "t_end": 164.7,
+   "item": "FLOW",
+   "valence": "negative",
+   "finding": "Attempts to pick up the flat needle directly off the drape with the needle driver (154.6 s), then retreats off-screen for ~10 seconds to reload with forceps.",
+   "x": 0.1,
+   "y": 0.79
+  },
+  {
+   "t_start": 167.3,
+   "t_end": 174.9,
+   "item": "RESPECT",
+   "valence": "negative",
+   "finding": "Pushes the needle against unsupported tissue resistance for ~8 seconds on Stitch 3 while forceps again hover unused at the lower-left edge.",
+   "x": 0.45,
+   "y": 0.35
+  },
+  {
+   "t_start": 185.0,
+   "t_end": 215.4,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "Maintains better tension between throws on Stitch 3 than on Stitch 2, achieving a more perpendicular and snug stitch, though throw pulls still do not alternate.",
+   "x": 0.45,
+   "y": 0.39
+  },
+  {
+   "t_start": 220.5,
+   "t_end": 235.7,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Misses or only partially trims the lower tail of Stitch 3 with scissors (225.5–228.1 s), requiring picking up forceps (230.6 s) to hold and re-cut the tail.",
+   "x": 0.45,
+   "y": 0.41
+  },
+  {
+   "t_start": 238.2,
+   "t_end": 245.8,
+   "item": "FLOW",
+   "valence": "negative",
+   "finding": "Another ~10-second pause with both hands completely off-field reloading the needle before Stitch 4.",
+   "x": 0.2,
+   "y": 0.5
+  },
+  {
+   "t_start": 248.3,
+   "t_end": 258.5,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Tentative needle driving on Stitch 4: places tip above incision, lifts to re-aim (250.9 s), and hesitates at the entry site for ~8 seconds before advancing without forceps.",
+   "x": 0.48,
+   "y": 0.35
+  },
+  {
+   "t_start": 291.4,
+   "t_end": 301.6,
+   "item": "FINAL_QUALITY",
+   "valence": "negative",
+   "finding": "Misses the tail on the third throw of Stitch 4 (294.0–296.5 s) before tightening an oblique stitch at 301.6 s; after 5 minutes only the leftmost ~30% of the incision is closed.",
+   "x": 0.48,
+   "y": 0.4
+  }
+ ],
+ "counts": {
+  "sutures_started": 4,
+  "sutures_completed": 3,
+  "knots_tied": 4,
+  "needle_regrasps_estimate": 8,
+  "dropped_needle_or_thread": 0
+ },
+ "osats": {
+  "RESPECT": {
+   "score": 2.5,
+   "rationale": "Needle extraction follows the curve without tearing the pad, and tissue edges are never crushed, but the student never uses forceps to stabilize or counter-tract the tissue during any of the four passes, forcing the needle through unsupported tissue resistance.",
+   "evidence_t": [
+    2.5,
+    7.6,
+    10.1,
+    106.4,
+    169.8,
+    174.9,
+    261.0
+   ]
+  },
+  "MOTION": {
+   "score": 2.0,
+   "rationale": "Markedly inefficient economy of movement: only 3 sutures are completed (and a 4th tied uncut) in 5 minutes due to 12–40 s knot-tying cycles, 10–15 s off-field needle reloads, and repeated instrument pickups/putdowns just to cut tails.",
+   "evidence_t": [
+    48.1,
+    60.8,
+    78.6,
+    88.7,
+    159.7,
+    230.6,
+    240.7
+   ]
+  },
+  "INSTRUMENT": {
+   "score": 2.0,
+   "rationale": "Tissue forceps are either left on the table or held hovering idly off-pad during needle driving, yet picked up unnecessarily to hold suture tails for cutting; needle driving is tentative on Stitches 3 and 4, and scissors miss a tail cut on Stitch 3.",
+   "evidence_t": [
+    78.6,
+    106.4,
+    154.6,
+    169.8,
+    225.5,
+    230.6,
+    250.9,
+    256.0
+   ]
+  },
+  "SUTURE": {
+   "score": 2.0,
+   "rationale": "Every throw across all four knots is pulled in the same configuration (left hand cephalad, needle driver caudad) rather than alternating for square knots; loss of tension produces a loose air loop on Stitch 2, and catching the short tail is repeatedly awkward.",
+   "evidence_t": [
+    22.8,
+    43.1,
+    53.2,
+    129.2,
+    134.3,
+    141.9,
+    205.3,
+    296.5
+   ]
+  },
+  "FLOW": {
+   "score": 2.0,
+   "rationale": "Although the macro-sequence repeats predictably, operative flow stalls after every stitch for 10–15 s of off-screen needle loading, pauses for 8–10 s hesitating at the entry point of Stitch 4, and is interrupted by extra instrument swaps when cutting.",
+   "evidence_t": [
+    50.7,
+    88.7,
+    96.3,
+    157.1,
+    164.7,
+    228.1,
+    243.3,
+    253.4
+   ]
+  },
+  "KNOWLEDGE": {
+   "score": 2.5,
+   "rationale": "Knows the basic steps of simple interrupted suturing (perpendicular bite intention, double-wrap first throw, तीन-throw instrument tie, offset knots), but lacks key procedural fundamentals including forceps counter-traction, in-situ needle reloading, and alternating throws for square knots.",
+   "evidence_t": [
+    27.9,
+    35.5,
+    68.4,
+    106.4,
+    134.3,
+    141.9
+   ]
+  },
+  "PERFORMANCE": {
+   "score": 2.0,
+   "rationale": "Early-novice performance characterized by single-handed needle driving without forceps assistance, non-square knot mechanics, slow transitions, and completion of less than one-third of the incision in 5 minutes.",
+   "evidence_t": [
+    7.6,
+    55.8,
+    106.4,
+    134.3,
+    164.7,
+    256.0,
+    301.6
+   ]
+  },
+  "FINAL_QUALITY": {
+   "score": 2.0,
+   "rationale": "Over 70% of the incision remains unclosed at 5 minutes; the 4 placed stitches are crowded into the left third (~3 mm apart) with asymmetric bite depths (Stitch 1), oblique angles (Stitches 2 and 4), a loose V-loop air knot on Stitch 2, and long, uneven cut tails.",
+   "evidence_t": [
+    83.6,
+    144.4,
+    235.7,
+    288.9,
+    301.6
+   ]
+  }
+ },
+ "grs": 17.0,
+ "confidence": "high",
+ "coaching": [
+  {
+   "priority": 1,
+   "issue": "Never uses forceps to stabilize tissue during needle passage and drops the needle onto the drape after every stitch, losing 10–15 seconds per stitch reloading off-field.",
+   "evidence_t": [
+    5.1,
+    88.7,
+    106.4,
+    157.1,
+    169.8,
+    240.7,
+    256.0
+   ],
+   "what_to_do": "Practice the 'stabilize-and-reload' drill: keep forceps in your left hand to gently counter-tract the wound edge at needle entry and exit, then grasp the exiting needle body with the forceps to hold it steady while immediately reloading the needle driver 2/3 from the tip before pulling the suture through—so the needle is already loaded for the next stitch and never touches the drape."
+  },
+  {
+   "priority": 2,
+   "issue": "Pulls every knot throw in the same direction (left hand up, needle driver down) and lets the short tail spring up between throws, creating slip/granny knots and locking an air loop into Stitch 2.",
+   "evidence_t": [
+    35.5,
+    43.1,
+    126.7,
+    129.2,
+    134.3,
+    141.9,
+    205.3,
+    288.9
+   ],
+   "what_to_do": "Drill 20 slow instrument ties focusing on strict hand alternation: pull Throw 1 flat with left hand UP and needle driver DOWN (leaving a ~3 cm tail lying below the incision), keep the needle driver centered over the wound, wrap Throw 2, grasp the bottom tail, and pull the needle driver UP while pulling your left hand DOWN."
+  },
+  {
+   "priority": 3,
+   "issue": "Repeatedly puts down and picks up instruments during cutting—including picking up forceps just to hold the second tail—spending 13–18 seconds per stitch trimming tails unevenly.",
+   "evidence_t": [
+    71.0,
+    78.6,
+    81.1,
+    220.5,
+    225.5,
+    230.6,
+    233.1
+   ],
+   "what_to_do": "After tightening the final throw, keep the short tail clamped in the needle driver (or hold both strands taut together in your non-dominant hand while palming the forceps) and cut both strands together at ~4–5 mm in a single scissors pickup."
+  },
+  {
+   "priority": 4,
+   "issue": "Crowds stitches ~3 mm apart at the left corner with uneven bite depths and oblique angles, leaving ~70% of the incision open at 5 minutes.",
+   "evidence_t": [
+    83.6,
+    144.4,
+    235.7,
+    281.3,
+    301.6
+   ],
+   "what_to_do": "Before each pass, visually sight a perpendicular line across the incision with symmetric 4–5 mm entry and exit bites and space stitches 5–7 mm apart (or use the halving method, placing the first stitch at the midpoint of the incision and bisecting each half)."
+  }
+ ],
+ "how_i_looked": "I tracked all four suture cycles chronologically across the 120 frames, examining left-hand forceps use during needle driving, needle-reload duration between stitches, hand-pull directions and loop tension across every knot throw, instrument transitions during tail cutting, and final stitch geometry on the pad. The most decisive cues were the idle/absent forceps on all four passes, identical cephalad/caudad hand pulls across all 12 throws, the loose V-loop on Stitch 2, 10–15 s off-field reloads, and only ~30% wound closure in 5 minutes. Because frames are sampled every ~2.5 s from a fixed overhead crop, fine micro-slips between frames, vertical pad deflection/eversion profile, and the exact off-screen needle-loading mechanics to the left of the frame could not be directly observed."
+}

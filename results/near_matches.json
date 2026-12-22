@@ -1,0 +1,69 @@
+{
+ "note": "A closer look at the totals that land on the raters' mean (22 December 2026, after the leakage tests had been run).",
+ "gpt-6.3-astra": {
+  "videos": 126,
+  "within_half_a_point": 9,
+  "of_these_rated_below_16": 1,
+  "on_the_nearest_half_point": 6,
+  "expected_on_the_nearest_half_point_if_even": 3.833333333333333,
+  "mean_error_below_16": 4.384057971014492,
+  "mean_error_from_30": -4.34375,
+  "line_constant": {
+   "expected": 13.432629729101109,
+   "p": 0.934663665197936
+  },
+  "line_changing": {
+   "expected": 14.129295846598723,
+   "p": 0.9553721194463443
+  },
+  "curve_constant": {
+   "expected": 11.356546505420365,
+   "p": 0.8192486792784981
+  },
+  "curve_changing": {
+   "expected": 11.623179310367973,
+   "p": 0.8400334331780911
+  },
+  "without_videos_within_one_point": {
+   "all_videos": 0.3842622505052188,
+   "left": 105,
+   "dropped": 21,
+   "without_near_videos": 0.4003591564768195,
+   "ci_low": 0.18820925585684792,
+   "ci_high": 0.5793487174814742
+  }
+ },
+ "gemini-4-carbon": {
+  "videos": 126,
+  "within_half_a_point": 17,
+  "of_these_rated_below_16": 13,
+  "on_the_nearest_half_point": 5,
+  "expected_on_the_nearest_half_point_if_even": 6.999999999999999,
+  "mean_error_below_16": 0.02536231884057962,
+  "mean_error_from_30": -13.5,
+  "line_constant": {
+   "expected": 9.695015226077166,
+   "p": 0.010366234586339007
+  },
+  "line_changing": {
+   "expected": 9.274555060323607,
+   "p": 0.006735950865310536
+  },
+  "curve_constant": {
+   "expected": 12.492040370653795,
+   "p": 0.09800167831799267
+  },
+  "curve_changing": {
+   "expected": 13.115061252366619,
+   "p": 0.13876531577772788
+  },
+  "without_videos_within_one_point": {
+   "all_videos": 0.3800939440630679,
+   "left": 93,
+   "dropped": 33,
+   "without_near_videos": 0.38346642272305853,
+   "ci_low": 0.16876997272262062,
+   "ci_high": 0.5710440758447356
+  }
+ }
+}

@@ -1,0 +1,360 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.9]{helvet}
+\usepackage[letterpaper,top=0.9in,bottom=0.9in,left=1.05in,right=1.05in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Extended analyses: Evaluating video-native frontier models for surgical skill assessment from suturing videos},pdfauthor={Florian Daefler}}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\titleformat{\section}{\sffamily\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.4em plus .3em}{0.4em}
+\titlespacing*{\paragraph}{0pt}{0.5em plus .2em}{0.5em}
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period,justification=justified,singlelinecheck=false,skip=5pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.45em plus .1em}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom
+\renewcommand{\thetable}{E\arabic{table}}
+\renewcommand{\thefigure}{E\arabic{figure}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancyhead[R]{\small\color{gray}Daefler \textperiodcentered{} Extended analyses}
+
+\begin{document}
+{\sffamily\LARGE\bfseries Extended analyses}\\[4pt]
+{\large to the preprint ``Evaluating video-native frontier models for surgical skill assessment from suturing videos''}\\[4pt]
+{\small Florian Daefler \textperiodcentered{} December 2026 \textperiodcentered{} doi:10.5281/zenodo.25466585}
+
+\vspace{4pt}
+\noindent\colorbox{gray!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\vspace{1pt}
+This file holds analyses that go beyond the question of the paper or add detail to it. They are exploratory unless a plan is named. The words are those of the paper. The \emph{baseline} predicts the raters' score from the stitch count and the training status. \emph{BCC} is the beyond-count correlation (Equation~1 of the paper). There are 46 official test videos and 80 replication videos, 126 together. Results are for GPT-6.3 Astra unless another model is named. Brackets give 95\% intervals from 10,000 resamples of students, and the score runs from 8 to 40 points. The plans with every change to them are in \texttt{plans/}, and the values are in \texttt{results/}.\vspace{1pt}}}
+
+\section{Total score}
+
+\paragraph{Against the baseline on the same videos.} On the 46 test videos GPT-6.3's correlation with the raters differed from the baseline's by $-0.02$ [$-0.06$, 0.02], and its average error was larger by 1.01 [0.24, 1.79] points. Compared with the stitch count alone, the differences were 0.01 [$-0.04$, 0.10] and 0.68 [$-0.20$, 1.58]. Among videos of the same training status the two correlated about equally with the raters (126 videos; before training 0.83 [0.76, 0.89] and 0.78 [0.65, 0.90], after training 0.55 [0.35, 0.71] and 0.54 [0.37, 0.68]).
+
+\paragraph{Scale.} GPT-6.3 scored 1.22 [0.38, 2.12] points too high on average and squeezed the scale (slope of its score on the raters' 0.62 [0.52, 0.71]). It put 9 of the 14 novices in the intermediate class. The regression in the paper is $1.19\times\text{score}-6.05$. It moved four of these novices to the right class and six proficient students to the wrong one, so the accuracy stayed the same (Table~\ref{tab:classes}). Gemini's slope was 0.36 [0.30, 0.41].
+
+\paragraph{Counts and confidence.} GPT-6.3 counts stitches well. Over 126 videos its count correlated with the dataset's at 0.96 [0.92, 0.99] and was off by 0.44 [0.38, 0.52] stitches on average. A prediction from its own count and the true training status reached 0.91 [0.85, 0.96] on the test videos. It called its confidence medium for 119 videos and high for 7, too few to say whether this helps to find errors.
+
+\begin{table}[H]
+\centering\small
+\caption{\textbf{F1 score for each skill class on the 46 official test videos} (14 novice, 11 intermediate, 21 proficient). For I3D and Video Swin-T, means of three runs. Published values are from Cheng and colleagues (arXiv:2611.15125).}
+\label{tab:classes}
+\begin{tabular}{@{}lccc@{\hspace{2.5em}}lccc@{}}
+\toprule
+Run by us & Nov. & Int. & Prof. & As published & Nov. & Int. & Prof. \\
+\midrule
+Stitch count & 0.88 & 0.69 & 0.83 & I3D & 0.86 & 0.40 & 0.75 \\
+Baseline & 0.90 & 0.63 & 0.91 & Video Swin-T & 0.84 & 0.54 & 0.77 \\
+GPT-6.3 Astra & 0.53 & 0.52 & 0.91 & Fine-tuned V-JEPA 2.1 & 0.84 & 0.57 & 0.84 \\
+\quad after regression & 0.78 & 0.58 & 0.79 & PRA-cond & 0.81 & 0.59 & 0.88 \\
+Gemini 4 Carbon & 0.76 & 0.32 & 0.00 & PRA-item & 0.88 & 0.70 & 0.91 \\
+I3D & 0.86 & 0.29 & 0.82 & & & & \\
+Video Swin-T & 0.84 & 0.35 & 0.71 & & & & \\
+Surg-Pico & 0.74 & 0.41 & 0.72 & & & & \\
+X-AQA-9B & 0.00 & 0.13 & 0.63 & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Agreement beyond the count}
+
+\paragraph{Other ways to remove the count.} Figure~\ref{fig:adjust} shows BCC next to six other calculations for both models. Adding the teaching method or the model's own counts of stitches and knots changes little. Leaving out any one student keeps GPT-6.3's BCC on the test videos between 0.44 and 0.54.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{extended_adjustments.png}
+\caption{\textbf{Agreement beyond the count when the count is removed in other ways} (126 videos unless noted).}
+\label{fig:adjust}
+\end{figure}
+
+\paragraph{Pairs of videos.} There are 570 pairs of videos with the same stitch count, the same training status and different ratings. GPT-6.3 scored the better-rated student higher in 321 of them, gave equal scores in 53 and reversed the order in 196. When the ratings were at least 7 points apart (60 pairs), the numbers were 41, 6 and 13. All three raters agreed on the order in 148 of the 570 pairs. GPT-6.3 had 104 of these right, 11 tied and 33 reversed, against 217, 42 and 163 of the other 422.
+
+\paragraph{Single raters.} Against one rater at a time, GPT-6.3 reached a BCC of 0.31 [0.17, 0.43], and two raters reached 0.33 [0.22, 0.43] against each other.
+
+\paragraph{The estimated maximum.} On the 46 test videos the raters agree too little beyond the count to estimate a maximum well. It was undefined in 13\% of the resamples, and GPT-6.3's BCC exceeded it in 25\% of the others. Over all 126 videos it was always defined and never exceeded.
+
+\paragraph{A second run.} The run with the blurred identifier is a complete second run of the test videos. What was left of the two runs' scores after removing count and status correlated at 0.88 [0.73, 0.94], and the average of both runs had a BCC of 0.49 [0.20, 0.67].
+
+\paragraph{The two models with each other.} Beyond the count, GPT-6.3 and Gemini agreed with each other at 0.49 [0.33, 0.62] over the 126 videos, somewhat more than either agreed with the raters.
+
+\section{What the agreement reflects (Addendum G)}
+
+These analyses were written down on 21 December 2026, after the main results and before any of them was run (Table~\ref{tab:addg}, Figure~\ref{fig:addg}).
+
+\paragraph{Progress.} If GPT-6.3 merely tracked progress, a prediction from its own counts of stitches started, stitches completed and knots, together with the training status, should agree with the raters as well. It did not ($-0.11$ [$-0.26$, 0.06]).
+
+\paragraph{Instrument movement.} In the 119 videos with good tracks we removed count and status from the scores and from four measures of movement, and correlated what was left. The raters favoured students who moved less and paused more, and the models leaned the same way. Surg-Pico followed the raters most closely.
+
+\paragraph{Items.} Knowledge of the procedure can hardly be seen in a video, so we used it as a negative control. The eight items had similar BCCs, the control included. This fits their high correlation with one another and means that GPT-6.3's item scores do not show which aspect of the performance it responds to.
+
+\paragraph{Before and after training.} GPT-6.3's estimate was higher before training than after it, but the difference is unclear.
+
+\paragraph{Largest disagreements.} We looked at the ten videos in which GPT-6.3 and the raters differed most once count and status were removed. Nine were recorded after training, and nine came from the replication set. The raters themselves disagreed more about these ten (median standard deviation of the three scores 4.7 points, against 4.0 for all videos). No surgeon has looked at these videos.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{\textbf{Movement, training status and single items.} The upper part removes the group of videos in every column. For the trained models one run stands for each of the three groups, as in Supplementary Table~S2 of the paper. With the two groups named in the plan, GPT-6.3's values differ by 0.05 at most. A dash marks what was not computed.}
+\label{tab:addg}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X llll@{}}
+\toprule
+All 126 videos & Raters & GPT-6.3 & I3D & Surg-Pico \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Left-over score and instrument movement (119 videos)}} \\
+Number of movements & $-0.34$ [$-0.48$, $-0.15$] & $-0.26$ [$-0.42$, $-0.06$] & $-0.19$ [$-0.38$, 0.03] & $-0.36$ [$-0.50$, $-0.19$] \\
+Path length & $-0.24$ [$-0.41$, $-0.05$] & $-0.12$ [$-0.30$, 0.08] & $-0.14$ [$-0.34$, 0.09] & $-0.18$ [$-0.36$, 0.02] \\
+Mean speed & $-0.27$ [$-0.42$, $-0.08$] & $-0.14$ [$-0.31$, 0.05] & $-0.15$ [$-0.36$, 0.08] & $-0.19$ [$-0.38$, 0.01] \\
+Share of time still & 0.35 [0.17, 0.50] & 0.16 [$-0.03$, 0.34] & 0.23 [0.00, 0.41] & 0.39 [0.20, 0.54] \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\textbf{BCC within a training status}} \\
+Before training & -- & 0.58 [0.29, 0.73] & 0.32 [0.07, 0.54] & 0.23 [$-0.07$, 0.49] \\
+After training & -- & 0.29 [0.03, 0.52] & 0.45 [0.26, 0.61] & 0.29 [0.04, 0.52] \\
+After minus before & -- & $-0.29$ [$-0.60$, 0.07] & 0.13 [$-0.14$, 0.40] & 0.06 [$-0.30$, 0.43] \\
+\midrule
+BCC of each item, GPT-6.3 & Test (46) & Replication (80) & \multicolumn{2}{l}{All (126)} \\
+\midrule
+Respect for tissue & 0.22 [$-0.04$, 0.44] & 0.32 [0.11, 0.52] & \multicolumn{2}{l}{0.28 [0.11, 0.42]} \\
+Time and motion & 0.35 [0.06, 0.61] & 0.34 [0.09, 0.58] & \multicolumn{2}{l}{0.40 [0.21, 0.56]} \\
+Instrument handling & 0.22 [$-0.08$, 0.47] & 0.25 [0.04, 0.45] & \multicolumn{2}{l}{0.24 [0.07, 0.40]} \\
+Suture handling & 0.42 [0.13, 0.68] & 0.35 [0.08, 0.56] & \multicolumn{2}{l}{0.35 [0.16, 0.52]} \\
+Flow of operation & 0.43 [0.13, 0.71] & 0.15 [$-0.07$, 0.40] & \multicolumn{2}{l}{0.27 [0.07, 0.46]} \\
+Knowledge of procedure (control) & 0.24 [$-0.08$, 0.53] & 0.31 [0.07, 0.54] & \multicolumn{2}{l}{0.27 [0.08, 0.45]} \\
+Overall performance & 0.39 [0.03, 0.63] & 0.28 [0.04, 0.53] & \multicolumn{2}{l}{0.29 [0.08, 0.48]} \\
+Quality of final product & 0.38 [0.15, 0.59] & 0.41 [0.20, 0.58] & \multicolumn{2}{l}{0.40 [0.23, 0.53]} \\
+Instrument handling minus control & $-0.02$ [$-0.36$, 0.33] & $-0.06$ [$-0.28$, 0.15] & \multicolumn{2}{l}{$-0.03$ [$-0.21$, 0.16]} \\
+Flow of operation minus control & 0.18 [$-0.10$, 0.53] & $-0.16$ [$-0.38$, 0.08] & \multicolumn{2}{l}{$-0.01$ [$-0.19$, 0.20]} \\
+\midrule
+Prediction from GPT-6.3's own counts & $-0.25$ [$-0.52$, 0.12] & $-0.04$ [$-0.23$, 0.16] & \multicolumn{2}{l}{$-0.11$ [$-0.26$, 0.06]} \\
+GPT-6.3 minus this prediction & 0.74 [0.31, 1.03] & 0.36 [0.10, 0.60] & \multicolumn{2}{l}{0.49 [0.27, 0.68]} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{extended_addendum_g.png}
+\caption{\textbf{What the agreement beyond the count reflects.} \textbf{a}, BCC of each item for GPT-6.3 over 126 videos. The open marker is the control. \textbf{b}, Correlation of the left-over scores of the raters and of three models with instrument movement in 119 videos.}
+\label{fig:addg}
+\end{figure}
+
+\section{Trained models}
+
+\paragraph{Single runs.} Table~\ref{tab:runs} lists every run on the 46 test videos. The runs of a model differ little from one another, so the differences between models are not a matter of lucky runs.
+
+\begin{table}[H]
+\centering\small
+\caption{\textbf{Every run of the retrained models on the 46 official test videos.} Beyond count only, the same as BCC but without removing the training status.}
+\label{tab:runs}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Accuracy & Macro-F1 & BCC & Beyond count only \\
+\midrule
+I3D, run 1 & 0.74 & 0.64 & 0.38 [0.14, 0.58] & 0.53 [0.26, 0.70] \\
+I3D, run 2 & 0.78 & 0.68 & 0.37 [0.14, 0.57] & 0.51 [0.25, 0.68] \\
+I3D, run 3 & 0.74 & 0.65 & 0.41 [0.17, 0.59] & 0.56 [0.28, 0.72] \\
+Video Swin-T, run 1 & 0.67 & 0.66 & 0.07 [$-0.27$, 0.36] & 0.34 [$-0.04$, 0.61] \\
+Video Swin-T, run 2 & 0.70 & 0.67 & 0.10 [$-0.24$, 0.36] & 0.36 [$-0.01$, 0.61] \\
+Video Swin-T, run 3 & 0.63 & 0.57 & 0.00 [$-0.32$, 0.27] & 0.23 [$-0.15$, 0.53] \\
+Surg-Pico, seed 0 & 0.63 & 0.63 & 0.09 [$-0.23$, 0.37] & 0.34 [0.01, 0.58] \\
+Surg-Pico, seed 1 & 0.61 & 0.61 & 0.15 [$-0.21$, 0.43] & 0.37 [0.01, 0.62] \\
+Surg-Pico, seed 2 & 0.65 & 0.64 & 0.12 [$-0.21$, 0.40] & 0.34 [0.00, 0.58] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The usual measure over 126 videos (Addendum I).} GPT-6.3's lead over Surg-Pico in rank correlation with the raters (0.09 [0.04, 0.13]) was larger on the official test videos (0.19 [0.09, 0.29]) than on the replication videos (0.04 [$-0.02$, 0.10]). I3D and Surg-Pico were trained separately for each of the three groups of videos. Averaged over these groups instead, the lead over Surg-Pico was 0.10 [0.04, 0.16], and with scores and ratings standardised within them 0.08 [0.04, 0.14]. The lead over I3D was borderline (0.046 [0.001, 0.091]) and included zero in both versions (0.055 [$-0.001$, 0.111] and 0.036 [$-0.010$, 0.093]). Gemini did not differ clearly from I3D ($-0.01$ [$-0.05$, 0.04]) or Surg-Pico (0.04 [$-0.02$, 0.09]). The two versions were not planned.
+
+\paragraph{Surg-Pico on its own targets (Addendum E).} Surg-Pico learns from ratings in which each rater's item score is cut at 4. Judged against these targets, its rank correlation with the total score was 0.75 [0.65, 0.83] and GPT-6.3's 0.92 [0.87, 0.95] (difference 0.17 [0.07, 0.27]). Averaged over the eight items the rank correlations were 0.72 [0.63, 0.79] and 0.84 [0.79, 0.87] (0.12 [0.04, 0.20]). Its BCC was 0.18 [$-0.12$, 0.44] and GPT-6.3's 0.47 [0.18, 0.64] (0.29 [$-0.11$, 0.60]). The three runs reproduced the published values. Their means were 0.744 for the total score and 0.718 for the items (published 0.74 and 0.71).
+
+\paragraph{X-AQA-9B.} The paper uses the mean over a video's 32-second windows. The median, which was planned as a check, is 24 points for 45 of the 46 videos and carries no information about differences between students.
+
+\paragraph{Improvement on the 23 test students.} No trained model clearly ranked who improved more once the change in stitch count was removed (I3D 0.06 [$-0.40$, 0.50], Video Swin-T $-0.37$ [$-0.71$, 0.14], Surg-Pico $-0.24$ [$-0.61$, 0.20], X-AQA-9B $-0.03$ [$-0.49$, 0.44]).
+
+\paragraph{Pairs of videos (Addendum G4).} Of the 570 pairs described above, I3D had 342 in the raters' order and 228 reversed, and Surg-Pico 319 and 251. For the 60 pairs at least 7 points apart the numbers were 51 and 9 for I3D and 44 and 16 for Surg-Pico. Pairs can join videos that were predicted by separately trained models.
+
+\paragraph{Two models together (Addendum G4).} Adding GPT-6.3's and I3D's ranks gave a BCC of 0.55 [0.39, 0.67] over the 126 videos. This is higher than GPT-6.3 alone (difference 0.16 [0.02, 0.29]), and against I3D alone the difference was 0.11 [$-0.01$, 0.21]. With Surg-Pico the sum reached 0.48 [0.29, 0.63] (0.09 [$-0.09$, 0.26] against GPT-6.3 alone, 0.12 [0.01, 0.22] against Surg-Pico alone). A model that was given only a rubric and one that learned from rated videos may therefore pick up partly different things, although this was one of several exploratory comparisons.
+
+\section{Video features without a language model}
+
+We also fitted simple linear predictions on features from a frozen video encoder (V-JEPA 2.1). The strength of the penalty was chosen by nested cross-validation, so no prediction was tuned on the ratings of the videos it was judged on. Trained on the raters' total score, they showed little agreement beyond the count. Trained on what is left of the raters' score after removing count and status, they came close to GPT-6.3 (Table~\ref{tab:features}; difference 0.04 [$-0.19$, 0.27]). The two did best on different sets of videos. What was left of their scores correlated at 0.21 [0.01, 0.38], each kept some agreement with the raters when the other was held constant (GPT-6.3 0.34 [0.14, 0.52], features 0.30 [0.08, 0.48]), and their sum reached 0.45 [0.23, 0.61].
+
+\begin{table}[H]
+\centering\small
+\caption{\textbf{BCC of linear predictions from video features.}}
+\label{tab:features}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Test (46) & Replication (80) & All (126) \\
+\midrule
+Trained on the total score, last layer & $-0.09$ [$-0.51$, 0.26] & 0.25 [0.01, 0.46] & 0.19 [$-0.01$, 0.37] \\
+Trained on the total score, four layers & 0.03 [$-0.42$, 0.40] & 0.25 [$-0.01$, 0.46] & 0.19 [$-0.02$, 0.36] \\
+Trained on the left-over score, last layer & 0.11 [$-0.29$, 0.40] & 0.32 [0.03, 0.55] & 0.30 [0.08, 0.47] \\
+Trained on the left-over score, four layers & 0.19 [$-0.21$, 0.47] & 0.35 [0.06, 0.56] & 0.35 [0.13, 0.52] \\
+GPT-6.3 Astra & 0.49 [0.21, 0.65] & 0.32 [0.07, 0.54] & 0.38 [0.19, 0.55] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Improvement and agreement as a rater}
+
+\paragraph{Improvement within students.} By the raters' scores 62 of the 63 students improved. GPT-6.3 underestimated the gain by 4.49 [3.58, 5.43] points on average. Removing the score before training as well, to allow for regression to the mean, gave a partial correlation of 0.29 [0.03, 0.53]. The features of the previous section did not rank improvement either (four layers; $-0.13$ [$-0.37$, 0.14] when trained on the total score and 0.04 [$-0.23$, 0.30] when trained on the left-over score).
+
+\paragraph{Agreement with each rater.} GPT-6.3's intraclass correlations with raters A, B and C were 0.71 [0.65, 0.77], 0.77 [0.71, 0.82] and 0.70 [0.65, 0.75]. Replacing one rater by the model changed the reliability of the panel little (0.88 to 0.90, against 0.90 with the three raters). The baseline agreed with the raters better than they agreed with one another (difference 0.07 [0.04, 0.09]). On this benchmark, passing as another rater therefore says little about judging technique.
+
+\section{Single items}
+
+\paragraph{Respect for tissue.} GPT-6.3 was far too generous on this item, about one point of five, and agreed with single raters only weakly (intraclass correlation 0.19, against 0.48 between raters). It tended to write ``gentle handling'' when no damage could be seen.
+
+\begin{table}[H]
+\centering\small
+\caption{\textbf{Agreement as a rater, item by item} (126 videos, mean intraclass correlation with single raters).}
+\label{tab:itemicc}
+\begin{tabular}{@{}lcc@{\hspace{2.5em}}lcc@{}}
+\toprule
+ & GPT-6.3 & Raters & & GPT-6.3 & Raters \\
+\midrule
+Respect for tissue & 0.19 & 0.48 & Flow of operation & 0.74 & 0.66 \\
+Time and motion & 0.71 & 0.65 & Knowledge of procedure & 0.65 & 0.75 \\
+Instrument handling & 0.53 & 0.56 & Overall performance & 0.71 & 0.71 \\
+Suture handling & 0.69 & 0.62 & Quality of final product & 0.69 & 0.73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Strengths and weaknesses within a video (Addenda A and K).} Does a model see which items are stronger and which weaker in the same performance? A simple measure subtracts from every item the mean of the video's eight items and the item's own average, and correlates what is left, over all items and videos together, with the scores of two raters treated in the same way (Table~\ref{tab:profiles}, first column). GPT-6.3, Surg-Pico and a single rater reach similar values. A prediction from stitch count and training status alone does better than all of them, because the overall level of a performance also shifts its items against one another. The simple measure therefore says little about single strengths.
+
+For the stricter measure we ranked each item's deviation over the videos and removed stitch count, training status, the group of videos and the total scores of the raters, GPT-6.3, Gemini and Surg-Pico, with squared terms. Predictions that know only the level of a performance came out close to zero, as they should ($-0.04$ to 0.00). Three of these controls had no variation left in instrument handling and were averaged over the other seven items. Little agreement was left, for a single rater as for the models. GPT-6.3's agreement with the three raters could be chance (one-sided permutation $p = 0.14$), Gemini's was above chance ($p = 0.013$ with Holm's correction for two models). The differences from Surg-Pico were inconclusive by the plan's rule (GPT-6.3 $-0.05$, 97.5\% interval $-0.16$ to 0.05, and Gemini $-0.02$, $-0.11$ to 0.08), and none of the planned checks changed this. We also took the one item in which a model fell furthest below expectation. The raters had it among the two items furthest below expectation in 33\% [21, 40] of the videos for GPT-6.3 and in 31\% [20, 38] for Gemini (25\% by chance).
+
+\begin{table}[H]
+\centering\small
+\caption{\textbf{Agreement on the relative strengths of a performance} (126 videos). In the first two columns each model and each rater is compared with the same two raters. The stricter measure is averaged over the eight items. One run per group of videos stands for Surg-Pico. The last row predicts every item from stitch count and training status and was fitted on the 188 training and validation videos outside our sets.}
+\label{tab:profiles}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Simple measure & Stricter measure & Stricter measure, three raters \\
+\midrule
+One rater & 0.23 [0.17, 0.27] & 0.06 [0.00, 0.12] & -- \\
+GPT-6.3 Astra & 0.26 [0.19, 0.32] & 0.04 [$-0.01$, 0.10] & 0.05 [$-0.02$, 0.12] \\
+Gemini 4 Carbon & 0.18 [0.12, 0.23] & 0.07 [0.02, 0.13] & 0.09 [0.02, 0.15] \\
+Surg-Pico & 0.24 [0.19, 0.30] & 0.09 [0.03, 0.14] & 0.11 [0.04, 0.17] \\
+Stitch count and training status & 0.38 [0.32, 0.43] & -- & 0.00 [$-0.07$, 0.07] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verdicts on the same moment (Addendum K)}
+
+Table~\ref{tab:verdicts} gives the gap in Gemini's share of criticism between moments that GPT-6.3 criticised and moments that it praised, for the main analysis and for its checks. The plain shares were 88.6\% [87.3, 89.8] and 57.7\% [55.3, 60.2] for the same moment, and 77.7\% [76.7, 78.7] and 73.4\% [72.3, 74.6] for similar students. The two verdicts were the same in 68.3\% [66.7, 69.9] of the pairs for the same moment and in 54.6\% [53.2, 55.9] for similar students, and the two models named the same item in 38.8\% [36.9, 40.7] and 22.4\% [21.5, 23.3].
+
+\begin{table}[H]
+\centering\small
+\caption{\textbf{Gap in Gemini's share of criticism, in percentage points.} Pairs, number of pairs on the same moment. All rows but the second are adjusted for both models' habits. For similar students, Gemini's times were rescaled to the length of the video that GPT-6.3 had commented on.}
+\label{tab:verdicts}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lrlll@{}}
+\toprule
+ & Pairs & Same moment & Similar students & Difference \\
+\midrule
+Main analysis & 2,385 & 31.0 [26.9, 35.1] & 1.9 [$-0.1$, 3.8] & 29.1 [24.9, 33.2] \\
+Habits left out & 2,385 & 31.4 [28.3, 34.5] & 2.3 [0.4, 4.1] & 29.1 [25.7, 32.5] \\
+Midpoints within 3~s as well & 1,908 & 34.1 [29.5, 38.6] & 1.0 [$-1.9$, 3.6] & 33.1 [28.2, 38.0] \\
+Any overlap & 2,438 & 29.5 [25.7, 33.4] & 1.4 [$-0.5$, 3.2] & 28.1 [24.1, 32.0] \\
+Comments of 15~s or less & 1,745 & 31.4 [26.7, 36.4] & 2.6 [0.1, 4.8] & 28.9 [23.8, 34.0] \\
+Every pair that overlaps by half & 3,337 & 23.6 [20.5, 26.7] & 0.9 [$-0.7$, 2.4] & 22.8 [19.6, 25.9] \\
+Both name the same item & 925 & 35.1 [28.7, 41.5] & $-0.4$ [$-4.7$, 3.9] & 35.6 [27.7, 43.5] \\
+They name different items & 1,460 & 28.4 [22.7, 34.2] & 2.0 [$-0.3$, 4.2] & 26.4 [20.3, 32.6] \\
+Official test videos & 880 & 28.5 [21.8, 35.2] & 4.5 [1.1, 7.8] & 24.0 [17.8, 30.2] \\
+Replication videos & 1,505 & 32.5 [27.5, 37.7] & 0.4 [$-2.2$, 2.8] & 32.1 [26.7, 37.8] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A model's habits predicted its verdicts well (area under the curve 0.86 for GPT-6.3 and 0.74 for Gemini), yet leaving them out changed almost nothing. When Gemini's comments were shifted within a video by 20 to 80\% of its length, the gap was $-0.6$ points on average (200 shifts, standard deviation 2.4). Even then 2,045 pairs formed on average, so commenting on the same moment means little by itself.
+
+\paragraph{The same step at other moments.} Both models might only be harsher on certain steps, such as tying, and at the same moment they always see the same step. A review of the text raised this after the results were known. We therefore took the 1,524 pairs in which both comments mention the same step (loading the needle, passing it, tying or cutting) and compared each of GPT-6.3's comments with all of Gemini's comments on this step at other moments of the same video, at least five seconds away. The gap was 35.3 [29.7, 41.0] points for the same moment and $-1.5$ [$-3.7$, 0.8] for the other moments (difference 36.8 [30.8, 42.8]). When Gemini's comments also had to name the same item, the gaps were 35.6 [28.8, 42.5] and $-3.6$ [$-8.0$, 0.9] (983 pairs). Leaving out the matched comment may partly explain why the values are slightly below zero.
+
+\paragraph{Students in two roles.} In the comparison with similar students a student can appear twice, as the one GPT-6.3 commented on and as the one Gemini commented on. The intervals resample only the first role. Leaving out one student at a time in both roles gave almost the same interval for the main difference (29.1 [24.3, 33.9]).
+
+The example in the paper comes from video Z45Y. GPT-6.3 wrote about 8 to 13~s, ``The needle point emerges below the incision at about 9.5 seconds, then is withdrawn and the entry position shifted to the right, producing an additional puncture rather than completing that passage.'' Gemini wrote about 8 to 11.5~s, ``Pierces too close to the upper incision margin on the first pass so the tip exits almost immediately (9.5 s), then backs the needle out and re-punctures higher above the wound (11.5 s), creating an unnecessary puncture.''
+
+\section{Comments and instruments}
+
+\paragraph{Distances.} Of GPT-6.3's comments with a measured distance (3,330 in 119 videos), 70\% lay closer to an instrument at the time they named than at other times. Of its points in videos with a detected practice pad, 87\% fell on the pad, which covers 13\% of the image. If the ratio is computed for each comment first and then averaged, it is 0.59 [0.56, 0.62] instead of 0.64, and against the instruments' usual position 0.86 [0.74, 1.01] instead of 0.75.
+
+\paragraph{Pauses.} Comments that mention a pause or hesitation (94 in 66 videos) fell on slower moments. Instrument speed was 0.74 [0.64, 0.87] times that at other times. The share of time with almost no movement did not differ (3.0\% [1.2, 5.6] against 3.7\% [2.6, 4.8]).
+
+\paragraph{Where GPT-6.3 looked.} It asked for 17.8 [17.4, 18.2] stretches of video per recording and saw 98\% of the recording at one or more frames per second. The requested frames were denser within two seconds of needle passes than during idle time (2.56 [2.24, 2.93] against 1.92 [1.77, 2.07] frames per second, difference 0.64 [0.30, 1.04], in the 51 videos with needle passes, other activity and idle time). Its comments on needle passes fell on such moments 1.87 [1.45, 2.41] times as often as expected by chance. The detector behind this was built to find knots and turned out to mark needle passes.
+
+\paragraph{Coaching.} We sorted the coaching points into themes with a list of keywords. The themes did not match the raters' item scores. Videos coached on knots, for example, had the same relative score for suture handling as others (difference 0.00 [$-0.13$, 0.15]). The list was too coarse for a real test, since one theme matched 99\% of the videos. The advice did change with skill. Trimming and the spacing of stitches came up for 86\% and 54\% of the proficient performances and for 35\% and 33\% of the novice ones.
+
+\paragraph{Errors and disagreement.} GPT-6.3's errors were not larger where the raters disagreed more (0.02 [$-0.14$, 0.19]).
+
+\section{Editing test}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{extended_editing.png}
+\caption{\textbf{Editing test.} \textbf{a}, Change in GPT-6.3's score after a fifth of the recording had been cut (20 videos; markers, means with 95\% intervals). \textbf{b}, Change of each item score compared with random cuts.}
+\label{fig:edit}
+\end{figure}
+
+Compared with the uncut video, cutting praised moments lowered the score by 2.05 [1.35, 2.78] points and cutting random moments by 0.75 [0.12, 1.40]. All eight items moved together, whichever item the cut comments had been about (Figure~\ref{fig:edit}b; correlation between the footage cut for an item and the change of its score 0.05 [$-0.08$, 0.19] for criticised and $-0.01$ [$-0.16$, 0.14] for praised moments).
+
+GPT-6.3 often noticed the cuts. The effects remained among the versions in which it did (criticised minus random 1.05 [0.20, 1.95], 10 videos; praised minus random $-1.59$ [$-2.22$, $-0.97$], 16 videos). Its counts of stitches and knots hardly changed. Holding its counts of stitches, knots and needle regrasps constant left a difference of 2.16 [1.56, 2.79] points between criticised and praised cuts. Its estimate of needle regrasps fell by 1.55 [0.50, 2.55] when criticised moments were missing.
+
+The planned masking test had asked whether the score changes more when cited moments are missing, in whichever direction. In the edited videos this difference was 0.41 [$-0.05$, 0.86] points (one-sided $p = 0.06$).
+
+The random cuts were matched to the criticised moments in number and length. The praised cuts had slightly more pieces (7.3 against 6.8 on average). A version without the slowest moments of each video would help to separate technique from pace. We have not run it.
+
+\section{Less of the video}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{extended_viewing.png}
+\caption{\textbf{Agreement on the 46 test videos when a model is given less of the video.} \textbf{a}, Pearson correlation with the raters. \textbf{b}, BCC. The labels give GPT-6.3's average input in tokens and its cost per video. Gemini was not run on 32 frames.}
+\label{fig:view}
+\end{figure}
+
+With 120 evenly spaced frames, cropped to the work area, GPT-6.3 correlated with the raters at 0.90 [0.86, 0.93], and its BCC was 0.69 [0.43, 0.79], higher than with its own viewing (difference 0.20 [0.01, 0.40]). This was one of four comparisons on a single run each, so we do not treat it as established. Its scores were more generous (1.95 [1.13, 2.79] points too high) and further off (3.70 [3.10, 4.30]). With 32 frames BCC was 0.41 [0.14, 0.61]. The last three frames, which show only the finished suture, still gave a correlation of 0.73 [0.56, 0.86].
+
+Given the same 120 frames, Gemini reached 0.90 [0.83, 0.95] and a BCC of 0.45 [0.16, 0.68], and the difference from GPT-6.3 was unclear (0.24 [$-0.05$, 0.49]).
+
+The open model Qwen3-VL 8B, with the same 32 frames as GPT-6.3, gave the same score for all items in 41 of 46 videos and reported no completed stitch in 40. Its scores were unrelated to the raters' ($-0.05$ [$-0.29$, 0.28], error 8.91 [7.33, 10.59] points). GPT-6.3's BCC with the same frames was higher by 0.48 [0.09, 0.81]. One small model with one setting does not show what larger open models can do.
+
+\section{Memorised ratings}
+
+The paper's Supplementary Table~S5 lists five tests. These are further details.
+
+\paragraph{Totals on the raters' mean.} A recalled rating would put a model's total on the raters' mean. For GPT-6.3, 9 of 126 totals lay within half a point of it, and 13.4 were expected from its ordinary error. If 10\% of the ratings had been recalled, 24.7 would be expected. Without the 21 videos whose total lay within one point of the raters' mean, BCC was 0.40 [0.19, 0.58] instead of 0.38.
+
+\paragraph{Gemini's near miss.} For Gemini 17 totals lay within half a point and 9.7 were expected ($p = 0.0104$, just above the limit of 0.01). We looked at these after seeing the result. Thirteen of the 17 were videos that the raters had scored below 16, where Gemini was accurate on average, while it scored strong performances far too low. A linear regression describes such errors poorly. With a quadratic regression 12.5 matches were expected ($p = 0.10$), and with a spread that also changes with the level 13.1 ($p = 0.14$). With a linear regression and a changing spread 9.3 were expected ($p = 0.007$). A recalled rating would land on the half point nearest to the raters' mean, which is never more than a sixth of a point away. Five of the 17 did, and 7 would be expected by chance. Without the 33 videos whose total lay within one point of the raters' mean, Gemini's BCC was still 0.38.
+
+\paragraph{Blurred identifier.} GPT-6.3's scores moved by 0.72 [0.50, 0.95] points when the identifier was blurred, and by 0.65 [0.50, 0.85] when ten videos were simply scored twice. Its BCC did not change (difference 0.00 [$-0.13$, 0.16]). Gemini's BCC fell by 0.15 [$-0.05$, 0.34].
+
+\paragraph{The identifiers.} Across all 314 videos the four characters of an identifier predicted the training status in 61\% of the cases (50\% by chance) and the teaching method in 29\% (33\% by chance).
+
+None of this can show that a model had not seen the videos.
+
+\section{An older model built on instrument tracks}
+
+Earlier in the project we had built a prediction from features of the instrument tracks, some of which measure speed directly, such as the seconds per stitch. On 43 test videos it correlated with the raters at 0.93 [0.89, 0.96] and was off by 2.35 [1.87, 2.85] points. Its BCC was only 0.08 [$-0.27$, 0.41], against 0.49 [0.20, 0.66] for GPT-6.3 on the same videos (difference 0.41 [$-0.07$, 0.81]). The archived predictions come from cross-validation over all 314 videos, and we could not confirm that the test videos were kept apart during its development.
+
+\section{Development runs}
+
+On the ten development videos GPT-6.3 was off by 3.8 points with high effort and the request for counts (US\$0.79 per video), by 4.4 without the counts and by 4.8 with medium effort (US\$0.36). Six of these videos were also scored mirrored and recoloured. The error was 5.3 points, against 4.4 for the same videos unaltered. This cannot tell memory from the effect of altering a video, so we did not use it.
+\end{document}

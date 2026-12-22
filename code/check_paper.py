@@ -1,4 +1,4 @@
-﻿"""Fast offline checks, including a held-out-label perturbation test with --features."""
+"""Fast offline checks, including a held-out-label perturbation test with --features."""
 from argparse import ArgumentParser
 import json
 import numpy as np

@@ -1,4 +1,4 @@
-﻿"""Group-disjoint outer predictions. A single eigendecomposition evaluates all penalties."""
+"""Group-disjoint outer predictions. A single eigendecomposition evaluates all penalties."""
 import numpy as np
 from merge_labels import design
 

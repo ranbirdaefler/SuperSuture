@@ -1,0 +1,374 @@
+{
+ "task_seen": "A medical student places five simple interrupted 5-0 monofilament nylon sutures (including loading a second suture packet) from left to right along a linear horizontal incision on a pinned synthetic practice pad using a needle driver, forceps, and suture scissors.",
+ "observations": [
+  {
+   "t_start": 0.8,
+   "t_end": 14.4,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Drives stitch 1 far-to-near across both wound edges in a single pass while the left-hand forceps hover passively ~1 cm to the left without ever grasping, everting, or stabilizing either tissue edge.",
+   "x": 0.42,
+   "y": 0.49
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 13.6,
+   "item": "RESPECT",
+   "valence": "negative",
+   "finding": "Levers the needle driver handle steeply upward to push the needle through unsupported wound margins, tenting and deforming the pad surface around the incision.",
+   "x": 0.44,
+   "y": 0.47
+  },
+  {
+   "t_start": 15.2,
+   "t_end": 16.8,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Clamps near the sharp tip of the exiting needle and pulls it straight toward the lower-left rather than rotating it smoothly along the arc of the needle.",
+   "x": 0.43,
+   "y": 0.49
+  },
+  {
+   "t_start": 21.6,
+   "t_end": 26.4,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "Forms a controlled double-wrap first throw on knot 1 with an appropriate ~3 cm short tail and crosses hands properly (long strand pulled up/far, short tail pulled down/near) to approximate the edges cleanly.",
+   "x": 0.44,
+   "y": 0.48
+  },
+  {
+   "t_start": 27.6,
+   "t_end": 38.8,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Resets the left hand back to the lower-left quadrant before throws 2 and 3 of knot 1, wraps over the driver, and pulls in the exact same direction as throw 1 (long strand up, short tail down), stacking non-square slip throws.",
+   "x": 0.44,
+   "y": 0.51
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 45.3,
+   "item": "SUTURE",
+   "valence": "positive",
+   "finding": "Retains the forceps in the left hand while transferring the locked needle driver to hold gentle upward tension on the tail, trimming both strands cleanly to ~3–4 mm.",
+   "x": 0.43,
+   "y": 0.46
+  },
+  {
+   "t_start": 47.3,
+   "t_end": 53.3,
+   "item": "FLOW",
+   "valence": "negative",
+   "finding": "Moves both hands completely off-screen below the frame for ~6 seconds to reload the needle rather than reloading in-situ with instruments on the field.",
+   "x": 0.5,
+   "y": 0.92
+  },
+  {
+   "t_start": 60.0,
+   "t_end": 71.2,
+   "item": "RESPECT",
+   "valence": "negative",
+   "finding": "Drives stitch 2 far-to-near across unstabilized wound edges while keeping the forceps motionless in mid-air nearby, requiring prolonged pushing force against the tissue.",
+   "x": 0.45,
+   "y": 0.47
+  },
+  {
+   "t_start": 79.2,
+   "t_end": 83.2,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Allows the double wrap on throw 1 of knot 2 to slip off the tip of the needle driver, losing the loop and requiring re-pinching and re-wrapping.",
+   "x": 0.37,
+   "y": 0.57
+  },
+  {
+   "t_start": 88.0,
+   "t_end": 103.3,
+   "item": "KNOWLEDGE",
+   "valence": "negative",
+   "finding": "Repeats the identical non-alternating pull direction (left hand up, needle driver down) on throws 2 and 3 of knot 2, indicating a systematic misconception of square-knot mechanics.",
+   "x": 0.45,
+   "y": 0.5
+  },
+  {
+   "t_start": 111.3,
+   "t_end": 116.7,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Releases the needle after tying stitch 2 and spends another ~5.5 seconds off-camera reloading the needle driver before beginning stitch 3.",
+   "x": 0.5,
+   "y": 0.92
+  },
+  {
+   "t_start": 120.0,
+   "t_end": 131.2,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Hesitates and repeatedly repositions the needle tip above the upper entry point of stitch 3 for ~11 seconds without engaging the forceps to stabilize the target edge.",
+   "x": 0.46,
+   "y": 0.46
+  },
+  {
+   "t_start": 137.2,
+   "t_end": 143.6,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Fails to clear both wound margins in one grasp on stitch 3, opening the jaws mid-bite at 137.6s to regrasp closer to the swage before pushing out and clamping the tip.",
+   "x": 0.46,
+   "y": 0.48
+  },
+  {
+   "t_start": 155.3,
+   "t_end": 165.3,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Pulls throws 2 and 3 of knot 3 in the same non-alternating vertical direction (long strand up, short tail down) as throw 1.",
+   "x": 0.46,
+   "y": 0.5
+  },
+  {
+   "t_start": 170.0,
+   "t_end": 176.0,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Cuts the long strand of stitch 3 without controlling the needle end, allowing the bare needle and remaining suture to fall loose onto the lower drape before retrieving it by the thread.",
+   "x": 0.31,
+   "y": 0.8
+  },
+  {
+   "t_start": 182.0,
+   "t_end": 203.6,
+   "item": "MOTION",
+   "valence": "negative",
+   "finding": "Spends ~21 seconds pushing and rocking the needle across unsupported tissue on stitch 4, lifting the driver handle awkwardly and opening the jaws for a mid-bite regrasp at 195.2s.",
+   "x": 0.47,
+   "y": 0.47
+  },
+  {
+   "t_start": 227.3,
+   "t_end": 230.0,
+   "item": "FLOW",
+   "valence": "positive",
+   "finding": "Adapts smoothly when the suture strand grows short after knot 4 by leaving the locked needle driver resting on the short tail to maintain tension while trimming both strands with scissors.",
+   "x": 0.47,
+   "y": 0.48
+  },
+  {
+   "t_start": 231.3,
+   "t_end": 233.3,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Leaves the used bare needle from the first suture lying exposed on the left side of the drape adjacent to the forceps for the remainder of the task.",
+   "x": 0.3,
+   "y": 0.38
+  },
+  {
+   "t_start": 233.3,
+   "t_end": 238.0,
+   "item": "KNOWLEDGE",
+   "valence": "positive",
+   "finding": "Loads the fresh 5-0 Ethilon needle directly from a pre-opened packet using the needle driver with good no-touch sharps technique and places the packet neatly out of the working area.",
+   "x": 0.33,
+   "y": 0.62
+  },
+  {
+   "t_start": 238.8,
+   "t_end": 251.6,
+   "item": "INSTRUMENT",
+   "valence": "negative",
+   "finding": "Picks up and holds the forceps upside-down (rounded butt end pointing toward the incision, open tips protruding below the palm) throughout stitch 5, and performs another mid-bite needle regrasp at 246.4s.",
+   "x": 0.47,
+   "y": 0.52
+  },
+  {
+   "t_start": 254.0,
+   "t_end": 288.7,
+   "item": "SUTURE",
+   "valence": "negative",
+   "finding": "Leaves an excessively long ~7 cm tail on stitch 5; slips off the tail during throw 3 (273.0–275.3s), then grasps mid-tail and pulls a folded bow-loop into the knot (277.3–281.3s), requiring a fourth corrective throw grasping the tail tip.",
+   "x": 0.5,
+   "y": 0.54
+  },
+  {
+   "t_start": 297.0,
+   "t_end": 301.3,
+   "item": "FINAL_QUALITY",
+   "valence": "positive",
+   "finding": "The five completed stitches are parallel, evenly spaced ~3–4 mm apart horizontally, trimmed to uniform tail lengths, and approximate the closed left portion of the incision without gapping.",
+   "x": 0.46,
+   "y": 0.48
+  },
+  {
+   "t_start": 297.0,
+   "t_end": 301.3,
+   "item": "FINAL_QUALITY",
+   "valence": "negative",
+   "finding": "Vertical bite sizes vary noticeably (stitch 1 narrow versus stitches 3 and 5 wide on the lower edge), all five monofilament knots consist of non-square throws, and more than half of the incision remains unclosed at 5 minutes.",
+   "x": 0.52,
+   "y": 0.48
+  },
+  {
+   "t_start": 1.0,
+   "t_end": 300.0,
+   "item": "PERFORMANCE",
+   "valence": "negative",
+   "finding": "Demonstrates calm composure and steady left-to-right workflow across five stitches, but overall technical execution remains below clinical competence due to absent forceps use, backward single-bite needle levering, and non-square knot tying.",
+   "x": 0.46,
+   "y": 0.48
+  }
+ ],
+ "counts": {
+  "sutures_started": 5,
+  "sutures_completed": 5,
+  "knots_tied": 5,
+  "needle_regrasps_estimate": 8,
+  "dropped_needle_or_thread": 2
+ },
+ "osats": {
+  "RESPECT": {
+   "score": 2.5,
+   "rationale": "The student avoids crushing tissue with forceps and applies controlled, non-strangulating tension when laying down throws, causing no gross tearing of the pad. However, omitting forceps counter-traction on every stitch forces repeated pushing, rocking, and upward handle levering against unsupported wound margins (visibly tenting the pad), and exiting needles are pulled out straight rather than along their curve.",
+   "evidence_t": [
+    8.8,
+    15.6,
+    60.0,
+    137.2,
+    189.0
+   ]
+  },
+  "MOTION": {
+   "score": 2.5,
+   "rationale": "Completing five interrupted stitches plus a suture-packet transition in 5 minutes reflects a reasonable baseline tempo, but economy of movement is reduced by 15–22 second unsupported needle drives, mid-bite regrasps on stitches 3–5, three off-camera reloading pauses, unnecessary hand resets before every knot throw, and 16 seconds spent resolving a bow-loop on knot 5.",
+   "evidence_t": [
+    47.3,
+    111.3,
+    120.0,
+    182.0,
+    273.0
+   ]
+  },
+  "INSTRUMENT": {
+   "score": 2.0,
+   "rationale": "While scissor trimming and loading the second needle from its packet with the needle driver are well controlled, forceps handling is non-functional throughout: the forceps hover passively without stabilizing tissue on stitches 1–4 and are held completely upside-down by the butt end during stitch 5. Driving every bite far-to-near also induces awkward wrist abduction, mid-bite regrasps, tip-clamping on extraction, and loose bare needles left on the drape.",
+   "evidence_t": [
+    0.8,
+    15.2,
+    137.6,
+    171.2,
+    232.0,
+    240.0
+   ]
+  },
+  "SUTURE": {
+   "score": 2.0,
+   "rationale": "Initial tail length (~3 cm) and first-throw tension are well managed on stitches 1–4, but every knot fails to alternate hand-crossing directions on throws 2 and 3—producing stacked slip/granny throws rather than square knots. Suture control also lapses when wraps slip off the driver on knot 2 and when an overly long ~7 cm tail on knot 5 leads to a dropped tail and a pulled-through bow-loop.",
+   "evidence_t": [
+    21.6,
+    27.6,
+    80.8,
+    155.3,
+    254.0,
+    277.3
+   ]
+  },
+  "FLOW": {
+   "score": 2.5,
+   "rationale": "The student progresses methodically from left to right with a consistent stitch routine and transitions seamlessly to a pre-opened backup suture packet after stitch 4 without hesitation. Flow is held below a 3 by repeated 5–6 second off-screen pauses to reload the needle, prolonged stalls pushing through unstabilized tissue, and the knot 5 tangle.",
+   "evidence_t": [
+    47.3,
+    111.3,
+    120.0,
+    227.3,
+    233.3,
+    273.0
+   ]
+  },
+  "KNOWLEDGE": {
+   "score": 2.5,
+   "rationale": "The student clearly knows the macro sequence of simple interrupted closure, proper no-touch needle loading from a packet, surgeon's first throw, and tail trimming without needing prompts. However, two core technical principles—using forceps for tissue stabilization/counter-traction and alternating pull directions to lock square throws—are consistently absent.",
+   "evidence_t": [
+    0.8,
+    28.4,
+    88.0,
+    233.3,
+    240.0
+   ]
+  },
+  "PERFORMANCE": {
+   "score": 2.0,
+   "rationale": "This is a composed, organized novice performance that rises well above very poor (1) by completing five neat-looking stitches and a safe packet reload, but falls clearly short of clinical competence (3) due to non-use/inversion of the forceps, backward far-to-near needle levering, and non-square monofilament knots.",
+   "evidence_t": [
+    0.8,
+    27.6,
+    137.6,
+    233.3,
+    240.0,
+    277.3
+   ]
+  },
+  "FINAL_QUALITY": {
+   "score": 2.5,
+   "rationale": "The five placed sutures exhibit neat horizontal spacing, parallel alignment, consistent ~3–4 mm cut tails, and good edge apposition along the left ~40% of the wound. Quality is lowered by uneven vertical bite widths (stitch 1 small versus stitches 3 and 5 wide), un-squared slip knots in monofilament nylon sitting on the incision margin, and >50% of the incision remaining open at time expiration.",
+   "evidence_t": [
+    45.0,
+    174.0,
+    297.0,
+    300.0
+   ]
+  }
+ },
+ "grs": 18.5,
+ "confidence": "high",
+ "coaching": [
+  {
+   "priority": 1,
+   "issue": "Forceps are never used to stabilize or evert the wound edges during needle passage (and are held upside-down on stitch 5), while driving far-to-near in one unsupported bite causes tissue tenting, slow passage, and mid-bite regrasps.",
+   "evidence_t": [
+    1.2,
+    8.8,
+    60.0,
+    137.6,
+    195.2,
+    240.0
+   ],
+   "what_to_do": "Switch to a standard forehand near-to-far two-bite drill: hold forceps upright in a pencil grip and make it a rule that the needle cannot pierce tissue until the forceps actively stabilize/evert the target edge; enter at 90 degrees and rotate your wrist from pronation to supination along the needle's curve."
+  },
+  {
+   "priority": 2,
+   "issue": "After crossing hands properly on throw 1, you reset your left hand down and pull every subsequent throw in the exact same direction (long strand up, short tail down), creating slip/granny knots instead of square knots.",
+   "evidence_t": [
+    25.2,
+    28.4,
+    32.0,
+    88.0,
+    155.3,
+    266.7
+   ],
+   "what_to_do": "Practice slow instrument ties with two-colored cord keeping the needle driver strictly between the two strands: when throw 1 ends with your left hand far (up) and the tail near (down), leave your left hand far, place the driver in the middle, wrap, grab the near tail, and pull it far (up) while pulling your left hand near (down)."
+  },
+  {
+   "priority": 3,
+   "issue": "Leaving an overly long ~7 cm tail on stitch 5 and grasping mid-tail pulls a folded bow-loop into the knot, and slack on the long strand lets wraps slip off the driver tip.",
+   "evidence_t": [
+    80.8,
+    254.0,
+    273.0,
+    277.3
+   ],
+   "what_to_do": "Draw every stitch through until a consistent 2–3 cm tail remains before wrapping, maintain light tension on the long strand toward the driver box-lock so loops cannot slide off the jaws, and always clamp the very tip of the short tail so it clears the loop completely."
+  },
+  {
+   "priority": 4,
+   "issue": "Dropping the needle after each extraction to reload off-camera wastes 5–6 seconds per stitch, and severed needles are left exposed on the working drape.",
+   "evidence_t": [
+    47.3,
+    111.3,
+    171.2,
+    232.0
+   ],
+   "what_to_do": "Practice in-situ no-touch reloading: as the needle exits the tissue, stabilize the tissue or needle body with your forceps and grasp the needle two-thirds back from the tip (not the sharp point) with the needle driver so it is immediately ready, and park retired needles directly onto the suture packet foam."
+  }
+ ],
+ "how_i_looked": "I first scanned the entire 301.7-second video at 0.25 fps to map all five suture cycles and the packet switch, then reviewed the full clip in five 60-second windows at 1.5 fps, and finally inspected needle passes, knot-tying sequences (knots 1, 2, and 5), and cutting transitions at 2.5–3.0 fps to count jaw openings, dropped loops, and hand-crossing directions. The most decisive cues were the completely passive left-hand forceps (culminating in holding them upside-down by the butt end during stitch 5), the repeated non-alternating pull direction on throws 2 and 3 across all five knots, and awkward far-to-near handle levering, balanced against steady overall workflow, neat no-touch packet loading at 3:53, and even horizontal stitch spacing. Because both hands moved below the bottom edge of the frame during needle reloads after stitches 1–3, I could not verify whether the student touched the needle with their fingers off-camera, and the flat overhead angle on thin white foam prevented direct assessment of subsurface bite depth symmetry, dermal eversion, and physical knot-slip resistance."
+}

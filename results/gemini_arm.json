@@ -1,0 +1,1070 @@
+{
+ "description": "Addendum J: Gemini 4 Carbon and GPT-6.3 Astra, 95% percentile intervals from the 10,000 student resamples of paper_numbers.py (seed 20261219)",
+ "model": "gemini-4-carbon, thinking level high",
+ "V": {
+  "one_rater.matched": {
+   "value": 0.41340766390473327,
+   "ci_low": 0.29058128679689094,
+   "ci_high": 0.5114834011927113,
+   "valid_draws": 10000
+  },
+  "gpt.partial": {
+   "value": 0.38426225050521856,
+   "ci_low": 0.1914307783958388,
+   "ci_high": 0.546258037515702,
+   "valid_draws": 10000
+  },
+  "gpt.count_only": {
+   "value": 0.5348808028400377,
+   "ci_low": 0.35279617133983154,
+   "ci_high": 0.6766036411758773,
+   "valid_draws": 10000
+  },
+  "gpt.test_split": {
+   "value": 0.48804777165448915,
+   "ci_low": 0.21105514467713854,
+   "ci_high": 0.645871606300159,
+   "valid_draws": 10000
+  },
+  "gpt.replication": {
+   "value": 0.3171306323947968,
+   "ci_low": 0.06731816651194802,
+   "ci_high": 0.5369041929194482,
+   "valid_draws": 10000
+  },
+  "gpt.test.quadratic_kappa": {
+   "value": 0.7793357933579336,
+   "ci_low": 0.6742676476490505,
+   "ci_high": 0.8758434547908233,
+   "valid_draws": 10000
+  },
+  "gpt.test.r": {
+   "value": 0.9130810280866066,
+   "ci_low": 0.8849570277138984,
+   "ci_high": 0.9436072586849584,
+   "valid_draws": 10000
+  },
+  "gpt.test.rho": {
+   "value": 0.9219911086128258,
+   "ci_low": 0.866792839136073,
+   "ci_high": 0.9483244299604833,
+   "valid_draws": 10000
+  },
+  "gpt.test.mae": {
+   "value": 3.155797101449276,
+   "ci_low": 2.5724637681159415,
+   "ci_high": 3.757246376811594,
+   "valid_draws": 10000
+  },
+  "gpt.test.bias": {
+   "value": 1.221014492753623,
+   "ci_low": 0.37681159420289845,
+   "ci_high": 2.116032608695651,
+   "valid_draws": 10000
+  },
+  "gpt.test.slope": {
+   "value": 0.6162902219877383,
+   "ci_low": 0.5183914088293604,
+   "ci_high": 0.708333515752549,
+   "valid_draws": 10000
+  },
+  "gpt.test.accuracy": {
+   "value": 0.717391304347826,
+   "ci_low": 0.5869565217391305,
+   "ci_high": 0.8478260869565217,
+   "valid_draws": 10000
+  },
+  "gpt.test.macro_f1": {
+   "value": 0.6526259287510241,
+   "ci_low": 0.49384707287933094,
+   "ci_high": 0.7974980930587338,
+   "valid_draws": 10000
+  },
+  "gpt.test.f1_n": {
+   "value": 0.5263157894736842,
+   "ci_low": 0.2,
+   "ci_high": 0.7692307692307693,
+   "valid_draws": 10000
+  },
+  "gpt.test.f1_i": {
+   "value": 0.5185185185185185,
+   "ci_low": 0.25,
+   "ci_high": 0.7407407407407407,
+   "valid_draws": 10000
+  },
+  "gpt.test.f1_p": {
+   "value": 0.9130434782608695,
+   "ci_low": 0.8181818181818182,
+   "ci_high": 0.9795918367346939,
+   "valid_draws": 10000
+  },
+  "gpt.test.count_only": {
+   "value": 0.6475724033252789,
+   "ci_low": 0.3548892139231178,
+   "ci_high": 0.7844911339897455,
+   "valid_draws": 10000
+  },
+  "gpt.matched": {
+   "value": 0.3654918100610682,
+   "ci_low": 0.18794902214519532,
+   "ci_high": 0.5147692808089922,
+   "valid_draws": 10000
+  },
+  "gpt.quadratic_kappa": {
+   "value": 0.7436759242879887,
+   "ci_low": 0.6676609244596002,
+   "ci_high": 0.8126526468923068,
+   "valid_draws": 10000
+  },
+  "gpt.r": {
+   "value": 0.8950606614505452,
+   "ci_low": 0.8695784398577897,
+   "ci_high": 0.9188890719937219,
+   "valid_draws": 10000
+  },
+  "gpt.rho": {
+   "value": 0.8963851347559206,
+   "ci_low": 0.8568729327179115,
+   "ci_high": 0.9249316991994908,
+   "valid_draws": 10000
+  },
+  "gpt.mae": {
+   "value": 3.441798941798942,
+   "ci_low": 3.074041005291005,
+   "ci_high": 3.8174603174603177,
+   "valid_draws": 10000
+  },
+  "gpt.bias": {
+   "value": 1.6772486772486768,
+   "ci_low": 1.070072751322751,
+   "ci_high": 2.272519841269841,
+   "valid_draws": 10000
+  },
+  "gpt.slope": {
+   "value": 0.644808413778458,
+   "ci_low": 0.5913519748460555,
+   "ci_high": 0.6966759009276178,
+   "valid_draws": 10000
+  },
+  "gpt.accuracy": {
+   "value": 0.6587301587301587,
+   "ci_low": 0.5714285714285714,
+   "ci_high": 0.7380952380952381,
+   "valid_draws": 10000
+  },
+  "gpt.macro_f1": {
+   "value": 0.6269419862340216,
+   "ci_low": 0.5335716286671406,
+   "ci_high": 0.7142349904881441,
+   "valid_draws": 10000
+  },
+  "gpt.f1_n": {
+   "value": 0.6666666666666666,
+   "ci_low": 0.5245901639344263,
+   "ci_high": 0.7837837837837838,
+   "valid_draws": 10000
+  },
+  "gpt.f1_i": {
+   "value": 0.4,
+   "ci_low": 0.24615384615384617,
+   "ci_high": 0.5476190476190477,
+   "valid_draws": 10000
+  },
+  "gpt.f1_p": {
+   "value": 0.8141592920353983,
+   "ci_low": 0.7428571428571429,
+   "ci_high": 0.8771929824561403,
+   "valid_draws": 10000
+  },
+  "gemini.partial": {
+   "value": 0.380093944063068,
+   "ci_low": 0.2007760803471928,
+   "ci_high": 0.5393575040546982,
+   "valid_draws": 10000
+  },
+  "gemini.count_only": {
+   "value": 0.4998400656669929,
+   "ci_low": 0.3407700912722428,
+   "ci_high": 0.6413222545559423,
+   "valid_draws": 10000
+  },
+  "gemini.test_split": {
+   "value": 0.5364703130365789,
+   "ci_low": 0.28248080218848076,
+   "ci_high": 0.7154824121715025,
+   "valid_draws": 10000
+  },
+  "gemini.replication": {
+   "value": 0.3060680585823335,
+   "ci_low": 0.07555074585516294,
+   "ci_high": 0.5223300714406476,
+   "valid_draws": 10000
+  },
+  "gemini.test.quadratic_kappa": {
+   "value": 0.4597864768683274,
+   "ci_low": 0.34285714285714286,
+   "ci_high": 0.5686424494603223,
+   "valid_draws": 10000
+  },
+  "gemini.test.r": {
+   "value": 0.8730853205254511,
+   "ci_low": 0.8053616817395601,
+   "ci_high": 0.9250931991673303,
+   "valid_draws": 10000
+  },
+  "gemini.test.rho": {
+   "value": 0.8803167964933605,
+   "ci_low": 0.7999540462390549,
+   "ci_high": 0.927101086598773,
+   "valid_draws": 10000
+  },
+  "gemini.test.mae": {
+   "value": 6.663043478260869,
+   "ci_low": 5.855072463768117,
+   "ci_high": 7.471014492753624,
+   "valid_draws": 10000
+  },
+  "gemini.test.bias": {
+   "value": -6.322463768115943,
+   "ci_low": -7.282608695652174,
+   "ci_high": -5.333333333333334,
+   "valid_draws": 10000
+  },
+  "gemini.test.slope": {
+   "value": 0.35950296312838037,
+   "ci_low": 0.3006109279766365,
+   "ci_high": 0.4137578953865718,
+   "valid_draws": 10000
+  },
+  "gemini.test.accuracy": {
+   "value": 0.41304347826086957,
+   "ci_low": 0.30434782608695654,
+   "ci_high": 0.5217391304347826,
+   "valid_draws": 10000
+  },
+  "gemini.test.macro_f1": {
+   "value": 0.3630100688924218,
+   "ci_low": 0.2752726201002063,
+   "ci_high": 0.44137596899224807,
+   "valid_draws": 10000
+  },
+  "gemini.test.f1_n": {
+   "value": 0.7647058823529411,
+   "ci_low": 0.6,
+   "ci_high": 0.8947368421052632,
+   "valid_draws": 10000
+  },
+  "gemini.test.f1_i": {
+   "value": 0.32432432432432434,
+   "ci_low": 0.12903225806451613,
+   "ci_high": 0.4878048780487805,
+   "valid_draws": 10000
+  },
+  "gemini.test.f1_p": {
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "valid_draws": 10000
+  },
+  "gemini.test.count_only": {
+   "value": 0.6658880606200944,
+   "ci_low": 0.4273457147247019,
+   "ci_high": 0.808791877502892,
+   "valid_draws": 10000
+  },
+  "gemini.matched": {
+   "value": 0.3566433888077434,
+   "ci_low": 0.19399412280789644,
+   "ci_high": 0.5020225340471892,
+   "valid_draws": 10000
+  },
+  "gemini.quadratic_kappa": {
+   "value": 0.5176908752327747,
+   "ci_low": 0.44031563048449973,
+   "ci_high": 0.5911541976341574,
+   "valid_draws": 10000
+  },
+  "gemini.r": {
+   "value": 0.8585026987062753,
+   "ci_low": 0.8160740124113726,
+   "ci_high": 0.8948267582515606,
+   "valid_draws": 10000
+  },
+  "gemini.rho": {
+   "value": 0.8447745222501857,
+   "ci_low": 0.7863022676190304,
+   "ci_high": 0.8905361911917656,
+   "valid_draws": 10000
+  },
+  "gemini.mae": {
+   "value": 5.656084656084657,
+   "ci_low": 5.116369047619048,
+   "ci_high": 6.201058201058201,
+   "valid_draws": 10000
+  },
+  "gemini.bias": {
+   "value": -5.21957671957672,
+   "ci_low": -5.813492063492064,
+   "ci_high": -4.630919312169313,
+   "valid_draws": 10000
+  },
+  "gemini.slope": {
+   "value": 0.3787016555031543,
+   "ci_low": 0.3429871534693075,
+   "ci_high": 0.4144987775725892,
+   "valid_draws": 10000
+  },
+  "gemini.accuracy": {
+   "value": 0.5317460317460317,
+   "ci_low": 0.4603174603174603,
+   "ci_high": 0.6031746031746031,
+   "valid_draws": 10000
+  },
+  "gemini.macro_f1": {
+   "value": 0.4435294117647059,
+   "ci_low": 0.3943516870582304,
+   "ci_high": 0.48835784799356635,
+   "valid_draws": 10000
+  },
+  "gemini.f1_n": {
+   "value": 0.86,
+   "ci_low": 0.7920792079207921,
+   "ci_high": 0.9215686274509803,
+   "valid_draws": 10000
+  },
+  "gemini.f1_i": {
+   "value": 0.47058823529411764,
+   "ci_low": 0.3571251768033947,
+   "ci_high": 0.5740740740740741,
+   "valid_draws": 10000
+  },
+  "gemini.f1_p": {
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "valid_draws": 10000
+  },
+  "status_count.partial": {
+   "value": 0.08499370138049474,
+   "ci_low": -0.14199572666249669,
+   "ci_high": 0.2912435231420269,
+   "valid_draws": 10000
+  },
+  "status_count.count_only": {
+   "value": 0.5058935731835225,
+   "ci_low": 0.2977448818216721,
+   "ci_high": 0.6649071716400505,
+   "valid_draws": 10000
+  },
+  "status_count.test_split": {
+   "value": 0.05658023693212467,
+   "ci_low": -0.323932638871488,
+   "ci_high": 0.47399105583057216,
+   "valid_draws": 9999
+  },
+  "status_count.replication": {
+   "value": 0.14918231527981454,
+   "ci_low": -0.0916174204986769,
+   "ci_high": 0.33247791536340293,
+   "valid_draws": 10000
+  },
+  "status_count.test.quadratic_kappa": {
+   "value": 0.9008009858287123,
+   "ci_low": 0.8301533234859675,
+   "ci_high": 0.9601443720963568,
+   "valid_draws": 10000
+  },
+  "status_count.test.r": {
+   "value": 0.9366925946860243,
+   "ci_low": 0.8987609823498444,
+   "ci_high": 0.9683511812525889,
+   "valid_draws": 10000
+  },
+  "status_count.test.rho": {
+   "value": 0.9182479651142379,
+   "ci_low": 0.8422259710567842,
+   "ci_high": 0.9634356738903647,
+   "valid_draws": 10000
+  },
+  "status_count.test.mae": {
+   "value": 2.148070888517637,
+   "ci_low": 1.6907633122168795,
+   "ci_high": 2.6310028756676624,
+   "valid_draws": 10000
+  },
+  "status_count.test.bias": {
+   "value": -0.6275571206500395,
+   "ci_low": -1.4750669132516092,
+   "ci_high": 0.26130237237923604,
+   "valid_draws": 10000
+  },
+  "status_count.test.slope": {
+   "value": 0.8460620783272964,
+   "ci_low": 0.7742220092901486,
+   "ci_high": 0.9305798075366843,
+   "valid_draws": 10000
+  },
+  "status_count.test.accuracy": {
+   "value": 0.8478260869565217,
+   "ci_low": 0.7391304347826086,
+   "ci_high": 0.9347826086956522,
+   "valid_draws": 10000
+  },
+  "status_count.test.macro_f1": {
+   "value": 0.8124071935324203,
+   "ci_low": 0.6787418779828647,
+   "ci_high": 0.9213365539452495,
+   "valid_draws": 10000
+  },
+  "status_count.test.f1_n": {
+   "value": 0.896551724137931,
+   "ci_low": 0.75,
+   "ci_high": 1.0,
+   "valid_draws": 10000
+  },
+  "status_count.test.f1_i": {
+   "value": 0.631578947368421,
+   "ci_low": 0.3157894736842105,
+   "ci_high": 0.8571428571428571,
+   "valid_draws": 10000
+  },
+  "status_count.test.f1_p": {
+   "value": 0.9090909090909091,
+   "ci_low": 0.8095238095238095,
+   "ci_high": 0.9787234042553191,
+   "valid_draws": 10000
+  },
+  "status_count.test.count_only": {
+   "value": 0.5377356853178336,
+   "ci_low": 0.11072158375102722,
+   "ci_high": 0.793236953851781,
+   "valid_draws": 9999
+  },
+  "status_count.matched": {
+   "value": 0.07281556701367907,
+   "ci_low": -0.11882293932507842,
+   "ci_high": 0.2573326353581142,
+   "valid_draws": 10000
+  },
+  "status_count.quadratic_kappa": {
+   "value": 0.872151108335935,
+   "ci_low": 0.817391304347826,
+   "ci_high": 0.9202947086403215,
+   "valid_draws": 10000
+  },
+  "status_count.r": {
+   "value": 0.9160123728047598,
+   "ci_low": 0.8910215075089689,
+   "ci_high": 0.9380804537570164,
+   "valid_draws": 10000
+  },
+  "status_count.rho": {
+   "value": 0.8978938372830884,
+   "ci_low": 0.8608829829260054,
+   "ci_high": 0.9267550865761743,
+   "valid_draws": 10000
+  },
+  "status_count.mae": {
+   "value": 2.502215127478057,
+   "ci_low": 2.207901770568004,
+   "ci_high": 2.8144347998282666,
+   "valid_draws": 10000
+  },
+  "status_count.bias": {
+   "value": -0.06905005561195039,
+   "ci_low": -0.7013070964960569,
+   "ci_high": 0.5727243854275147,
+   "valid_draws": 10000
+  },
+  "status_count.slope": {
+   "value": 0.8062589850637523,
+   "ci_low": 0.7639276475551776,
+   "ci_high": 0.8529836848408676,
+   "valid_draws": 10000
+  },
+  "status_count.accuracy": {
+   "value": 0.8174603174603174,
+   "ci_low": 0.753968253968254,
+   "ci_high": 0.873015873015873,
+   "valid_draws": 10000
+  },
+  "status_count.macro_f1": {
+   "value": 0.7697717152207737,
+   "ci_low": 0.6887309821820691,
+   "ci_high": 0.8443867366155501,
+   "valid_draws": 10000
+  },
+  "status_count.f1_n": {
+   "value": 0.9052631578947369,
+   "ci_low": 0.8372093023255814,
+   "ci_high": 0.96,
+   "valid_draws": 10000
+  },
+  "status_count.f1_i": {
+   "value": 0.5416666666666666,
+   "ci_low": 0.35555555555555557,
+   "ci_high": 0.7017543859649122,
+   "valid_draws": 10000
+  },
+  "status_count.f1_p": {
+   "value": 0.8623853211009175,
+   "ci_low": 0.7889908256880734,
+   "ci_high": 0.9243737117488505,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.partial": {
+   "value": 0.004168306442150549,
+   "ci_low": -0.19223117688705213,
+   "ci_high": 0.1901721845702529,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.count_only": {
+   "value": 0.03504073717304479,
+   "ci_low": -0.13068017967039303,
+   "ci_high": 0.18928815209351968,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test_split": {
+   "value": -0.048422541382089734,
+   "ci_low": -0.36832478422899634,
+   "ci_high": 0.19685008186181518,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.replication": {
+   "value": 0.011062573812463283,
+   "ci_low": -0.24768446451147225,
+   "ci_high": 0.25148653945400407,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.quadratic_kappa": {
+   "value": 0.31954931648960616,
+   "ci_low": 0.14927833940211388,
+   "ci_high": 0.4914853516556923,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.r": {
+   "value": 0.03999570756115556,
+   "ci_low": -0.01765623815383395,
+   "ci_high": 0.11950325139833214,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.rho": {
+   "value": 0.04167431211946537,
+   "ci_low": -0.028269933668206727,
+   "ci_high": 0.11455563819171574,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.mae": {
+   "value": -3.5072463768115933,
+   "ci_low": -4.616032608695653,
+   "ci_high": -2.3730978260869557,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.bias": {
+   "value": 7.543478260869566,
+   "ci_low": 6.9021739130434785,
+   "ci_high": 8.15217391304348,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.slope": {
+   "value": 0.25678725885935794,
+   "ci_low": 0.14964974997116132,
+   "ci_high": 0.36109931418154173,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.accuracy": {
+   "value": 0.3043478260869565,
+   "ci_low": 0.08695652173913049,
+   "ci_high": 0.5217391304347826,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.macro_f1": {
+   "value": 0.2896158598586023,
+   "ci_low": 0.09641017290752615,
+   "ci_high": 0.4767585853318407,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.f1_n": {
+   "value": -0.23839009287925694,
+   "ci_low": -0.5933062978955148,
+   "ci_high": 0.07146103896103846,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.f1_i": {
+   "value": 0.19419419419419415,
+   "ci_low": -0.13412223764278852,
+   "ci_high": 0.4952380952380952,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.f1_p": {
+   "value": 0.9130434782608695,
+   "ci_low": 0.8181818181818182,
+   "ci_high": 0.9795918367346939,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.test.count_only": {
+   "value": -0.018315657294815546,
+   "ci_low": -0.2855696912087577,
+   "ci_high": 0.17936790133862382,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.matched": {
+   "value": 0.0088484212533248,
+   "ci_low": -0.165772310027922,
+   "ci_high": 0.17337344154016146,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.quadratic_kappa": {
+   "value": 0.225985049055214,
+   "ci_low": 0.11734028329596663,
+   "ci_high": 0.33168620281516153,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.r": {
+   "value": 0.03655796274426992,
+   "ci_low": -0.00016703055836897452,
+   "ci_high": 0.07888029120340909,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.rho": {
+   "value": 0.051610612505734954,
+   "ci_low": 0.007050721636784387,
+   "ci_high": 0.10284770843125135,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.mae": {
+   "value": -2.214285714285715,
+   "ci_low": -2.91934523809524,
+   "ci_high": -1.5000000000000009,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.bias": {
+   "value": 6.896825396825397,
+   "ci_low": 6.484126984126983,
+   "ci_high": 7.317460317460318,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.slope": {
+   "value": 0.26610675827530367,
+   "ci_low": 0.2174193052334979,
+   "ci_high": 0.31370485748446864,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.accuracy": {
+   "value": 0.12698412698412698,
+   "ci_low": -0.007936507936507908,
+   "ci_high": 0.25396825396825395,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.macro_f1": {
+   "value": 0.18341257446931575,
+   "ci_low": 0.0724494439872011,
+   "ci_high": 0.2901930959636513,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.f1_n": {
+   "value": -0.19333333333333336,
+   "ci_low": -0.3512390267505357,
+   "ci_high": -0.053332842415316654,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.f1_i": {
+   "value": -0.07058823529411762,
+   "ci_low": -0.2606834488847757,
+   "ci_high": 0.11408352907858123,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.f1_p": {
+   "value": 0.8141592920353983,
+   "ci_low": 0.7428571428571429,
+   "ci_high": 0.8771929824561403,
+   "valid_draws": 10000
+  },
+  "agreement.r": {
+   "value": 0.8931898714744176,
+   "ci_low": 0.8627062722877075,
+   "ci_high": 0.9199571843864908,
+   "valid_draws": 10000
+  },
+  "agreement.beyond_count": {
+   "value": 0.489690041392038,
+   "ci_low": 0.3332917267614496,
+   "ci_high": 0.620074071713142,
+   "valid_draws": 10000
+  },
+  "videos": 126,
+  "students": 63,
+  "missing_videos": [],
+  "videos_with_one_score_for_all_items": 0,
+  "reading": [
+   "Gemini uses the items separately",
+   "the agreement beyond the count is not specific to GPT-6.3",
+   "the two models are not ranked"
+  ]
+ },
+ "W": {
+  "one_rater.matched": {
+   "value": 0.23468951789584644,
+   "ci_low": -0.05406579846599657,
+   "ci_high": 0.4340023690586156,
+   "valid_draws": 10000
+  },
+  "gpt.partial": {
+   "value": 0.6884811057439768,
+   "ci_low": 0.4300700738273425,
+   "ci_high": 0.7949509121063729,
+   "valid_draws": 10000
+  },
+  "gpt.count_only": {
+   "value": 0.7144073394190583,
+   "ci_low": 0.44508597634467517,
+   "ci_high": 0.8246103755348955,
+   "valid_draws": 10000
+  },
+  "gpt.matched": {
+   "value": 0.5902022432662847,
+   "ci_low": 0.34084288454006945,
+   "ci_high": 0.7096462290614975,
+   "valid_draws": 10000
+  },
+  "gpt.quadratic_kappa": {
+   "value": 0.6917349218168279,
+   "ci_low": 0.5806451612903227,
+   "ci_high": 0.7964601769911505,
+   "valid_draws": 10000
+  },
+  "gpt.r": {
+   "value": 0.8990931928092305,
+   "ci_low": 0.862251993792235,
+   "ci_high": 0.9332035813901435,
+   "valid_draws": 10000
+  },
+  "gpt.rho": {
+   "value": 0.9322316226115491,
+   "ci_low": 0.8759150399829783,
+   "ci_high": 0.9562832823851671,
+   "valid_draws": 10000
+  },
+  "gpt.mae": {
+   "value": 3.7028985507246377,
+   "ci_low": 3.097826086956522,
+   "ci_high": 4.297101449275361,
+   "valid_draws": 10000
+  },
+  "gpt.bias": {
+   "value": 1.9492753623188404,
+   "ci_low": 1.1340579710144925,
+   "ci_high": 2.793568840579709,
+   "valid_draws": 10000
+  },
+  "gpt.slope": {
+   "value": 0.544220943236585,
+   "ci_low": 0.44905006334899655,
+   "ci_high": 0.629723648056195,
+   "valid_draws": 10000
+  },
+  "gpt.accuracy": {
+   "value": 0.6086956521739131,
+   "ci_low": 0.4782608695652174,
+   "ci_high": 0.7391304347826086,
+   "valid_draws": 10000
+  },
+  "gpt.macro_f1": {
+   "value": 0.5059254471019177,
+   "ci_low": 0.3553924336533032,
+   "ci_high": 0.6549165120593692,
+   "valid_draws": 10000
+  },
+  "gpt.f1_n": {
+   "value": 0.35294117647058826,
+   "ci_low": 0.0,
+   "ci_high": 0.625,
+   "valid_draws": 10000
+  },
+  "gpt.f1_i": {
+   "value": 0.3076923076923077,
+   "ci_low": 0.08,
+   "ci_high": 0.5384615384615384,
+   "valid_draws": 10000
+  },
+  "gpt.f1_p": {
+   "value": 0.8571428571428571,
+   "ci_low": 0.759888888888889,
+   "ci_high": 0.9411764705882353,
+   "valid_draws": 10000
+  },
+  "gemini.partial": {
+   "value": 0.451354525382222,
+   "ci_low": 0.15946259386373393,
+   "ci_high": 0.6829084536414166,
+   "valid_draws": 10000
+  },
+  "gemini.count_only": {
+   "value": 0.6212795947627202,
+   "ci_low": 0.3540093871955084,
+   "ci_high": 0.8003611711657945,
+   "valid_draws": 10000
+  },
+  "gemini.matched": {
+   "value": 0.4426235968532269,
+   "ci_low": 0.1546169622938424,
+   "ci_high": 0.6492360128357292,
+   "valid_draws": 10000
+  },
+  "gemini.quadratic_kappa": {
+   "value": 0.586628324946082,
+   "ci_low": 0.507256392536282,
+   "ci_high": 0.6556357143868292,
+   "valid_draws": 10000
+  },
+  "gemini.r": {
+   "value": 0.8962726735530537,
+   "ci_low": 0.8326275244992684,
+   "ci_high": 0.9452127295356187,
+   "valid_draws": 10000
+  },
+  "gemini.rho": {
+   "value": 0.8971102375657255,
+   "ci_low": 0.821994507475254,
+   "ci_high": 0.9454403284436488,
+   "valid_draws": 10000
+  },
+  "gemini.mae": {
+   "value": 6.061594202898552,
+   "ci_low": 5.25715579710145,
+   "ci_high": 6.862409420289853,
+   "valid_draws": 10000
+  },
+  "gemini.bias": {
+   "value": -5.887681159420289,
+   "ci_low": -6.750000000000001,
+   "ci_high": -5.0,
+   "valid_draws": 10000
+  },
+  "gemini.slope": {
+   "value": 0.4352302218631811,
+   "ci_low": 0.3689019459390414,
+   "ci_high": 0.49797943077056206,
+   "valid_draws": 10000
+  },
+  "gemini.accuracy": {
+   "value": 0.45652173913043476,
+   "ci_low": 0.34782608695652173,
+   "ci_high": 0.5652173913043478,
+   "valid_draws": 10000
+  },
+  "gemini.macro_f1": {
+   "value": 0.4212394212394212,
+   "ci_low": 0.32592173101124505,
+   "ci_high": 0.5083835494533433,
+   "valid_draws": 10000
+  },
+  "gemini.f1_n": {
+   "value": 0.8484848484848485,
+   "ci_low": 0.6896551724137931,
+   "ci_high": 0.967741935483871,
+   "valid_draws": 10000
+  },
+  "gemini.f1_i": {
+   "value": 0.32432432432432434,
+   "ci_low": 0.125,
+   "ci_high": 0.5,
+   "valid_draws": 10000
+  },
+  "gemini.f1_p": {
+   "value": 0.09090909090909091,
+   "ci_low": 0.0,
+   "ci_high": 0.2608695652173913,
+   "valid_draws": 10000
+  },
+  "status_count.partial": {
+   "value": 0.05658023693212467,
+   "ci_low": -0.323932638871488,
+   "ci_high": 0.47399105583057216,
+   "valid_draws": 9999
+  },
+  "status_count.count_only": {
+   "value": 0.5377356853178336,
+   "ci_low": 0.11072158375102722,
+   "ci_high": 0.793236953851781,
+   "valid_draws": 9999
+  },
+  "status_count.matched": {
+   "value": 0.07999594384931812,
+   "ci_low": -0.21469834334957724,
+   "ci_high": 0.4164328754370119,
+   "valid_draws": 9999
+  },
+  "status_count.quadratic_kappa": {
+   "value": 0.9008009858287123,
+   "ci_low": 0.8301533234859675,
+   "ci_high": 0.9601443720963568,
+   "valid_draws": 10000
+  },
+  "status_count.r": {
+   "value": 0.9366925946860243,
+   "ci_low": 0.8987609823498444,
+   "ci_high": 0.9683511812525889,
+   "valid_draws": 10000
+  },
+  "status_count.rho": {
+   "value": 0.9182479651142379,
+   "ci_low": 0.8422259710567842,
+   "ci_high": 0.9634356738903647,
+   "valid_draws": 10000
+  },
+  "status_count.mae": {
+   "value": 2.148070888517637,
+   "ci_low": 1.6907633122168795,
+   "ci_high": 2.6310028756676624,
+   "valid_draws": 10000
+  },
+  "status_count.bias": {
+   "value": -0.6275571206500395,
+   "ci_low": -1.4750669132516092,
+   "ci_high": 0.26130237237923604,
+   "valid_draws": 10000
+  },
+  "status_count.slope": {
+   "value": 0.8460620783272964,
+   "ci_low": 0.7742220092901486,
+   "ci_high": 0.9305798075366843,
+   "valid_draws": 10000
+  },
+  "status_count.accuracy": {
+   "value": 0.8478260869565217,
+   "ci_low": 0.7391304347826086,
+   "ci_high": 0.9347826086956522,
+   "valid_draws": 10000
+  },
+  "status_count.macro_f1": {
+   "value": 0.8124071935324203,
+   "ci_low": 0.6787418779828647,
+   "ci_high": 0.9213365539452495,
+   "valid_draws": 10000
+  },
+  "status_count.f1_n": {
+   "value": 0.896551724137931,
+   "ci_low": 0.75,
+   "ci_high": 1.0,
+   "valid_draws": 10000
+  },
+  "status_count.f1_i": {
+   "value": 0.631578947368421,
+   "ci_low": 0.3157894736842105,
+   "ci_high": 0.8571428571428571,
+   "valid_draws": 10000
+  },
+  "status_count.f1_p": {
+   "value": 0.9090909090909091,
+   "ci_low": 0.8095238095238095,
+   "ci_high": 0.9787234042553191,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.partial": {
+   "value": 0.23712658036175482,
+   "ci_low": -0.0455510808994401,
+   "ci_high": 0.4858369518015257,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.count_only": {
+   "value": 0.09312774465633811,
+   "ci_low": -0.2131499272281872,
+   "ci_high": 0.33101286818460035,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.matched": {
+   "value": 0.1475786464130578,
+   "ci_low": -0.08352648996531196,
+   "ci_high": 0.3702084990252481,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.quadratic_kappa": {
+   "value": 0.10510659687074597,
+   "ci_low": -0.0408121178348544,
+   "ci_high": 0.24649170939560405,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.r": {
+   "value": 0.002820519256176768,
+   "ci_low": -0.059471926135027726,
+   "ci_high": 0.07659917911233469,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.rho": {
+   "value": 0.03512138504582363,
+   "ci_low": -0.04113096052382995,
+   "ci_high": 0.10507395969867714,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.mae": {
+   "value": -2.358695652173914,
+   "ci_low": -3.4420289855072457,
+   "ci_high": -1.22463768115942,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.bias": {
+   "value": 7.836956521739129,
+   "ci_low": 7.239130434782609,
+   "ci_high": 8.423913043478262,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.slope": {
+   "value": 0.10899072137340388,
+   "ci_low": 0.009642932265805836,
+   "ci_high": 0.19019618627642484,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.accuracy": {
+   "value": 0.15217391304347833,
+   "ci_low": -0.08695652173913049,
+   "ci_high": 0.3913043478260869,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.macro_f1": {
+   "value": 0.08468602586249646,
+   "ci_low": -0.13514630752069903,
+   "ci_high": 0.3098579391957886,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.f1_n": {
+   "value": -0.49554367201426025,
+   "ci_low": -0.8235294117647058,
+   "ci_high": -0.16666666666666663,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.f1_i": {
+   "value": -0.016632016632016633,
+   "ci_low": -0.37820512820512825,
+   "ci_high": 0.35500181159420285,
+   "valid_draws": 10000
+  },
+  "gpt_minus_gemini.f1_p": {
+   "value": 0.7662337662337662,
+   "ci_low": 0.5391304347826087,
+   "ci_high": 0.9361702127659575,
+   "valid_draws": 10000
+  },
+  "agreement.r": {
+   "value": 0.8658363790796151,
+   "ci_low": 0.7760912130036318,
+   "ci_high": 0.9311402011696438,
+   "valid_draws": 10000
+  },
+  "agreement.beyond_count": {
+   "value": 0.44143496311930475,
+   "ci_low": 0.1924956347934524,
+   "ci_high": 0.6685073199072511,
+   "valid_draws": 10000
+  },
+  "videos": 46,
+  "students": 23,
+  "missing_videos": [],
+  "videos_with_one_score_for_all_items": 0,
+  "reading": [
+   "Gemini uses the items separately",
+   "the agreement beyond the count is not specific to GPT-6.3",
+   "the two models are not ranked"
+  ]
+ }
+}
