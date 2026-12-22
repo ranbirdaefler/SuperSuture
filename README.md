@@ -1,7 +1,7 @@
 # Evaluating video-native frontier models for surgical skill assessment from suturing videos
 
 Florian Daefler, preprint, December 2026.
-[Paper (PDF)](paper/Daefler_video_native_models_suturing.pdf) · [Extended analyses (PDF)](paper/Extended_analyses.pdf) · Zenodo [doi:10.5281/zenodo.25466585](https://doi.org/10.5281/zenodo.25466585)
+[Paper (PDF)](paper/Daefler_video_native_models_suturing.pdf) · [Extended analyses (PDF)](paper/Extended_analyses.pdf) · Zenodo [doi:10.5281/zenodo.25544575](https://doi.org/10.5281/zenodo.25544575)
 
 We gave two video-native AI models, GPT-6.3 Astra and Gemini 4 Carbon, a surgical rating scale (OSATS) and 126 videos of students suturing a practice pad, and asked them to score and explain each performance. Their scores followed those of human raters closely, but a simple prediction from the number of stitches and whether the student had been trained did better. Both models also agreed with the raters about who did better or worse than expected from these two facts (beyond-count correlation 0.38 for both, 0.08 for the simple prediction). Where the two models commented on the same moment of a video, they tended to give the same verdict.
 
