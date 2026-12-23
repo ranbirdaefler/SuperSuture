@@ -80,7 +80,7 @@ def claims():
     other_ways = [q[k]['value'] for q in (G, M) for k in ('all.flex', 'all.cells', 'strata.dynamic')]
     more_removed = [q[k]['value'] for q in (G, M) for k in ('all.counts', 'motion.partial')]
     leak = {n: L[k] for n, k in (('g', 'gpt-6.3-astra'), ('m', 'gemini-4-carbon'))}
-    whole = X['whole_number_replies_gemini']
+    whole = X['whole_number_replies_gemini']; near = read('near_matches.json')
     K = read('addendum_k.json'); like, moment = K['items']['like_for_like'], K['moments']; plain_k = moment['plain']
     pc = lambda q, w: plain_k['critical_where_' + q][w]['value']
     versions = [moment['within_videos_only']] + list(moment['checks'].values())
@@ -91,23 +91,30 @@ def claims():
     quoted = sum(re.search(rf'\b{k}\b', json.dumps(j)) is not None for k, j in main.items())
     out = [
         # abstract
-        ('(correlations of {:.2f} and {:.2f}), but', g('test.gpt.r'), v('gemini.test.r')),
-        ('had been trained did better ({:.2f})', g('test.status_count.r')),
-        ('was {:.2f} for both models and {:.2f} for the simple prediction', both(g('all.gpt.partial'), v('gemini.partial')), g('all.status_count.partial')),
+        ("scores correlated with the human raters' at {:.2f}, the same as the best published model, and Gemini's at {:.2f}", both(g('test.gpt.r'), g('source.pra.r')), v('gemini.test.r')),
+        ('had been trained reached {:.2f} without seeing a video', g('test.status_count.r')),
+        ('it was {:.2f} for both models and {:.2f} for the linear regression', both(g('all.gpt.partial'), v('gemini.partial')), g('all.status_count.partial')),
         # results
-        ("correlated with the raters' at {:.2f}, close to", g('test.gpt.r')), ("Gemini's at {:.2f}", v('gemini.test.r')),
-        ('without any video, reached {:.2f}, and adding whether the student had been trained raised this to {:.2f}', g('test.count.r'), g('test.status_count.r')),
-        ('each reached a BCC of {:.2f}, against {:.2f} for the baseline', both(g('all.gpt.partial'), v('gemini.partial')), g('all.status_count.partial')),
-        ('could reach about {:.2f}', C['all.beyond.ceiling']['value']),
-        ('compared with the other two, reached {:.2f}. Compared with the same two, GPT-6.3 reached {:.2f} and Gemini {:.2f}', g('all.rater.matched'), g('all.gpt.matched'), v('gemini.matched')),
-        ("score, GPT-6.3 reached {:.2f}, although it was given only the rubric (Figure #a). This is clearly above Surg-Pico's {:.2f} (difference {:.2f}, 95% interval {:.2f} to {:.2f}). Its lead over I3D ({:.2f}) is less certain ({:.3f}, {:.3f} to {:.3f}). Gemini reached {:.2f}. None of the four was ahead of the baseline, which also reached {:.2f}",
+        ("correlated with the raters' at {:.2f}, the same as those of the best published model", both(g('test.gpt.r'), g('source.pra.r'))), ("Gemini's at {:.2f}", v('gemini.test.r')),
+        ('number of completed stitches and reached {:.2f}. The second also uses whether the student had been trained and reached {:.2f}', g('test.count.r'), g('test.status_count.r')),
+        ('each reached a BCC of {:.2f}, against {:.2f} for the linear regression baseline', both(g('all.gpt.partial'), v('gemini.partial')), g('all.status_count.partial')),
+        ('could reach only about {:.2f}', C['all.beyond.ceiling']['value']),
+        ('with the mean of the other two gave {:.2f} on average. Against the same pairs of raters, GPT-6.3 reached {:.2f}, Gemini {:.2f} and the linear regression baseline {:.2f}', g('all.rater.matched'), g('all.gpt.matched'), v('gemini.matched'), g('all.status_count.matched')),
+        ('but the raters placed A {:.0f} ranks above it and B {:.0f} ranks below it', X['example_ranks_above_prediction']['A'], -X['example_ranks_above_prediction']['B']),
+        ("score, GPT-6.3 reached {:.2f}, although it was given only the rubric (Figure #a). This is clearly above Surg-Pico's {:.2f} (difference {:.2f}, 95% interval {:.2f} to {:.2f}). Its lead over I3D ({:.2f}) is less certain ({:.3f}, {:.3f} to {:.3f}). Gemini reached {:.2f}, and the linear regression baseline reached {:.2f} as well",
          i('gpt.rho'), i('SP.rho'), *ci(I['gpt_minus_SP.rho']), i('I3D.rho'), *ci(I['gpt_minus_I3D.rho']), x('gemini.rho'), i('status_count.rho')),
         ('I3D reached a BCC of {:.2f} and Surg-Pico {:.2f}', i('I3D.main'), i('SP.main')),
+        ("Against pairs of raters, I3D reached {:.2f} and Surg-Pico {:.2f}, close to the raters' own {:.2f}", x('I3D.matched'), x('SP.matched'), g('all.rater.matched')),
         ('It was off by {:.1f} points on average', g('test.gpt.mae')),
         ('never gave more than {:.1f} points, while the raters went up to {:.0f}, and it was off by {:.1f}', X['range_on_46_test_videos']['gemini'][1], X['range_on_46_test_videos']['grs'][1], v('gemini.test.mae')),
-        ('The baseline was off by {:.1f}', g('test.status_count.mae')),
+        ('The linear regression baseline was off by {:.1f}', g('test.status_count.mae')),
         ('cut the error to {:.1f} points for GPT-6.3 and {:.1f} for Gemini', g('test.cal.mae'), m('test.cal.mae')),
-        ('to the baseline gained only about {:.1f} points', (g('loso.gain') + m('loso.gain')) / 2),
+        ('(accuracy {:.2f} and {:.2f}, against {:.2f} to {:.2f}), though not as well as the best published model and the linear regression baseline (both {:.2f})', g('test.cal.accuracy'), m('test.cal.accuracy'),
+         *(f(runs('I3D', 'accuracy')[0], runs('SWIN', 'accuracy')[0], s('SP.accuracy')) for f in (min, max)), both(g('source.pra.accuracy'), g('test.status_count.accuracy'))),
+        ('as a third predictor lowered its error by about {:.1f} points', both(round(g('loso.gain'), 1), round(m('loso.gain'), 1))),
+        ('Over all 126 videos GPT-6.3 reached {:.2f} and the raters {:.2f}', g('all.gpt.icc'), g('all.rater.icc')),
+        ('The difference was {:.3f} (95% interval {:.3f} to {:.3f}, one-sided p = {:.3f}). The test passes', *ci(G['all.gpt.icc_gap']), g('icc.p_one_sided')),
+        ('The linear regression baseline reached {:.2f}, and {:.2f} on the official test videos', g('all.status_count.icc'), g('test.status_count.icc')), ('Gemini reached {:.2f}, because its stricter scale', m('all.gpt.icc')),
         ('In {:,} such pairs of comments, Gemini criticised {:.0f}% of the moments that GPT-6.3 had criticised and {:.0f}% of those it had praised (Figure #). At the same point in videos of similar students, the shares were {:.0f}% and {:.0f}%',
          moment['pairs']['real'], *(pc(q, w) for w in ('real', 'control') for q in ('criticised', 'praised'))),
         ('the gap was {:.0f} percentage points for the same moment and {:.0f} for similar students (difference {:.0f}, 95% interval {:.0f} to {:.0f})', moment['main']['real']['value'], moment['main']['control']['value'], *ci(moment['main']['real_minus_control'])),
@@ -117,10 +124,17 @@ def claims():
         ('on average {:.1f} points higher after cutting criticised moments than after cutting praised ones, and higher in {:.0f} of the 20 videos', g('edits.NEG_POS'), g('edits.NEG_POS.up')),
         ('highest- and lowest-rated of the {:.0f} students with that count', g('example.same_count_n')), ('about {:.0f} points more than the other', g('example.range')),
         ('({:,} comments for GPT-6.3 and {:,} for Gemini, in {:.0f} videos)', int(g('ground.mm_n')), E['hist']['n'], G['ground.mm_n']['n']),
+        ('claimed to remember any of the {} values we asked for (score, stitch count and training status of {} videos)', leak['g']['recall_question']['values_asked'], leak['g']['recall_question']['values_asked'] // 3),
+        ("half a point of the raters' mean {} times, for example, when about {:.0f} were expected (p = {:.4f}", *(leak['m']['near_matches']['all'][n] for n in ('observed', 'expected', 'p'))),
+        ("If it had recalled 10% of them, about {:.0f} of its scores should lie within half a point of the raters' mean, and only {} did", R['all']['mean'][1]['expected_if_10pct_recalled'], R['all']['mean'][1]['observed']),
+        ('or {:.1f} with an error model that fits its scores better (p = {:.2f})', near['gemini-4-carbon']['curve_constant']['expected'], near['gemini-4-carbon']['curve_constant']['p']),
+        ("Its BCC stayed at {:.2f} when we left out the {} videos that it had scored within one point of the raters' mean",
+         both(*(near['gemini-4-carbon']['without_videos_within_one_point'][n] for n in ('without_near_videos', 'all_videos'))), near['gemini-4-carbon']['without_videos_within_one_point']['dropped']),
         # methods
         ('score ={:.2f}+{:.2f}× stitches + {:.2f} if trained', g('status_count.coef0'), g('status_count.coef1'), g('status_count.coef2')),
+        ('on stitch count alone (score ={:.2f}+{:.2f}× stitches)', g('count.coef0'), g('count.coef1')),
         ('changes its BCC only from {:.2f} to {:.2f} and leaves its rank correlation at {:.2f}', g('all.status_count.partial'), x('baseline_188.two_level'), both(x('baseline_188.rho'), x('status_count.rho'))),
-        ('That interval ({:.2f} to {:.2f}) includes zero', I['gpt_minus_I3D.main']['ci972_low'], I['gpt_minus_I3D.main']['ci972_high']),
+        ('difference between GPT-6.3 and I3D ({:.2f} to {:.2f}) includes zero', I['gpt_minus_I3D.main']['ci972_low'], I['gpt_minus_I3D.main']['ci972_high']),
         ('GPT-6.3 and Gemini reach {:.2f} instead of {:.2f}', both(x('gpt.main'), x('gemini.main')), g('all.gpt.partial')),
         ('gave similar values for both models ({:.2f} to {:.2f})', min(other_ways), max(other_ways)),
         ('four measures of instrument movement as well ({:.2f} to {:.2f}', min(more_removed), max(more_removed)),
@@ -131,13 +145,13 @@ def claims():
         ('≤ {:.3f} for both models in both sets', max(q[k]['p'] for q in (G, M) for k in ('test.gpt.partial', 'rep.gpt.partial'))),
         # supplementary methods
         ('the totals differed by {:.2f} points on average (intraclass correlation {:.2f})', g('rep.mad'), g('rep.icc')),
-        ('cost about US\\{:.2f} per video at list prices', g('view.main.cost')),
+        ('Scoring a video cost about US\\{:.2f} at list prices', gpt_cost()),
         ('A video cost about US\\{:.2f} at the half-price batch rate', gemini_cost()),
         ('(average error {:.1f} points, against {:.1f} with medium effort and {:.1f} without the counts)', g('dev.C1.mae'), g('dev.C2.mae'), g('dev.C3.mae')),
         ('reached a macro-F1 of {:.3f} ± {:.3f} (published {:.3f} ± {:.3f}) and those of Video Swin-T {:.3f} ± {:.3f} (published {:.3f} ± {:.3f})',
          *runs('I3D', 'macro_f1'), *T['tsn']['I3D']['published']['macro_f1'], *runs('SWIN', 'macro_f1'), *T['tsn']['SWIN']['published']['macro_f1']),
         ('rank correlation with the total score, {:.2f}, equals the published value', T['surgpico']['mean_over_runs']['rho_grs']),
-        ('The average error was {:.2f} points. Adding GPT-6.3\'s score lowered it to {:.2f} (difference {:.2f}, 95% interval {:.2f} to {:.2f}) and adding Gemini\'s to {:.2f} ({:.2f}, {:.2f} to {:.2f})',
+        ('Without it the average error was {:.2f} points. Adding GPT-6.3\'s score lowered it to {:.2f} (difference {:.2f}, 95% interval {:.2f} to {:.2f}) and adding Gemini\'s to {:.2f} ({:.2f}, {:.2f} to {:.2f})',
          g('loso.base'), g('loso.augmented'), *ci(G['loso.gain']), m('loso.augmented'), *ci(M['loso.gain'])),
         ('the same score in {} of 46 videos', same_score),
         ("Of GPT-6.3's comments {:.0f}% found a partner, of Gemini's {:.0f}%", *(100 * moment['pairs'][k + '_comments_with_partner'] for k in ('gpt', 'gemini'))),
@@ -146,6 +160,7 @@ def claims():
         ('the gap vanished ({:.1f} on average)', moment['shifted']['strict_mean']),
         ('In {:,} pairs both comments mention the same step (loading the needle, passing it, tying or cutting), and the gap was {:.1f} points ({:.1f} to {:.1f}). It was {:.1f} ({:.1f} to {:.1f}) when', moment['after_review']['same step']['pairs'],
          *ci(moment['after_review']['same step']['same_moment']), *ci(moment['after_review']['same step']['other_moments'])),
+        ('hardly changed the 95% interval of the difference ({:.1f} to {:.1f})', *(moment['after_review']['leaving out one student in both roles'][n] for n in ('ci_low', 'ci_high'))),
         ('({:.0f}% of the pairs) than for similar students ({:.0f}%)', *(plain_k['same_item'][w]['value'] for w in ('real', 'control'))),
         ('the correlation was {:.2f} (95% interval {:.2f} to {:.2f}) for the third rater, {:.2f} ({:.2f} to {:.2f}) for GPT-6.3, {:.2f} ({:.2f} to {:.2f}) for Gemini and {:.2f} ({:.2f} to {:.2f}) for Surg-Pico',
          *(q for k in ('one rater', 'gpt', 'gemini', 'surgpico') for q in ci(like[k]))),
@@ -167,18 +182,20 @@ def claims():
         ('is {:.2f} for GPT-6.3, {:.2f} for Gemini and {:.2f} for the raters', g('item.inter_model'), m('item.inter_model'), g('item.inter_human')),
         ('follow the raters & Correlation {:.2f}, p = {:.2f} & Correlation {:.2f}, p = {:.2f}', *(q for k in 'gm' for q in (leak[k]['forced_guess']['spearman'], leak[k]['forced_guess']['p_score']))),
         ('more often than chance & {:.0f}% right, p = {:.2f} & {:.0f}% right, p = {:.3f}', *(q for k in 'gm' for q in (100 * leak[k]['forced_guess']['status_correct'], leak[k]['forced_guess']['p_status']))),
+        ('could not be estimated in {:.0f}% of the resamples', 100 * D['ceilunc.test']['ceiling_undefined_share']),
+        ("they give a nominal p between {:.3f} and {:.3f}, and GPT-6.3's one above {:.1f}", *(f(near['gemini-4-carbon']['tests_together'].values()) for f in (min, max)), int(10 * min(near['gpt-6.3-astra']['tests_together'].values())) / 10),
         ('Claimed none of {} & Claimed none of {}', *(leak[k]['recall_question']['values_asked'] if leak[k]['recall_question']['values_claimed'] == 0 else -1 for k in 'gm')),
         ('(126 videos) & {}, with {:.1f} expected, p = {:.2f} & {}, with {:.1f} expected, p = {:.4f}', *(q for k in 'gm' for q in (leak[k]['near_matches']['all'][n] for n in ('observed', 'expected', 'p')))),
         ('lowers BCC (46 videos) & {:.2f} with and without, p = {:.2f} & {:.2f} against {:.2f}, p = {:.3f}', leak['g']['blurred_identifier']['other.partial']['value'], leak['g']['blurred_identifier']['p_lower'],
          *(leak['m']['blurred_identifier'][n]['value'] for n in ('other.partial', 'full_video.partial')), leak['m']['blurred_identifier']['p_lower']),
-        ('a known video & {:.2f}, against {:.2f} with the whole video & {:.2f}, against {:.2f}', *(leak[k]['last_three_frames'][n]['value'] for k in 'gm' for n in ('other.r', 'full_video.r'))),
+        ('from the last three frames alone & {:.2f}, against {:.2f} with the whole video & {:.2f}, against {:.2f}', *(leak[k]['last_three_frames'][n]['value'] for k in 'gm' for n in ('other.r', 'full_video.r'))),
         ('as the raters gave & {} of {} & {} of {}', R['copied_rows']['all_whole_numbers'], R['copied_rows']['runs'], sum(w['whole_numbers'] for w in whole.values()), sum(w['replies'] for w in whole.values())),
         ('quote the identifier & None of 126 & {} of 126', quoted),
     ]
     # tables without intervals
     line = lambda name, *q: out.append((name + ''.join(' & –' if n is None else f' & {{:.{d}f}}' for n, d in zip(q, (2, 1, 2, 2))) + ' \\\\', *(n for n in q if n is not None)))
-    line('Stitch count', *(g('test.count.' + k) for k in ('r', 'mae', 'accuracy', 'macro_f1')))
-    line('Baseline (count, training status)', *(g('test.status_count.' + k) for k in ('r', 'mae', 'accuracy', 'macro_f1')))
+    line('On stitch count', *(g('test.count.' + k) for k in ('r', 'mae', 'accuracy', 'macro_f1')))
+    line('On count and training status (baseline)', *(g('test.status_count.' + k) for k in ('r', 'mae', 'accuracy', 'macro_f1')))
     line('GPT-6.3 Astra', *(g('test.gpt.' + k) for k in ('r', 'mae', 'accuracy', 'macro_f1')))
     line('Gemini 4 Carbon', *(v('gemini.test.' + k) for k in ('r', 'mae', 'accuracy', 'macro_f1')))
     line('I3D ', s('I3D.r'), None, *(T['tsn']['I3D'][k]['mean'] for k in ('accuracy', 'macro_f1')))
@@ -251,6 +268,9 @@ def extended_claims():
         ('of the {} were videos that the raters had scored below 16', near['within_half_a_point']), ('Thirteen' if near['of_these_rated_below_16'] == 13 else 'wrong',),
         ('With a quadratic regression {:.1f} matches were expected (p = {:.2f}), and with a spread that also changes with the level {:.1f} (p = {:.2f})', *(near[a][b] for a in ('curve_constant', 'curve_changing') for b in ('expected', 'p'))),
         ('With a linear regression and a changing spread {:.1f} were expected (p = {:.3f})', near['line_changing']['expected'], near['line_changing']['p']),
+        ('(1, 2, 4 and 5) gives p = {:.2f} for GPT-6.3. For Gemini it gives p = {:.3f} with the planned error model of test 4, {:.3f} with the linear regression and a changing spread, and {:.3f} and {:.3f} with the two quadratic ones',
+         N['gpt-6.3-astra']['tests_together']['line_constant'], *(near['tests_together'][n] for n in ('line_constant', 'line_changing', 'curve_constant', 'curve_changing'))),
+        ("(Akaike's criterion {:.0f} against {:.0f}; lower is better)", *(near[n]['aic'] for n in ('curve_constant', 'line_constant'))),
         (word(near['on_the_nearest_half_point']).capitalize() + ' of the {} did, and {:.0f} would be expected by chance', near['within_half_a_point'], near['expected_on_the_nearest_half_point_if_even']),
         ("Without the {} videos whose total lay within one point of the raters' mean, Gemini's BCC was still {:.2f}", near['without_videos_within_one_point']['dropped'], near['without_videos_within_one_point']['without_near_videos']),
         ('predicted the training status in {:.0f}% of the cases (50% by chance) and the teaching method in {:.0f}% (33% by chance)', 100 * g('id.predict_time'), 100 * g('id.predict_group')),
@@ -261,7 +281,7 @@ def extended_claims():
     three = lambda q: [q[k] for k in ('f1_novice', 'f1_intermediate', 'f1_proficient')]
     old = lambda q, k: [q[k + n]['value'] for n in ('f1_n', 'f1_i', 'f1_p')]
     cells = lambda name, q: (name + ' & {:.2f} & {:.2f} & {:.2f}', *q)
-    out += [cells('Stitch count', three(T['classes']['count'])), cells('Baseline', three(T['classes']['status_count'])), cells('GPT-6.3 Astra', old(G, 'test.gpt.')), cells('after regression', old(G, 'test.cal.')),
+    out += [cells('Stitch count', three(T['classes']['count'])), cells('Baseline', three(T['classes']['status_count'])), cells('GPT-6.3 Astra', old(G, 'test.gpt.')), cells('recalibrated', old(G, 'test.cal.')),
             cells('Gemini 4 Carbon', old(M, 'test.gpt.')), cells('I3D', [T['tsn']['I3D'][k]['mean'] for k in ('f1_novice', 'f1_intermediate', 'f1_proficient')]),
             cells('Video Swin-T', [T['tsn']['SWIN'][k]['mean'] for k in ('f1_novice', 'f1_intermediate', 'f1_proficient')]), cells('Surg-Pico', three(T['classes']['SP'])), cells('X-AQA-9B', three(T['classes']['XAQA']))]
     out += [cells('& ' + name, old(G, f'source.{k}.')) for name, k in (('I3D', 'i3d'), ('Video Swin-T', 'swin'), ('Fine-tuned V-JEPA 2.1', 'regression'), ('PRA-cond', 'cond'), ('PRA-item', 'pra'))]
@@ -277,9 +297,21 @@ def extended_claims():
     return out
 
 
+def gpt_cost():
+    import csv
+    n = lambda r, k: float(r[k])
+    u = [(8 * n(r, 'inputs') - 7.6 * n(r, 'cached') + 40 * n(r, 'outputs') + 2 * n(r, 'writes') + 10 * n(r, 'long_writes')) / 1e6
+         for r in csv.DictReader(open(ROOT / 'results' / 'usage.csv', encoding='utf-8')) if r['arm'] == 'main' and r['stage'] in ('step1', 'step2')]
+    assert len(u) == 126
+    return sum(u) / 126
+
+
 def gemini_cost():
     import csv
-    u = [float(r['usd']) for r in csv.DictReader(open(ROOT / 'results' / 'gemini_usage.csv', encoding='utf-8')) if r['arm'] == 'V']
+    n = lambda r, k: float(r[k])      # batch prices of December 2026 per million tokens: new input US$2, cached input 0.10, output 10
+    u = [(2 * n(r, 'new_input_tokens') + .1 * n(r, 'cached_input_tokens') + 10 * (n(r, 'thinking_tokens') + n(r, 'answer_tokens'))) / 1e6
+         for r in csv.DictReader(open(ROOT / 'results' / 'gemini_usage.csv', encoding='utf-8')) if r['arm'] == 'V']
+    assert len(u) == 126
     return sum(u) / 126
 
 

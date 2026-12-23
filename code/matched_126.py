@@ -13,6 +13,11 @@
 6  The rank correlation with the raters' total score in each set of videos, as an average over the three groups of videos
    (*.rho_within), and after standardising scores and ratings within these groups (*.rho_scaled). I3D and Surg-Pico were
    trained separately for each group.
+Added on 23 December 2026:
+7  BCC against the mean of two raters, averaged over the three choices (*.matched), for every model and for the rater who
+   is left out (Figure 2c). The baseline, I3D and Surg-Pico were fitted to the mean of all three raters, GPT-6.3 and
+   Gemini to no rating.
+8  How many ranks the raters placed students A and B of Figure 1 above or below the rank predicted by Equation 1.
 Reads predictions/ like sota_126.py. Writes results/matched_126.json. No rating of a single video is written.
 """
 import argparse, json, sys
@@ -49,6 +54,20 @@ def usual(q):
     return out
 
 
+def against_two(q):
+    """Part 7: every model, and each rater in turn, against the mean of the other two raters."""
+    one, two = (q['part'] == 1).astype(float), (q['part'] == 2).astype(float)
+    raters = [q['r' + c] for c in 'ABC']
+    pairs = [(raters[i - 2] + raters[i - 1]) / 2 for i in range(3)]
+    out = {}
+    for name, m, terms in (('', slice(None), [one, two]), ('_test', slice(0, 46), []), ('_replication', slice(46, None), [two])):
+        cov = [q['sutures'][:, m], q['time'][:, m]] + [x[:, m] for x in terms]
+        bcc = lambda x: np.mean([P.partial(a[:, m], b[:, m], *cov) for a, b in zip(x, pairs)], 0)
+        out |= {f'{k}.matched{name}': bcc([q[k]] * 3) for k in MODELS} | {f'rater.matched{name}': bcc(raters)}
+        out |= {f'{k}_minus_rater.matched{name}': out[f'{k}.matched{name}'] - out[f'rater.matched{name}'] for k in MODELS}
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('labels', type=Path)
@@ -74,7 +93,7 @@ def main():
         data = {k: d[k].to_numpy(float) for k in d.select_dtypes(include=['number', 'bool'])}
 
         def fn(q):
-            o = S.measures(q, MODELS) | usual(q)
+            o = S.measures(q, MODELS) | usual(q) | against_two(q)
             for m, n in PAIRS:
                 for k in ('main', 'count_only', 'rho', 'replication', 'test', 'two_level', 'rho_test', 'rho_replication', 'rho_within', 'rho_scaled'):
                     o[f'{m}_minus_{n}.{k}'] = o[f'{m}.{k}'] - o[f'{n}.{k}']
@@ -90,6 +109,9 @@ def main():
     draws = S.indices(d.part.to_numpy())[:, ::2] // 2
     v = P.clusters(gain, draws, lambda q: {'x': np.mean([P.partial(q['r' + a], q['r' + b], q['sutures']) for a, b in ('AB', 'AC', 'BC')], 0)})['x']
     out['raters_on_improvement'] = dict(value=float(v[0]), ci_low=float(np.percentile(v[1:], 2.5)), ci_high=float(np.percentile(v[1:], 97.5)))
+    one = lambda k: P.rank(d[k].to_numpy(float)[None])
+    above = P.resid(one('grs')[:, :, None], one('sutures'), one('time'), one('ext'))[0, :, 0]
+    out['example_ranks_above_prediction'] = {k: round(float(above[d.index.get_loc(v)]), 6) for k, v in (('A', 'H71D'), ('B', 'T34C'))}
     t = d.iloc[:46]
     out['range_on_46_test_videos'] = {k: [float(t[k].min()), float(t[k].max())] for k in ('grs', 'gpt', 'gemini', 'status_count')}
     whole = {}
@@ -106,6 +128,9 @@ def main():
         print(f"{m:14s} beyond count+status {f(m + '.main')}  replication {f(m + '.replication')}  Spearman {f(m + '.rho')}")
     for m, n in PAIRS:
         print(f"{m + ' minus ' + n:28s} {f(f'{m}_minus_{n}.main')}")
+    for m in MODELS + ['rater']:
+        print(f"{m:14s} against two raters {f(m + '.matched')}")
+    print('students A and B, ranks above the prediction', out['example_ranks_above_prediction'])
     print(out['range_on_46_test_videos'], whole, 'raters on improvement', out['raters_on_improvement'])
 
 

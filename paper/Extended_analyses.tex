@@ -40,13 +40,13 @@
 
 \vspace{4pt}
 \noindent\colorbox{gray!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\vspace{1pt}
-This file holds analyses that go beyond the question of the paper or add detail to it. They are exploratory unless a plan is named. The words are those of the paper. The \emph{baseline} predicts the raters' score from the stitch count and the training status. \emph{BCC} is the beyond-count correlation (Equation~1 of the paper). There are 46 official test videos and 80 replication videos, 126 together. Results are for GPT-6.3 Astra unless another model is named. Brackets give 95\% intervals from 10,000 resamples of students, and the score runs from 8 to 40 points. The plans with every change to them are in \texttt{plans/}, and the values are in \texttt{results/}.\vspace{1pt}}}
+This file holds analyses that go beyond the question of the paper or add detail to it. They are exploratory unless a plan is named. The words are those of the paper. The \emph{baseline} is the linear regression of the raters' score on stitch count and training status. \emph{BCC} is the beyond-count correlation (Equation~1 of the paper). There are 46 official test videos and 80 replication videos, 126 together. Results are for GPT-6.3 Astra unless another model is named. Brackets give 95\% intervals from 10,000 resamples of students, and the score runs from 8 to 40 points. The plans with every change to them are in \texttt{plans/}, and the values are in \texttt{results/}.\vspace{1pt}}}
 
 \section{Total score}
 
 \paragraph{Against the baseline on the same videos.} On the 46 test videos GPT-6.3's correlation with the raters differed from the baseline's by $-0.02$ [$-0.06$, 0.02], and its average error was larger by 1.01 [0.24, 1.79] points. Compared with the stitch count alone, the differences were 0.01 [$-0.04$, 0.10] and 0.68 [$-0.20$, 1.58]. Among videos of the same training status the two correlated about equally with the raters (126 videos; before training 0.83 [0.76, 0.89] and 0.78 [0.65, 0.90], after training 0.55 [0.35, 0.71] and 0.54 [0.37, 0.68]).
 
-\paragraph{Scale.} GPT-6.3 scored 1.22 [0.38, 2.12] points too high on average and squeezed the scale (slope of its score on the raters' 0.62 [0.52, 0.71]). It put 9 of the 14 novices in the intermediate class. The regression in the paper is $1.19\times\text{score}-6.05$. It moved four of these novices to the right class and six proficient students to the wrong one, so the accuracy stayed the same (Table~\ref{tab:classes}). Gemini's slope was 0.36 [0.30, 0.41].
+\paragraph{Scale.} GPT-6.3 scored 1.22 [0.38, 2.12] points too high on average and squeezed the scale (slope of its score on the raters' 0.62 [0.52, 0.71]). It put 9 of the 14 novices in the intermediate class. The recalibration in the paper is $1.19\times\text{score}-6.05$. It moved four of these novices to the right class and six proficient students to the wrong one, so the accuracy stayed the same (Table~\ref{tab:classes}). Gemini's slope was 0.36 [0.30, 0.41].
 
 \paragraph{Counts and confidence.} GPT-6.3 counts stitches well. Over 126 videos its count correlated with the dataset's at 0.96 [0.92, 0.99] and was off by 0.44 [0.38, 0.52] stitches on average. A prediction from its own count and the true training status reached 0.91 [0.85, 0.96] on the test videos. It called its confidence medium for 119 videos and high for 7, too few to say whether this helps to find errors.
 
@@ -61,7 +61,7 @@ Run by us & Nov. & Int. & Prof. & As published & Nov. & Int. & Prof. \\
 Stitch count & 0.88 & 0.69 & 0.83 & I3D & 0.86 & 0.40 & 0.75 \\
 Baseline & 0.90 & 0.63 & 0.91 & Video Swin-T & 0.84 & 0.54 & 0.77 \\
 GPT-6.3 Astra & 0.53 & 0.52 & 0.91 & Fine-tuned V-JEPA 2.1 & 0.84 & 0.57 & 0.84 \\
-\quad after regression & 0.78 & 0.58 & 0.79 & PRA-cond & 0.81 & 0.59 & 0.88 \\
+\quad recalibrated & 0.78 & 0.58 & 0.79 & PRA-cond & 0.81 & 0.59 & 0.88 \\
 Gemini 4 Carbon & 0.76 & 0.32 & 0.00 & PRA-item & 0.88 & 0.70 & 0.91 \\
 I3D & 0.86 & 0.29 & 0.82 & & & & \\
 Video Swin-T & 0.84 & 0.35 & 0.71 & & & & \\
@@ -104,7 +104,7 @@ These analyses were written down on 21 December 2026, after the main results and
 
 \paragraph{Before and after training.} GPT-6.3's estimate was higher before training than after it, but the difference is unclear.
 
-\paragraph{Largest disagreements.} We looked at the ten videos in which GPT-6.3 and the raters differed most once count and status were removed. Nine were recorded after training, and nine came from the replication set. The raters themselves disagreed more about these ten (median standard deviation of the three scores 4.7 points, against 4.0 for all videos). No surgeon has looked at these videos.
+\paragraph{Largest disagreements.} We looked at the ten videos in which GPT-6.3 and the raters differed most once count and status were removed. Nine were recorded after training, and nine came from the replication set. The raters themselves disagreed more about these ten (median standard deviation of the three scores 4.7 points, against 4.0 for all videos). No surgeon has looked at these disagreements.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -154,7 +154,7 @@ GPT-6.3 minus this prediction & 0.74 [0.31, 1.03] & 0.36 [0.10, 0.60] & \multico
 
 \section{Trained models}
 
-\paragraph{Single runs.} Table~\ref{tab:runs} lists every run on the 46 test videos. The runs of a model differ little from one another, so the differences between models are not a matter of lucky runs.
+\paragraph{Single runs.} Table~\ref{tab:runs} lists every run on the 46 test videos. The runs of a model mostly differ less from one another than the models do, but three runs are too few to measure this well.
 
 \begin{table}[H]
 \centering\small
@@ -177,7 +177,7 @@ Surg-Pico, seed 2 & 0.65 & 0.64 & 0.12 [$-0.21$, 0.40] & 0.34 [0.00, 0.58] \\
 \end{tabular}
 \end{table}
 
-\paragraph{The usual measure over 126 videos (Addendum I).} GPT-6.3's lead over Surg-Pico in rank correlation with the raters (0.09 [0.04, 0.13]) was larger on the official test videos (0.19 [0.09, 0.29]) than on the replication videos (0.04 [$-0.02$, 0.10]). I3D and Surg-Pico were trained separately for each of the three groups of videos. Averaged over these groups instead, the lead over Surg-Pico was 0.10 [0.04, 0.16], and with scores and ratings standardised within them 0.08 [0.04, 0.14]. The lead over I3D was borderline (0.046 [0.001, 0.091]) and included zero in both versions (0.055 [$-0.001$, 0.111] and 0.036 [$-0.010$, 0.093]). Gemini did not differ clearly from I3D ($-0.01$ [$-0.05$, 0.04]) or Surg-Pico (0.04 [$-0.02$, 0.09]). The two versions were not planned.
+\paragraph{The usual metric over 126 videos (Addendum I).} GPT-6.3's lead over Surg-Pico in rank correlation with the raters (0.09 [0.04, 0.13]) was larger on the official test videos (0.19 [0.09, 0.29]) than on the replication videos (0.04 [$-0.02$, 0.10]). I3D and Surg-Pico were trained separately for each of the three groups of videos. Averaged over these groups instead, the lead over Surg-Pico was 0.10 [0.04, 0.16], and with scores and ratings standardised within them 0.08 [0.04, 0.14]. The lead over I3D was borderline (0.046 [0.001, 0.091]) and included zero in both versions (0.055 [$-0.001$, 0.111] and 0.036 [$-0.010$, 0.093]). Gemini did not differ clearly from I3D ($-0.01$ [$-0.05$, 0.04]) or Surg-Pico (0.04 [$-0.02$, 0.09]). The two versions were not planned.
 
 \paragraph{Surg-Pico on its own targets (Addendum E).} Surg-Pico learns from ratings in which each rater's item score is cut at 4. Judged against these targets, its rank correlation with the total score was 0.75 [0.65, 0.83] and GPT-6.3's 0.92 [0.87, 0.95] (difference 0.17 [0.07, 0.27]). Averaged over the eight items the rank correlations were 0.72 [0.63, 0.79] and 0.84 [0.79, 0.87] (0.12 [0.04, 0.20]). Its BCC was 0.18 [$-0.12$, 0.44] and GPT-6.3's 0.47 [0.18, 0.64] (0.29 [$-0.11$, 0.60]). The three runs reproduced the published values. Their means were 0.744 for the total score and 0.718 for the items (published 0.74 and 0.71).
 
@@ -340,9 +340,11 @@ The open model Qwen3-VL 8B, with the same 32 frames as GPT-6.3, gave the same sc
 
 The paper's Supplementary Table~S5 lists five tests. These are further details.
 
-\paragraph{Totals on the raters' mean.} A recalled rating would put a model's total on the raters' mean. For GPT-6.3, 9 of 126 totals lay within half a point of it, and 13.4 were expected from its ordinary error. If 10\% of the ratings had been recalled, 24.7 would be expected. Without the 21 videos whose total lay within one point of the raters' mean, BCC was 0.40 [0.19, 0.58] instead of 0.38.
+\paragraph{Totals on the raters' mean.} Exact reproduction of a remembered mean rating would put a model's total on the raters' mean. For GPT-6.3, 9 of 126 totals lay within half a point of it, and 13.4 were expected from its ordinary error. If 10\% of the ratings had been recalled, 24.7 would be expected. Without the 21 videos whose total lay within one point of the raters' mean, BCC was 0.40 [0.19, 0.58] instead of 0.38.
 
-\paragraph{Gemini's near miss.} For Gemini 17 totals lay within half a point and 9.7 were expected ($p = 0.0104$, just above the limit of 0.01). We looked at these after seeing the result. Thirteen of the 17 were videos that the raters had scored below 16, where Gemini was accurate on average, while it scored strong performances far too low. A linear regression describes such errors poorly. With a quadratic regression 12.5 matches were expected ($p = 0.10$), and with a spread that also changes with the level 13.1 ($p = 0.14$). With a linear regression and a changing spread 9.3 were expected ($p = 0.007$). A recalled rating would land on the half point nearest to the raters' mean, which is never more than a sixth of a point away. Five of the 17 did, and 7 would be expected by chance. Without the 33 videos whose total lay within one point of the raters' mean, Gemini's BCC was still 0.38.
+\paragraph{Gemini's near miss.} For Gemini 17 totals lay within half a point and 9.7 were expected ($p = 0.0104$, just above the limit of 0.01). We looked at these after seeing the result. Thirteen of the 17 were videos that the raters had scored below 16, where Gemini was accurate on average, while it scored strong performances far too low. A linear regression describes such errors poorly. With a quadratic regression 12.5 matches were expected ($p = 0.10$), and with a spread that also changes with the level 13.1 ($p = 0.14$). With a linear regression and a changing spread 9.3 were expected ($p = 0.007$). An exactly reproduced rating would land on the half point nearest to the raters' mean, which is never more than a sixth of a point away. Five of the 17 did, and 7 would be expected by chance. Without the 33 videos whose total lay within one point of the raters' mean, Gemini's BCC was still 0.38.
+
+\paragraph{All tests together.} We had not planned to combine the tests and did so only when all results were known. Fisher's method for the four tests with a $p$ value (1, 2, 4 and 5) gives $p = 0.87$ for GPT-6.3. For Gemini it gives $p = 0.002$ with the planned error model of test 4, 0.001 with the linear regression and a changing spread, and 0.010 and 0.012 with the two quadratic ones. A quadratic regression with a constant spread fits Gemini's scores better than the planned linear one (Akaike's criterion 490 against 512; lower is better). These combined values are exploratory and hard to interpret, because Fisher's method assumes independent tests and ours share replies, scores and ratings. Gemini's results thus lean towards recall, but no single test shows it.
 
 \paragraph{Blurred identifier.} GPT-6.3's scores moved by 0.72 [0.50, 0.95] points when the identifier was blurred, and by 0.65 [0.50, 0.85] when ten videos were simply scored twice. Its BCC did not change (difference 0.00 [$-0.13$, 0.16]). Gemini's BCC fell by 0.15 [$-0.05$, 0.34].
 

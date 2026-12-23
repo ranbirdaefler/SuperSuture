@@ -3,7 +3,7 @@
 Florian Daefler, preprint, December 2026.
 [Paper (PDF)](paper/Daefler_video_native_models_suturing.pdf) · [Extended analyses (PDF)](paper/Extended_analyses.pdf) · Zenodo [doi:10.5281/zenodo.25544575](https://doi.org/10.5281/zenodo.25544575)
 
-We gave two video-native AI models, GPT-6.3 Astra and Gemini 4 Carbon, a surgical rating scale (OSATS) and 126 videos of students suturing a practice pad, and asked them to score and explain each performance. Their scores followed those of human raters closely, but a simple prediction from the number of stitches and whether the student had been trained did better. Both models also agreed with the raters about who did better or worse than expected from these two facts (beyond-count correlation 0.38 for both, 0.08 for the simple prediction). Where the two models commented on the same moment of a video, they tended to give the same verdict.
+We gave two video-native AI models, GPT-6.3 Astra and Gemini 4 Carbon, a surgical rating scale (OSATS) and 126 videos of students suturing a practice pad, and asked them to score and explain each performance. Their scores followed those of human raters closely, but a linear regression on the number of stitches and whether the student had been trained reached an even higher correlation without seeing a video. After adjusting for these two variables, both models still agreed with the raters (beyond-count correlation 0.38 for both, 0.08 for the linear regression), about as much as a single rater and as models trained on the benchmark, although the intervals are wide. Where the two models commented on the same moment of a video, they tended to give the same verdict.
 
 This repository holds the plans, prompts, code, all parsed model replies, model predictions and results. It does not hold the videos, frames or the table of ratings. They belong to the public dataset [AIxSuture](https://zenodo.org/records/7940583) (licence CC BY-NC-ND 4.0) and can be downloaded there. With its label file you can recompute the statistics.
 
@@ -33,20 +33,20 @@ python -m pip install -r requirements.txt
 python code/reproduce_paper.py /path/to/OSATS.xlsx --out local_results
 ```
 
-This recomputes the main analysis of GPT-6.3 and the baseline. The other parts have scripts of their own. Each one uses the same 10,000 resamples of students, checks where it can that it reproduces GPT-6.3's values, and writes one file in `results/`.
+This recomputes the main analysis of GPT-6.3 and the linear regression baseline. The other parts have scripts of their own. Each one uses the same 10,000 resamples of students, checks where it can that it reproduces GPT-6.3's values, and writes one file in `results/`.
 
 | Script | What it computes | In the paper |
 |---|---|---|
-| `paper_numbers.py` | GPT-6.3, the baseline and a single rater | Tables 1, S1 to S6, Figures 2, 3 and 5 |
+| `paper_numbers.py` | GPT-6.3, the linear regression baseline and a single rater | Tables 1, S1 to S6, Figures 2, 3 and 5 |
 | `gemini_arm.py`, `gemini_same_code.py` | the same for Gemini 4 Carbon | Tables 1, S1 to S4, S6, Figures 2, 3 and 5 |
 | `sota_arm.py` | trained models on the 46 official test videos | Tables 1, S1 |
-| `sota_126.py`, `matched_126.py` | I3D and Surg-Pico on all 126 videos | Section 2.3, Table S2, Figure 2, extended analyses |
+| `sota_126.py`, `matched_126.py` | I3D and Surg-Pico on all 126 videos, every model against two raters | Sections 2.2 and 2.3, Table S2, Figure 2, extended analyses |
 | `addendum_k.py` | whether both models give the same verdict on the same moment, and agreement on single strengths and weaknesses | Section 2.5, Figure 4, discussion, extended analyses |
 | `trained_extras.py` | single runs, reproduction checks and other planned results of the trained models | Supplementary Methods, extended analyses |
 | `ceilings.py` | the highest value a model could reach | Table S2, Figure 2 |
 | `gemini_leakage.py`, `recall_check.py`, `near_matches.py` | tests for memorised ratings | Table S5, extended analyses |
 | `open_arm.py` | Qwen3-VL 8B | Table S6 |
-| `addendum_g.py` | how many rated videos the regression needs, items, instrument movement | Figure S1, extended analyses |
+| `addendum_g.py` | how many rated videos the recalibration needs, items, instrument movement | Figure S1, extended analyses |
 | `pause_idle.py` | comments on pauses against instrument speed | extended analyses |
 | `paper_figures.py` | the figures | |
 | `check_paper.py` | quick checks of the code itself | |

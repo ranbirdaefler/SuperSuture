@@ -100,3 +100,13 @@ The following were added on 22 December 2026, after the main results of both mod
 * For the tests for memorised ratings: a closer look at the test that came close to its limit for Gemini (`code/near_matches.py`)
 
 On the same day the main script was changed in two small ways, so that ties and undefined correlations come out the same on every computer ([results/README.md](../results/README.md)). No number in the paper changed.
+
+Added on 23 December 2026, when the figure that compares the models with a human rater was extended:
+
+* For the linear regression baseline, I3D and Surg-Pico: BCC with the mean of two raters, as for GPT-6.3, Gemini and the human rater before (`code/matched_126.py`, Figure 2c and Table S2)
+* The ranks of the two students of Figure 1 above or below their predicted rank, as an example in Section 2.2 (`code/matched_126.py`)
+
+Added on the same day after a last review of the paper:
+
+* For the tests for memorised ratings: how well a line and a curve fit, and the tests combined with Fisher's method (`code/near_matches.py`, extended analyses and caption of Table S5). Exploratory. Combined, Gemini's results lean towards recall and GPT-6.3's do not
+* Wording that named the wrong set of videos or the wrong statistic (Section 2.4, captions of Tables S4 and S6), the 90 values asked for in the question about memory (scores, stitch counts and training status, not only ratings), the cost per video of GPT-6.3 over all 126 videos (US$0.84, before US$0.85 for the 46 test videos) and of Gemini (US$0.66, before US$0.68, because the runner had counted cached input at the normal price). No result changed

@@ -4,14 +4,14 @@
 
 Put this file in code/ beside paper_numbers.py. It needs no API key and no video.
 
-1. Near matches. A recalled rating would put the model's total on the raters' mean. We count
+1. Near matches. An exactly reproduced rating would put the model's total on the raters' mean. We count
    totals within half a point of it and compare the count with what the model's ordinary
    scoring error predicts (a linear regression on the raters' mean plus normal error, on the
    half-point grid from 8 to 40). The same is done for each single rater's total.
 2. Limit. The largest share of recalled ratings that would still give so few near matches
    with a probability of at least 5%.
 3. Worst case. The beyond-count correlation without the videos whose total lies within one
-   point of the raters' mean, which are the only ones whose mean rating could have been recalled.
+   point of the raters' mean, which are the only ones whose mean rating could have been reproduced exactly.
 4. Copied rows. Raters score every item in whole numbers. We count runs with eight
    whole-number item scores, and runs equal to one rater's eight scores.
 

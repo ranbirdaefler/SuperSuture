@@ -23,7 +23,7 @@ def later():
     def load(name):
         f=RESULTS/name
         return json.loads(f.read_bytes()) if f.exists() else {}
-    arm,leak,tr=load('gemini_arm.json'),load('gemini_leakage.json').get('gemini-4-carbon',{}),load('sota_126.json')
+    arm,leak,tr,two=load('gemini_arm.json'),load('gemini_leakage.json').get('gemini-4-carbon',{}),load('sota_126.json'),load('matched_126.json')
     for new,part,old in [('all.gem.partial','V','gemini.partial'),('test.gem.partial','V','gemini.test_split'),('rep.gem.partial','V','gemini.replication'),
                          ('all.gem.matched','V','gemini.matched'),('test.gem.r','V','gemini.test.r'),('test.gemW.partial','W','gemini.partial'),('test.gemW.r','W','gemini.r')]:
         if part in arm:out[new]=arm[part][old]
@@ -32,6 +32,7 @@ def later():
             if 'other.'+m in leak.get(part,{}):out[f'{new}.{m}']=leak[part]['other.'+m]
     for m in ('I3D','SP'):
         if m+'.main' in tr:out[f'all.{m}.partial']=tr[m+'.main'];out[f'all.{m}.rho']=tr[m+'.rho']
+        if m+'.matched' in two:out[f'all.{m}.matched']=two[m+'.matched']
     same=load('gemini_paper_numbers.json')                    # paper_numbers.py run on Gemini's replies
     if 'all.gpt.rho' in same:out['all.gem.rho']=same['all.gpt.rho']
     out.update({'gem2.'+k:same[k] for k in ('all.flex','all.cells','all.arm','all.counts','motion.partial','strata.dynamic') if k in same})
@@ -114,36 +115,30 @@ def overview(points):
         f.savefig(P/'fig1_question.png',dpi=400);plt.close(f)
 
 def beyond():
-    """Figure 2: the usual measure next to the beyond-count correlation (BCC), and a human rater on the same footing."""
+    """Figure 2: the usual metric, the beyond-count correlation (BCC), and BCC against two raters, which places a human rater next to the models."""
     dark='#5a5a5a';light='#a6a6a6'
-    lines=[('Baseline (stitch count\nand training status)','status_count',light),('GPT-6.3','gpt',gpt),('Gemini 4','gem',gem),('I3D, trained','I3D',dark),('Surg-Pico, trained','SP',dark)]
+    lines=[('Linear regression\nbaseline','status_count',light),('GPT-6.3','gpt',gpt),('Gemini 4','gem',gem),('I3D, trained','I3D',dark),('Surg-Pico, trained','SP',dark),('One human rater','rater','black')]
     with plt.rc_context(SMALL):
-        f=plt.figure(figsize=(6.8,2.7),dpi=400)
-        def rows(a,items):
-            for q,k,c,filled in items:
-                d=data[k]
-                a.errorbar(d['value'],q,xerr=error(k),fmt='o',ms=5.5,color=c,mfc=c if filled else 'white',mew=1.3,lw=1.7,zorder=3)
-                a.text(1.03,q,f"{d['value']:.2f}",transform=a.get_yaxis_transform(),va='center',size=8)
-        def panel_(l,x,left,width,title):
-            a=f.add_axes([left,.205,width,.575]);f.text(x,.945,l,weight='bold',size=10.5,va='baseline');f.text(x+.026,.945,title,size=9,va='baseline')
-            a.tick_params(axis='y',length=0);return a
-        a=panel_('a',.004,.215,.17,'Usual measure (rank correlation)')
-        top=json.loads((RESULTS/'ceilings.json').read_bytes())['all.grs_ceiling']
-        for ax,c in ((a,top),):
-            c=c['value'] if isinstance(c,dict) else c
-            ax.axvline(c,color='0.45',lw=1,ls=(0,(3,2)));ax.text(c,-.72,'estimated\nmaximum',ha='center',va='bottom',size=7,color='0.35',linespacing=1.05)
-        rows(a,[(q,f'all.{k}.rho',c,True) for q,(n,k,c) in enumerate(lines)])
-        a.set_yticks(range(5),[l[0] for l in lines])
-        a.set(xlim=(0,1.05),ylim=(4.55,-.65),xticks=[0,.5,1],xticklabels=['0','0.5','1'],xlabel='Rank correlation with\nthe raters\u2019 total score')
-        b=panel_('b',.455,.48,.19,'Beyond the stitch count')
-        lim=data['reliability.approx_ceiling']
-        b.axvline(lim['value'],color='0.45',lw=1,ls=(0,(3,2)));b.text(lim['value'],-.72,'estimated\nmaximum',ha='center',va='bottom',size=7,color='0.35',linespacing=1.05);b.axvline(0,color='0.6',lw=.8)
-        rows(b,[(q,f'all.{k}.partial',c,True) for q,(n,k,c) in enumerate(lines)])
-        b.set_yticks(range(5),['']*5);b.set(xlim=(-.2,.95),ylim=(4.55,-.65),xticks=[0,.25,.5,.75],xticklabels=['0','0.25','0.5','0.75'],xlabel='Beyond-count\ncorrelation (BCC)')
-        c=panel_('c',.745,.835,.115,'Next to a human rater')
-        c.axvline(0,color='0.6',lw=.8)
-        rows(c,[(1,'all.gpt.matched',gpt,True),(2,'all.gem.matched',gem,True),(3,'all.rater.matched','black',False)])
-        c.set_yticks([1,2,3],['GPT-6.3','Gemini 4','One rater']);c.set(xlim=(-.05,.6),ylim=(4.55,-.65),xticks=[0,.5],xticklabels=['0','0.5'],xlabel='BCC against the\nother two raters')
+        f=plt.figure(figsize=(6.8,2.95),dpi=400)
+        def panel_(l,x,left,width,title,metric,xlim,ticks,xlabel):
+            a=f.add_axes([left,.19,width,.62]);f.text(x,.95,l,weight='bold',size=10.5,va='baseline');f.text(x+.026,.95,title,size=9,va='baseline')
+            for q,(_,k,c) in enumerate(lines):
+                d=data.get(f'all.{k}.{metric}')
+                if d is None:                                 # a rater cannot be compared with a mean that includes their own scores
+                    a.text(1.06,q,'\u2013',transform=a.get_yaxis_transform(),va='center',size=8,color='0.4');continue
+                a.errorbar(d['value'],q,xerr=error(f'all.{k}.{metric}'),fmt='o',ms=5.5,color=c,mfc='white' if k=='rater' else c,mew=1.3,lw=1.7,zorder=3)
+                a.text(1.04,q,f"{d['value']:.2f}",transform=a.get_yaxis_transform(),va='center',size=8)
+            a.set_yticks(range(6),[n for n,_,_ in lines] if l=='a' else ['']*6);a.tick_params(axis='y',length=0)
+            a.set(xlim=xlim,ylim=(5.55,-.65),xticks=ticks,xticklabels=[f'{v:g}' for v in ticks],xlabel=xlabel)
+            return a
+        def maximum(a,v):
+            a.axvline(v,color='0.45',lw=1,ls=(0,(3,2)));a.text(v,-.75,'estimated\nmaximum',ha='center',va='bottom',size=7,color='0.35',linespacing=1.05)
+        a=panel_('a',.004,.168,.2,'Usual metric (rank correlation)','rho',(0,1.05),[0,.5,1],'Rank correlation with\nthe raters\u2019 total score')
+        maximum(a,json.loads((RESULTS/'ceilings.json').read_bytes())['all.grs_ceiling']['value'])
+        b=panel_('b',.425,.462,.23,'Beyond the stitch count','partial',(-.2,.95),[0,.25,.5,.75],'Beyond-count correlation\n(BCC) with all three raters')
+        maximum(b,data['reliability.approx_ceiling']['value'])
+        c=panel_('c',.762,.782,.16,'Against two raters','matched',(-.2,.6),[0,.25,.5],'BCC with the mean\nof two raters')
+        for x in (b,c):x.axvline(0,color='0.6',lw=.8,zorder=0)
         f.savefig(P/'fig2_beyond_count.png',dpi=400);plt.close(f)
 
 def adjustments():
@@ -222,18 +217,18 @@ def example():
     Image.fromarray(b).save(P/'figS3_example.png',dpi=(300,300))
 
 def calibration():
-    """Supplementary Figure S1: how many rated videos the linear regression needs (Addendum G)."""
+    """Supplementary Figure S1: how many rated videos the recalibration needs (Addendum G)."""
     g=json.loads((RESULTS/'addendum_g.json').read_bytes());ks=[6,10,20,40,80]
     with plt.rc_context(SMALL):
         f=plt.figure(figsize=(3.6,2.5),dpi=400);a=f.add_axes([.14,.17,.83,.79]);h=[]
-        for m,c,mk,sc,lab in [('linear',gpt,'o',1/1.06,'linear regression'),('shift',gray,'s',1.06,'constant shift only')]:
+        for m,c,mk,sc,lab in [('linear',gpt,'o',1/1.06,'recalibrated'),('shift',gray,'s',1.06,'shifted by a constant')]:
             q=[g[f'calib.{m}.k{k}.mae'] for k in ks];med=np.array([v['median'] for v in q])
             h.append(a.errorbar(np.array(ks)*sc,med,yerr=[med-[v['p2_5'] for v in q],[v['p97_5'] for v in q]-med],fmt=mk+'-',color=c,ms=4,lw=1.1,elinewidth=1.1,label=lab))
-        h.append(a.axhline(g['calib.none.mae'],color=gpt,ls='--',lw=.9,label='no regression'))
-        h.append(a.axhline(val('test.status_count.mae'),color='#333333',ls=':',lw=1.1,label='baseline'))
+        h.append(a.axhline(g['calib.none.mae'],color=gpt,ls='--',lw=.9,label='as given'))
+        h.append(a.axhline(val('test.status_count.mae'),color='#333333',ls=':',lw=1.1,label='linear regression baseline'))
         a.legend(handles=h,loc='upper right',frameon=False,handlelength=1.6,borderaxespad=.2)
         a.set_xscale('log');a.set_xticks(ks,[str(k) for k in ks]);a.minorticks_off()
-        a.set(xlim=(4.8,100),ylim=(1.9,4.7),xlabel='Rated videos used for the regression',ylabel='Average error (points)')
+        a.set(xlim=(4.8,100),ylim=(1.9,4.7),xlabel='Rated videos used for the recalibration',ylabel='Average error (points)')
         f.savefig(P/'figS1_calibration.png',dpi=400);plt.close(f)
 
 def viewing():
@@ -346,7 +341,7 @@ def flow():
            ('Gemini 4 Carbon',['46 main runs','identifier blurred, 46','120 frames, 46','last three frames, 46'])],
           [('GPT-6.3 Astra',['80 main runs','editing test, 9 videos \u00d7 3']),('Gemini 4 Carbon',['80 main runs']),
            ('Used for',['replication of the main result;','with the test split (63 pairs),','improvement within students','and agreement as a rater'])],
-          [('Used for',['with the other train/val videos,','fitting the baseline and the','video probes, and training','the trained video models'])]]
+          [('Used for',['with the other train/val videos,','fitting the linear regression','baseline and the video','probes, and training the','trained video models'])]]
     for x,(t,fill),parts in zip(X,head,body):
         box(x,340,W,196,fill);a.text(x+W/2,438,t,ha='center',va='center',weight='bold',size=9.2)
         box(x,610,W,830,'white')
@@ -363,7 +358,7 @@ def scores(points):
     """Figure 3: scores against the raters' mean on the 46 test videos. Needs the dataset's ratings."""
     x=np.array(points['grs']);after=np.array(points['after'])==1
     f=panel(2790,1060)
-    for n,(k,title,ylabel) in enumerate([('gpt','GPT-6.3: right order,\ntoo narrow a range','GPT-6.3\u2019s score (points)'),('gem','Gemini 4: far too strict\n','Gemini 4\u2019s score (points)'),('cs','Baseline: stitch count and\ntraining status','Baseline\u2019s prediction (points)')]):
+    for n,(k,title,ylabel) in enumerate([('gpt','GPT-6.3: right order,\ntoo narrow a range','GPT-6.3\u2019s score (points)'),('gem','Gemini 4: right order,\ntoo strict a scale','Gemini 4\u2019s score (points)'),('cs','Linear regression baseline:\nstitch count, training status','Baseline\u2019s prediction (points)')]):
         a=f.add_axes([.062+.325*n,.165,.262,.675])
         f.text(.012+.325*n,.915,'abc'[n],weight='bold',size=12)
         a.set_title(title,loc='left',fontsize=10)
@@ -375,9 +370,9 @@ def scores(points):
         a.plot(x[after],y[after],'s',color='#4a4a4a',ms=4,label='after training')
         if k in points['cal']:
             b,c=points['cal'][k];e=np.array([6.,40.])         # the map gives the raters' score for a model score; drawn as model score against raters
-            a.plot(e,(e-c)/b,color=gpt if k=='gpt' else gem,lw=1.5,label='regression')
+            a.plot(e,(e-c)/b,color=gpt if k=='gpt' else gem,lw=1.5,label='recalibration')
         off='off by %.1f points'%np.abs(x-y).mean()
-        if k in points['cal']:off+='\n(%.1f after regression)'%np.abs(x-(points['cal'][k][0]*y+points['cal'][k][1])).mean()
+        if k in points['cal']:off+='\n(%.1f recalibrated)'%np.abs(x-(points['cal'][k][0]*y+points['cal'][k][1])).mean()
         a.text(39,7.2,off,ha='right',va='bottom',size=8.5)
         a.legend(frameon=False,loc='upper left',bbox_to_anchor=(-.01,.945),fontsize=8,handlelength=1.2,labelspacing=.3,borderaxespad=.1)
         a.set(xlim=(6,40),ylim=(6,40),xticks=range(10,41,10),yticks=range(10,41,10),xlabel='Raters\u2019 score (points)',ylabel=ylabel)
