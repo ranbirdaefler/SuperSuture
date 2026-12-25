@@ -12,8 +12,8 @@ This repository holds the plans, prompts, code, all parsed model replies, model 
 | Folder | Content |
 |---|---|
 | `paper/` | the paper, its source and figures, and a file with extended analyses |
-| `plans/` | the main plan, Addenda A to K, and [every change to them](plans/CHANGES.md) |
-| `prompts/` | the prompt of the main study (`prompt.md`), its versions for fixed frames, and the questions about the dataset |
+| `plans/` | the main plan, Addenda A to L, and [every change to them](plans/CHANGES.md) |
+| `prompts/` | the prompt of the main study (`prompt.md`), its versions for fixed frames, the questions about the dataset, and the prompts for other recordings (`new_datasets/`) |
 | `outputs/` | GPT-6.3 Astra: 390 scoring replies and its answers to the questions about the dataset |
 | `outputs_gemini/` | Gemini 4 Carbon: 264 scoring replies and four answers |
 | `outputs_open/` | Qwen3-VL 8B: 46 scoring replies |

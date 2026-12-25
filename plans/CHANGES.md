@@ -110,3 +110,7 @@ Added on the same day after a last review of the paper:
 
 * For the tests for memorised ratings: how well a line and a curve fit, and the tests combined with Fisher's method (`code/near_matches.py`, extended analyses and caption of Table S5). Exploratory. Combined, Gemini's results lean towards recall and GPT-6.3's do not
 * Wording that named the wrong set of videos or the wrong statistic (Section 2.4, captions of Tables S4 and S6), the 90 values asked for in the question about memory (scores, stitch counts and training status, not only ratings), the cost per video of GPT-6.3 over all 126 videos (US$0.84, before US$0.85 for the 46 test videos) and of Gemini (US$0.66, before US$0.68, because the runner had counted cached input at the normal price). No result changed
+
+## Addendum L: other recordings
+
+Written on 24 December 2026, after the preprint, for a test of both models on JIGSAWS and on 33 real prostate operations. The plan, the prompts (`prompts/new_datasets/`) and the scoring scripts (`code/score_jigsaws.py`, `code/score_operations.py`) were added here while the models were still working on JIGSAWS and before any rating of these recordings was analysed. The addendum lists its own changes, and its earlier versions are in `plans/history/`.

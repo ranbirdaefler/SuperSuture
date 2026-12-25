@@ -1,0 +1,117 @@
+{
+ "rarp_suturing": {
+  "file": "prompts/rarp_suturing.md",
+  "sha256": "1410255727f5f1cc0922bb11985e685ead04476eecb08979431b158c7335edaf",
+  "block": "scores",
+  "items": [
+   "DEPTH",
+   "BIMANUAL",
+   "EFFICIENCY",
+   "FORCE",
+   "CONTROL",
+   "PERFORMANCE"
+  ],
+  "errors": [],
+  "failure_rule": false
+ },
+ "jigsaws_suturing": {
+  "file": "prompts/jigsaws_suturing.md",
+  "sha256": "4a06ae41f109d339864ad2f99da1f9f9b826e08e9b423fb01ec10e0cf79550b3",
+  "block": "osats",
+  "items": [
+   "RESPECT",
+   "SUTURE",
+   "MOTION",
+   "FLOW",
+   "PERFORMANCE",
+   "FINAL_QUALITY"
+  ],
+  "errors": [],
+  "failure_rule": false
+ },
+ "jigsaws_knot_tying": {
+  "file": "prompts/jigsaws_knot_tying.md",
+  "sha256": "87213e32bb67b56234ca1e9770d66739674306dd56fdfe4c7bc0b7a4a647e812",
+  "block": "osats",
+  "items": [
+   "RESPECT",
+   "SUTURE",
+   "MOTION",
+   "FLOW",
+   "PERFORMANCE",
+   "FINAL_QUALITY"
+  ],
+  "errors": [],
+  "failure_rule": false
+ },
+ "jigsaws_needle_passing": {
+  "file": "prompts/jigsaws_needle_passing.md",
+  "sha256": "e8f63199eaea3343aaa0da4e425afa308b2af132dfc8bdb1b712273c886b54e0",
+  "block": "osats",
+  "items": [
+   "RESPECT",
+   "SUTURE",
+   "MOTION",
+   "FLOW",
+   "PERFORMANCE",
+   "FINAL_QUALITY"
+  ],
+  "errors": [],
+  "failure_rule": false
+ },
+ "lasana_suture_and_knot": {
+  "file": "prompts/lasana_suture_and_knot.md",
+  "sha256": "859540a61323e485beda0f4378628df38a3ea0b0a6b9ffdf91a84b0373d89291",
+  "block": "scores",
+  "items": [
+   "DEPTH",
+   "EFFICIENCY",
+   "BIMANUAL",
+   "TISSUE"
+  ],
+  "errors": [
+   "needle_dropped",
+   "suture_imprecise",
+   "fewer_than_three_throws",
+   "slit_not_closed",
+   "knot_comes_apart",
+   "drain_detached"
+  ],
+  "failure_rule": true
+ },
+ "lasana_peg_transfer": {
+  "file": "prompts/lasana_peg_transfer.md",
+  "sha256": "074656ded1d77fcb124b371c7db7a1fe552587a510c45f879400ecb7ed4c3871",
+  "block": "scores",
+  "items": [
+   "DEPTH",
+   "EFFICIENCY",
+   "BIMANUAL",
+   "TISSUE"
+  ],
+  "errors": [
+   "object_dropped_within_fov",
+   "object_dropped_outside_of_fov"
+  ],
+  "failure_rule": false
+ },
+ "lasana_balloon_resection": {
+  "file": "prompts/lasana_balloon_resection.md",
+  "sha256": "ff1a71e9cc53e32d0a836571d7d559c96b37abf92f8c7cac84733e8acecef43e",
+  "block": "scores",
+  "items": [
+   "DEPTH",
+   "EFFICIENCY",
+   "BIMANUAL",
+   "TISSUE"
+  ],
+  "errors": [
+   "cutting_imprecise",
+   "cutting_incomplete",
+   "balloon_opened",
+   "balloon_damaged",
+   "balloon_perforated"
+  ],
+  "failure_rule": true
+ }
+}
